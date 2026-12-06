@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { createPurchasesAdapter } from '../features/pro/adapter';
 import { ProProvider } from '../features/pro/ProProvider';
 import { FONT_ASSETS } from '../lib/fonts';
 // 웹: 홈 화면 추가 이벤트를 일찍 받아두려고 먼저 불러온다
@@ -17,12 +18,15 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   document.head.appendChild(style);
 }
 
+// 결제 어댑터는 앱 전체에 하나 (웹은 결제 없음, 네이티브는 RevenueCat 키가 있을 때만)
+const purchases = createPurchasesAdapter();
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
   if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>
-      <ProProvider>
+      <ProProvider adapter={purchases}>
         <AppStoreProvider>
           <StatusBar style="dark" />
           <Stack

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LiverArt } from '../components/Liver';
@@ -19,9 +19,15 @@ const BENEFITS = [
 /** 유료 화면 (결제 아직 미연결). 닫기 쉽게, 가짜 긴박감 없이. */
 export default function Paywall() {
   const { from } = useLocalSearchParams<{ from?: string }>();
-  const { adapter } = usePro();
+  const { adapter, isPro } = usePro();
   const [plan, setPlan] = useState<PlanId>('annual');
   const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [storePrice, setStorePrice] = useState<Partial<Record<PlanId, string>>>({});
+
+  useEffect(() => {
+    adapter.getPrices?.().then(setStorePrice, () => undefined);
+  }, [adapter]);
 
   const close = () => {
     if (from === 'onboarding' || !router.canGoBack()) router.replace('/');
@@ -29,8 +35,17 @@ export default function Paywall() {
   };
 
   async function start() {
+    if (busy) return;
+    setBusy(true);
     const r = await adapter.purchase(plan);
-    setMsg(r.ok ? null : `${r.message ?? '결제는 곧 열려요.'} 그동안 지금 기능은 모두 무료로 쓰세요.`);
+    setBusy(false);
+    if (r.ok) {
+      setMsg('Pro가 켜졌어요. 고마워요!');
+      setTimeout(close, 900);
+      return;
+    }
+    if (!r.message) return; // 사용자가 취소
+    setMsg(adapter.live ? r.message : `${r.message} 그동안 지금 기능은 모두 무료로 쓰세요.`);
   }
 
   async function restore() {
@@ -103,7 +118,7 @@ export default function Paywall() {
                 </Text>
               </View>
               <Text style={s.price}>
-                {won(p.price)}
+                {storePrice[p.id] ?? won(p.price)}
                 <Text style={s.per}>/{p.per}</Text>
               </Text>
             </Pressable>
@@ -111,10 +126,12 @@ export default function Paywall() {
         })}
       </View>
 
-      <Button title="7일 무료로 시작하기" onPress={start} style={{ marginTop: 18 }} />
+      <Button title={isPro ? 'Pro 사용 중' : '7일 무료로 시작하기'} onPress={start} disabled={busy || isPro} style={{ marginTop: 18 }} />
       {msg ? <Text style={s.msg}>{msg}</Text> : null}
       <T variant="small" style={[s.center, { marginTop: 12 }]}>
-        체험이 끝나기 전에 미리 알려드리고, 언제든 해지할 수 있어요.{'\n'}지금은 결제가 연결되지 않아서 눌러도 돈이 나가지 않아요.
+        {adapter.live
+          ? '7일 무료 체험이 끝나면 선택한 요금이 자동으로 결제되고, 기간마다 자동 갱신돼요. 갱신 24시간 전까지 스토어 구독 설정에서 언제든 해지할 수 있어요.'
+          : '체험이 끝나기 전에 미리 알려드리고, 언제든 해지할 수 있어요.\n지금은 결제가 연결되지 않아서 눌러도 돈이 나가지 않아요.'}
       </T>
       <View style={s.links}>
         <Pressable accessibilityRole="button" onPress={restore} hitSlop={8}>

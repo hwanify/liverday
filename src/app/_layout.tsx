@@ -17,7 +17,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
-  if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.paper }} />;
+  if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>
       <ProProvider>
@@ -26,10 +26,16 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: colors.paper },
+              contentStyle: { backgroundColor: colors.bg },
               title: '간쉬는날',
             }}
-          />
+          >
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="checkin" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="breathe" options={{ animation: 'fade' }} />
+            <Stack.Screen name="help" />
+          </Stack>
         </AppStoreProvider>
       </ProProvider>
     </SafeAreaProvider>

@@ -3,5 +3,4 @@ export const FONT_ASSETS = {
   'Pretendard-Regular': require('../../assets/fonts/Pretendard-Regular.subset.woff2'),
   'Pretendard-Bold': require('../../assets/fonts/Pretendard-Bold.subset.woff2'),
   'Pretendard-ExtraBold': require('../../assets/fonts/Pretendard-ExtraBold.subset.woff2'),
-  'BarlowCondensed-Bold': require('../../assets/fonts/BarlowCondensed-Bold.ttf'),
 };

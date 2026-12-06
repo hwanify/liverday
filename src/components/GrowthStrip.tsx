@@ -9,16 +9,16 @@ export function GrowthStrip({ current }: { current: LiverLevel | null }) {
     <View style={s.row}>
       {LEVELS.map((l) => {
         const on = l.level === current;
-        const reached = current !== null && l.level <= current;
+        const reached = current === null || l.level <= current;
         return (
           <View key={l.level} style={[s.cell, on && s.cellOn]}>
-            <View style={{ opacity: reached || current === null ? 1 : 0.35 }}>
-              <LiverArt mood={l.level} size={58} />
+            <View style={{ opacity: reached ? 1 : 0.3 }}>
+              <LiverArt mood={l.level} size={52} />
             </View>
-            <Text style={[s.name, on && s.nameOn]} numberOfLines={1}>
+            <Text style={[s.name, on && { color: colors.primaryDark }]} numberOfLines={1}>
               {l.name}
             </Text>
-            <Text style={s.days}>{l.from === 0 ? '시작' : `${l.from}일~`}</Text>
+            <Text style={s.days}>{l.from === 0 ? '시작' : `${l.from}일`}</Text>
           </View>
         );
       })}
@@ -28,9 +28,8 @@ export function GrowthStrip({ current }: { current: LiverLevel | null }) {
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: 4 },
-  cell: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 6, borderWidth: 1.5, borderColor: 'transparent' },
-  cellOn: { borderColor: colors.ink },
-  name: { fontFamily: fonts.bold, fontSize: 12, color: colors.sub, marginTop: 2 },
-  nameOn: { color: colors.ink },
+  cell: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 16 },
+  cellOn: { backgroundColor: colors.primarySoft },
+  name: { fontFamily: fonts.bold, fontSize: 12, color: colors.sub, marginTop: 4 },
   days: { fontFamily: fonts.regular, fontSize: 11, color: colors.faint, marginTop: 1 },
 });

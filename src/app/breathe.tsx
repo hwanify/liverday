@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 import { LiverArt } from '../components/Liver';
 import { BackLink, Button, Screen, T } from '../components/ui';
-import { penCircle } from '../lib/handdrawn';
 import { colors, fonts } from '../lib/theme';
 import { useAppStore } from '../state/AppStore';
 
@@ -16,7 +15,6 @@ const TOTAL = 60000;
 
 type Phase = 'ready' | 'run' | 'done';
 
-const RING = penCircle(130, 130, 114, 108, 11);
 
 export default function Breathe() {
   const { logUrge } = useAppStore();
@@ -80,7 +78,8 @@ export default function Breathe() {
     <View style={s.stage}>
       <Animated.View style={[s.ringWrap, { transform: [{ scale: phase === 'done' ? 1 : ring }] }]}>
         <Svg width={260} height={260} viewBox="0 0 260 260">
-          <Path d={RING} fill="none" stroke={colors.red} strokeWidth={2.4} strokeLinecap="round" />
+          <Circle cx={130} cy={130} r={122} fill={colors.violet} opacity={0.08} />
+          <Circle cx={130} cy={130} r={104} fill={colors.violet} opacity={0.1} />
         </Svg>
       </Animated.View>
       <Animated.View style={{ transform: [{ scale: phase === 'done' ? 1 : scale }] }}>
@@ -90,8 +89,8 @@ export default function Breathe() {
   );
 
   return (
-    <Screen>
-      <BackLink label={phase === 'run' ? '← 그만하고 나가기' : '← 돌아가기'} />
+    <Screen tint="violet">
+      <BackLink />
 
       {phase === 'ready' ? (
         <View style={s.wrap}>
@@ -148,9 +147,9 @@ export default function Breathe() {
 const s = StyleSheet.create({
   wrap: { alignItems: 'center', paddingTop: 22 },
   center: { textAlign: 'center' },
-  kicker: { fontFamily: fonts.bold, fontSize: 14, color: colors.redText, marginBottom: 8, fontVariant: ['tabular-nums'] },
+  kicker: { fontFamily: fonts.bold, fontSize: 14, color: colors.violet, marginBottom: 8, fontVariant: ['tabular-nums'] },
   phase: { fontFamily: fonts.heavy, fontSize: 34, lineHeight: 44, color: colors.ink, letterSpacing: -0.6 },
-  count: { fontFamily: fonts.num, fontSize: 40, lineHeight: 44, color: colors.redBig },
+  count: { fontFamily: fonts.heavy, fontSize: 40, lineHeight: 46, color: colors.violet },
   stage: { width: 280, height: 280, alignItems: 'center', justifyContent: 'center', marginVertical: 10 },
   ringWrap: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   btn: { marginTop: 8, alignSelf: 'stretch' },

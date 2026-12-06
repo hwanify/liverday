@@ -47,9 +47,12 @@ export default function History() {
 
   return (
     <Screen bottom={false}>
-      <T variant="title" style={{ paddingTop: 18 }}>
-        기록
-      </T>
+      <View style={s.head}>
+        <T variant="title">기록</T>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/report')} style={s.reportBtn}>
+          <Text style={s.reportText}>월간 리포트 ›</Text>
+        </Pressable>
+      </View>
 
       <View style={s.sum}>
         <Sum label="쉰 날" value={restN} color={colors.primary} bg={colors.primarySoft} />
@@ -178,6 +181,9 @@ function Sum({ label, value, color, bg, unit = '일' }: { label: string; value: 
 }
 
 const s = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 18 },
+  reportBtn: { backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, boxShadow: '0 4px 14px rgba(80, 40, 30, 0.08)' },
+  reportText: { fontFamily: fonts.bold, fontSize: 13.5, color: colors.ink },
   sum: { flexDirection: 'row', gap: 10, marginTop: 14 },
   sumItem: { flex: 1, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 14, gap: 2 },
   sumValue: { fontFamily: fonts.heavy, fontSize: 28, letterSpacing: -0.5 },

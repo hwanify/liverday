@@ -21,6 +21,12 @@ export function levelFor(streak: number): LiverLevel {
   return lv;
 }
 
+/** 쉬는 하루당 아끼는 술값(추정) */
+export function moneyPerDay(settings: Settings): number {
+  const sessionsPerWeek = Math.min(7, Math.max(0, settings.weeklyBottles) / BOTTLES_PER_SESSION);
+  return (settings.costPerSession * sessionsPerWeek) / 7;
+}
+
 export type Stats = {
   today: DateKey;
   /** 지금 이어지고 있는 연속 간 쉬는 날 */
@@ -68,10 +74,8 @@ export function computeStats(
     }
   }
 
-  const weekly = Math.max(0, settings.weeklyBottles);
-  const bottlesPerDay = weekly / 7;
-  const sessionsPerWeek = Math.min(7, weekly / BOTTLES_PER_SESSION);
-  const moneyPerDay = (settings.costPerSession * sessionsPerWeek) / 7;
+  const bottlesPerDay = Math.max(0, settings.weeklyBottles) / 7;
+  const perDay = moneyPerDay(settings);
 
   const level = levelFor(run);
   const next = LEVELS.find((l) => l.from > run);
@@ -84,7 +88,7 @@ export function computeStats(
     bestStreak: best,
     totalRestDays: rest,
     drinkDays: drink,
-    savedMoney: Math.round((rest * moneyPerDay) / 100) * 100,
+    savedMoney: Math.round((rest * perDay) / 100) * 100,
     savedBottles: rest * bottlesPerDay,
     level,
     hangover,

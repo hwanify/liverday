@@ -73,6 +73,7 @@ export default function Me() {
         도움
       </T>
       <Card style={s.list}>
+        <Row title="월간 리포트" value={isPro ? undefined : 'Pro'} onPress={() => router.push('/report')} />
         <Row title="칭찬 도장판" onPress={() => router.push('/stamps')} />
         <Row title="자랑 카드 만들기" onPress={() => router.push('/share')} />
         <Row title="회식 생존 가이드" onPress={() => router.push('/guide')} />

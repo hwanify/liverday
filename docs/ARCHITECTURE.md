@@ -6,9 +6,15 @@ src/
   components/          Liver(SVG 캐릭터), UI 조각
   lib/                 날짜, 통계(연속/누적/아낀 돈), 대사, 저장소
   state/AppStore.tsx   설정 + 체크인 (AsyncStorage)
-  features/pro/        isPro 플래그 + 결제 어댑터
-  services/coach.ts    AI 코치 클라이언트 (2단계)
+  features/pro/        isPro 플래그 + 결제 어댑터 (adapter.native.ts = RevenueCat)
+  features/coach/      간 대리 코치 (클라이언트·데모 답·위기 단어)
+  features/notify/     알림 (notify.native.ts = 로컬 예약 알림, 웹은 숨김)
+  features/share/      자랑 카드 (ShareStage.web.tsx = canvas, ShareStage.tsx = view-shot)
+server/coach/          코치 서버 (Cloudflare Worker, 앱과 따로 배포)
 ```
+
+- 웹과 앱이 다른 부분은 파일 이름으로 나눈다: `x.web.ts(x)`는 웹, `x.native.ts`는 앱.
+  네이티브 전용 라이브러리(RevenueCat·알림·view-shot)는 웹 번들에 안 들어간다.
 
 ## 데이터
 - `liverday:data:v1` 한 키에 `{ settings, checkins }` JSON.

@@ -2,19 +2,10 @@
  * 웹: 캔버스에 직접 그린다 (1080×1920, 인스타 스토리 크기).
  * 글자는 이미 불러온 Pretendard로, 간 그림은 화면에 숨겨 둔 SVG를 이미지로 바꿔서.
  */
-export type CardData = {
-  big: number;
-  unit: string;
-  caption: string;
-  money: string;
-  bottles: string;
-  restDays: string;
-};
+import { CARD_FOOTER, CARD_H, CARD_W, CardData, RECEIPT_NOTE, SHARE_LIVER_ID, ShareResult } from './types';
 
-export const SHARE_LIVER_ID = 'share-liver';
-
-const W = 1080;
-const H = 1920;
+const W = CARD_W;
+const H = CARD_H;
 const INK = '#1F1B2D';
 const SUB = '#6D6880';
 const CORAL = '#FF5D4F';
@@ -149,17 +140,17 @@ export async function renderCard(d: CardData): Promise<string | null> {
   ctx.textAlign = 'center';
   ctx.fillStyle = SUB;
   ctx.font = '32px "Pretendard-Regular"';
-  ctx.fillText('위 금액을 마시지 않고 아꼈음을 확인함.', W / 2, y + 428);
+  ctx.fillText(RECEIPT_NOTE, W / 2, y + 428);
 
   ctx.fillStyle = '#A7A2B4';
   ctx.font = '32px "Pretendard-Bold"';
-  ctx.fillText('hwanify.github.io/liverday', W / 2, 1860);
+  ctx.fillText(CARD_FOOTER, W / 2, 1860);
 
   return canvas.toDataURL('image/png');
 }
 
 /** 폰 브라우저면 공유 창, 아니면 파일로 내려받기 */
-export async function shareCard(dataUrl: string): Promise<'shared' | 'downloaded' | 'unsupported'> {
+export async function shareCard(dataUrl: string): Promise<ShareResult> {
   const blob = await (await fetch(dataUrl)).blob();
   const file = new File([blob], 'ganswineunnal.png', { type: 'image/png' });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };

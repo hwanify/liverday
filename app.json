@@ -44,7 +44,8 @@
         {
           "color": "#FF6550"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "baseUrl": "/liverday"

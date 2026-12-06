@@ -23,3 +23,4 @@
 - 2026-12-06 PWA: manifest + 아이콘 + public/index.html 템플릿만. 서비스워커는 안 넣음(매 push 배포라 옛 화면이 캐시에 남는 문제 방지). 안드로이드는 한 번 누르기 설치, 아이폰은 방법 안내. 홈 안내 카드는 기록 1개 이상일 때 한 번, 닫으면 끝.
 - 2026-12-06 Barlow 글꼴 파일 삭제(안 씀). 테스트는 jest-expo로 순수 계산만(stats/stamps/milestones/report/backup), 배포 전에 CI에서 실행.
 - 2026-12-06 간 대리 코치: 서버 주소(EXPO_PUBLIC_COACH_URL, 공개 주소일 뿐 키 아님) 없으면 미리 써둔 체험 답 + '체험판' 표시. 서버로는 숫자 상태(연속·쉰 날·해장·단계)와 최근 10개 대화만. 위기 단어는 AI에 안 보내고 고정 안내. 위기 대화는 무료 횟수에서 안 셈. 대화는 기기에 최근 40개.
+- 2026-12-06 코치 서버: Cloudflare Worker + 공식 SDK. 키는 Cloudflare 비밀값(GitHub Secrets에서 넣음), 앱엔 공개 주소만(COACH_URL 변수 → EXPO_PUBLIC_COACH_URL). 고정 시스템 프롬프트는 맨 앞(캐시), 사람별 상태는 끝에 system 메시지. 모델 기본 claude-opus-5-5, 바꾸는 건 COACH_MODEL 한 줄(비용 결정은 사용자 몫).

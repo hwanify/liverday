@@ -1,0 +1,20 @@
+name = "liverday-coach"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGINS = "https://hwanify.github.io,http://localhost:8081,http://localhost:8090"
+COACH_MODEL = "claude-opus-5-5"
+DAILY_LIMIT = "30"
+
+# IP당 1분에 10번까지
+[[ratelimits]]
+name = "COACH_BURST"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+# 하루 횟수 제한을 쓰려면 KV를 만들고 아래 주석을 푼다 (README 참고)
+# [[kv_namespaces]]
+# binding = "COACH_KV"
+# id = "여기에_KV_ID"

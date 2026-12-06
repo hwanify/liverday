@@ -33,6 +33,9 @@ jobs:
         run: npx jest --ci
 
       - name: Build web (expo export)
+        env:
+          # 코치 서버 공개 주소 (키 아님). 비어 있으면 앱은 체험용 답
+          EXPO_PUBLIC_COACH_URL: ${{ vars.COACH_URL }}
         run: npx expo export -p web
 
       - name: SPA fallback + disable Jekyll

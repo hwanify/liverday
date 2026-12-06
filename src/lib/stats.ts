@@ -92,3 +92,32 @@ export function computeStats(
     nextLevel: next ? { name: next.name, daysLeft: next.from - run } : null,
   };
 }
+
+export type DayMark = {
+  date: DateKey;
+  dow: string;
+  day: number;
+  /** rest: 간 쉬는 날 · drink: 마신 날 · future: 아직 · before: 시작 전 */
+  status: 'rest' | 'drink' | 'future' | 'before';
+  today: boolean;
+};
+
+const DOW = ['월', '화', '수', '목', '금', '토', '일'];
+
+/** 이번 주(월~일) 날짜별 상태 */
+export function thisWeek(
+  settings: Settings,
+  checkins: Record<DateKey, CheckIn>,
+  today: DateKey = todayKey(),
+): DayMark[] {
+  const [y, m, d] = today.split('-').map(Number);
+  const mondayOffset = (new Date(y, m - 1, d).getDay() + 6) % 7;
+  const monday = addDays(today, -mondayOffset);
+  return DOW.map((dow, i) => {
+    const date = addDays(monday, i);
+    const c = checkins[date];
+    const status: DayMark['status'] =
+      date > today ? 'future' : date < settings.startDate ? 'before' : c && c.drink !== 'none' ? 'drink' : 'rest';
+    return { date, dow, day: Number(date.slice(8)), status, today: date === today };
+  });
+}

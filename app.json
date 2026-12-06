@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F3EEE5"
+      "backgroundColor": "#FFF8F5"
     },
     "ios": {
       "supportsTablet": false,
@@ -19,7 +19,7 @@
     "android": {
       "package": "com.hwanify.liverday",
       "adaptiveIcon": {
-        "backgroundColor": "#F3EEE5",
+        "backgroundColor": "#FFE6DD",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,8 +32,8 @@
       "name": "간쉬는날",
       "shortName": "간쉬는날",
       "lang": "ko",
-      "themeColor": "#F3EEE5",
-      "backgroundColor": "#F3EEE5",
+      "themeColor": "#FFE6DD",
+      "backgroundColor": "#FFF8F5",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [

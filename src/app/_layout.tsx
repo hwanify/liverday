@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NotifyBridge } from '../features/notify/NotifyBridge';
 import { createPurchasesAdapter } from '../features/pro/adapter';
 import { ProProvider } from '../features/pro/ProProvider';
 import { FONT_ASSETS } from '../lib/fonts';
@@ -29,6 +30,7 @@ export default function RootLayout() {
       <ProProvider adapter={purchases}>
         <AppStoreProvider>
           <StatusBar style="dark" />
+          <NotifyBridge />
           <Stack
             screenOptions={{
               headerShown: false,

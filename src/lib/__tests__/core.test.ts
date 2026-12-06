@@ -141,3 +141,23 @@ describe('coach', () => {
     expect(demoReply('그냥', ctx, 1)).toContain('20일');
   });
 });
+
+import { eveningLine, eveningTimes } from '../../features/notify/plan';
+
+describe('notify plan', () => {
+  it('오늘 아직 안 했고 9시 전이면 오늘부터 7일', () => {
+    const t = eveningTimes(new Date(2026, 11, 4, 18, 0), false);
+    expect(t).toHaveLength(7);
+    expect([t[0].getDate(), t[0].getHours(), t[0].getMinutes()]).toEqual([4, 21, 0]);
+    expect(t[6].getDate()).toBe(10);
+  });
+  it('오늘 기록했거나 9시가 지났으면 내일부터 (월말 넘김 포함)', () => {
+    expect(eveningTimes(new Date(2026, 11, 4, 10, 0), true)[0].getDate()).toBe(5);
+    const late = eveningTimes(new Date(2026, 11, 31, 22, 0), false);
+    expect([late[0].getFullYear(), late[0].getMonth(), late[0].getDate()]).toEqual([2027, 0, 1]);
+  });
+  it('문구는 돌아가며 나오고 비어 있지 않다', () => {
+    expect(eveningLine(0)).not.toBe(eveningLine(1));
+    expect(eveningLine(-3).length).toBeGreaterThan(5);
+  });
+});

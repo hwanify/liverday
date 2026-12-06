@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LiverArt } from '../../components/Liver';
 import { Card, Screen, T } from '../../components/ui';
+import { NotifySettings } from '../../features/notify/NotifySettings';
 import { usePro } from '../../features/pro/ProProvider';
 import { formatKorean } from '../../lib/date';
 import { useInstall } from '../../lib/pwa';
@@ -82,6 +83,8 @@ export default function Me() {
         <Row title="술 당길 때" onPress={() => router.push('/craving')} />
         <Row title="도움 받을 곳 (상담 전화)" onPress={() => router.push('/help')} last />
       </Card>
+
+      <NotifySettings labelStyle={s.groupLabel} />
 
       <T variant="label" style={s.groupLabel}>
         기록 관리

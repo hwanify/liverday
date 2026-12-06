@@ -38,7 +38,13 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#FF6550"
+        }
+      ]
     ],
     "experiments": {
       "baseUrl": "/liverday"

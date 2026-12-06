@@ -1,276 +1,258 @@
-import { useEffect, useId, useRef } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
-import Svg, {
-  Circle,
-  Defs,
-  Ellipse,
-  G,
-  LinearGradient,
-  Path,
-  Rect,
-  Stop,
-} from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import type { LiverLevel } from '../lib/stats';
+import { colors } from '../lib/theme';
+import { FILL_D, OUTLINE_D } from './liverPaths';
 
 export type LiverMood = LiverLevel | 'hangover';
 
-type Palette = { body: string; light: string; shade: string; cheek: string };
+const INK = colors.ink;
+const PAPER = colors.white;
 
-const PALETTES: Record<string, Palette> = {
-  '0': { body: '#C7A39B', light: '#D8BDB6', shade: '#AE8A82', cheek: '#D9ABA2' },
-  '1': { body: '#D9917F', light: '#E9AE9F', shade: '#BF7866', cheek: '#F2A595' },
-  '2': { body: '#E67F6C', light: '#F3A08F', shade: '#CC6654', cheek: '#FF9C8C' },
-  '3': { body: '#EE6C5C', light: '#F9917F', shade: '#D45444', cheek: '#FF8B7E' },
-  '4': { body: '#F4625A', light: '#FF8C7F', shade: '#D94B43', cheek: '#FF8579' },
-  hangover: { body: '#D79C91', light: '#E6B6AC', shade: '#BE8378', cheek: '#EFAFA4' },
+/** 쉬는 날이 쌓일수록 혈색이 돌아온다 */
+const FILL: Record<string, string> = {
+  '0': '#E9B4A8',
+  '1': '#EE9C88',
+  '2': '#F07E68',
+  '3': '#EF6851',
+  '4': '#EF5A44',
+  hangover: '#E9B4A8',
 };
 
-const INK = '#4A2C2A';
-
-// 동글동글한 간 모양: 왼쪽 작은 엽 + 오른쪽 큰 엽
-const BODY =
-  'M30 112 C20 86 48 64 88 66 C100 66 108 58 120 54 C156 42 186 66 182 104 C179 140 150 160 112 158 C74 156 38 140 30 112 Z';
+const line = {
+  stroke: INK,
+  strokeWidth: 3.4,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  fill: 'none',
+};
 
 function star(cx: number, cy: number, r: number) {
   return `M${cx} ${cy - r} Q${cx} ${cy} ${cx + r} ${cy} Q${cx} ${cy} ${cx} ${cy + r} Q${cx} ${cy} ${cx - r} ${cy} Q${cx} ${cy} ${cx} ${cy - r} Z`;
 }
 
-function Eyes({ mood }: { mood: LiverMood }) {
-  const L = 92;
-  const R = 130;
-  const Y = 104;
-  switch (mood) {
-    case 0: // 지침: 반쯤 감긴 눈 + 다크서클
-      return (
-        <G>
-          <Path d={`M${L - 8} ${Y - 1} Q${L} ${Y - 4} ${L + 8} ${Y - 1}`} stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />
-          <Path d={`M${R - 8} ${Y - 1} Q${R} ${Y - 4} ${R + 8} ${Y - 1}`} stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />
-          <Ellipse cx={L} cy={Y + 2} rx={3.5} ry={2.5} fill={INK} />
-          <Ellipse cx={R} cy={Y + 2} rx={3.5} ry={2.5} fill={INK} />
-          <Path d={`M${L - 9} ${Y + 9} Q${L} ${Y + 14} ${L + 9} ${Y + 9}`} stroke="#9C7480" strokeWidth={2.5} fill="none" strokeLinecap="round" opacity={0.6} />
-          <Path d={`M${R - 9} ${Y + 9} Q${R} ${Y + 14} ${R + 9} ${Y + 9}`} stroke="#9C7480" strokeWidth={2.5} fill="none" strokeLinecap="round" opacity={0.6} />
-        </G>
-      );
-    case 1: // 회복 중: 졸리지만 괜찮은 눈
-      return (
-        <G>
-          <Ellipse cx={L} cy={Y + 1} rx={4} ry={4.5} fill={INK} />
-          <Ellipse cx={R} cy={Y + 1} rx={4} ry={4.5} fill={INK} />
-          <Circle cx={L + 1.3} cy={Y - 0.5} r={1.4} fill="#fff" />
-          <Circle cx={R + 1.3} cy={Y - 0.5} r={1.4} fill="#fff" />
-          <Path d={`M${L - 7} ${Y - 5} Q${L} ${Y - 8} ${L + 7} ${Y - 5}`} stroke={INK} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-          <Path d={`M${R - 7} ${Y - 5} Q${R} ${Y - 8} ${R + 7} ${Y - 5}`} stroke={INK} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-        </G>
-      );
-    case 2: // 보통: 동그란 눈
-      return (
-        <G>
-          <Circle cx={L} cy={Y} r={6} fill={INK} />
-          <Circle cx={R} cy={Y} r={6} fill={INK} />
-          <Circle cx={L + 2} cy={Y - 2} r={2} fill="#fff" />
-          <Circle cx={R + 2} cy={Y - 2} r={2} fill="#fff" />
-        </G>
-      );
-    case 3: // 쌩쌩: 큰 눈 + 하이라이트 두 개
-      return (
-        <G>
-          <Circle cx={L} cy={Y} r={7.5} fill={INK} />
-          <Circle cx={R} cy={Y} r={7.5} fill={INK} />
-          <Circle cx={L + 2.5} cy={Y - 2.5} r={2.6} fill="#fff" />
-          <Circle cx={R + 2.5} cy={Y - 2.5} r={2.6} fill="#fff" />
-          <Circle cx={L - 2.5} cy={Y + 3} r={1.2} fill="#fff" />
-          <Circle cx={R - 2.5} cy={Y + 3} r={1.2} fill="#fff" />
-        </G>
-      );
-    case 4: // 반짝반짝: 웃는 눈 ^ ^
-      return (
-        <G>
-          <Path d={`M${L - 8} ${Y + 3} Q${L} ${Y - 9} ${L + 8} ${Y + 3}`} stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-          <Path d={`M${R - 8} ${Y + 3} Q${R} ${Y - 9} ${R + 8} ${Y + 3}`} stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-        </G>
-      );
-    case 'hangover': // 해장 모드: 편안하게 감은 눈
-      return (
-        <G>
-          <Path d={`M${L - 7} ${Y} Q${L} ${Y + 6} ${L + 7} ${Y}`} stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />
-          <Path d={`M${R - 7} ${Y} Q${R} ${Y + 6} ${R + 7} ${Y}`} stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />
-        </G>
-      );
-  }
+function Hand({ x, y }: { x: number; y: number }) {
+  return <Circle cx={x} cy={y} r={3.8} fill={INK} />;
 }
 
-function Mouth({ mood }: { mood: LiverMood }) {
+function Cheeks({ n = 3 }: { n?: number }) {
+  const xs = [89, 94, 99].slice(0, n);
+  return (
+    <G stroke="#A8322A" strokeWidth={2} strokeLinecap="round">
+      {xs.map((x) => (
+        <Path key={`l${x}`} d={`M${x} 119 l3 -6`} />
+      ))}
+      {xs.map((x) => (
+        <Path key={`r${x}`} d={`M${x + 48} 119 l3 -6`} />
+      ))}
+    </G>
+  );
+}
+
+function Face({ mood }: { mood: LiverMood }) {
   switch (mood) {
     case 0:
-      return <Path d="M101 126 Q106 122 111 126 Q116 130 121 126" stroke={INK} strokeWidth={2.8} fill="none" strokeLinecap="round" />;
+      return (
+        <G>
+          <Path d="M100 99 Q106 96 112 99 M125 99 Q131 96 137 99" {...line} strokeWidth={2.6} />
+          <Ellipse cx={106} cy={102.5} rx={2.6} ry={2} fill={INK} />
+          <Ellipse cx={131} cy={102.5} rx={2.6} ry={2} fill={INK} />
+          <Path d="M101 108.5 Q106 111 111 108.5 M126 108.5 Q131 111 136 108.5" stroke="#7E7290" strokeWidth={2} fill="none" strokeLinecap="round" />
+          <Path d="M112 118 Q115.5 115 119 118 Q122.5 121 126 118" {...line} strokeWidth={2.8} />
+        </G>
+      );
     case 1:
-      return <Path d="M104 123 Q111 128 118 123" stroke={INK} strokeWidth={2.8} fill="none" strokeLinecap="round" />;
+      return (
+        <G>
+          <Path d="M101 96.5 Q106 94.5 111 96.5 M126 96.5 Q131 94.5 136 96.5" {...line} strokeWidth={2.2} />
+          <Ellipse cx={106} cy={102} rx={3} ry={4.2} fill={INK} />
+          <Ellipse cx={131} cy={102} rx={3} ry={4.2} fill={INK} />
+          <Path d="M114 115 Q119 119.5 124 115" {...line} strokeWidth={2.8} />
+          <Cheeks n={2} />
+        </G>
+      );
     case 2:
-      return <Path d="M102 121 Q111 131 120 121" stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />;
+      return (
+        <G>
+          <Ellipse cx={106} cy={102} rx={3.3} ry={4.7} fill={INK} />
+          <Ellipse cx={131} cy={102} rx={3.3} ry={4.7} fill={INK} />
+          <Path d="M112 114 Q119 121 126 114" {...line} strokeWidth={3} />
+          <Cheeks />
+        </G>
+      );
     case 3:
+      return (
+        <G>
+          <Ellipse cx={106} cy={101} rx={4} ry={5.4} fill={INK} />
+          <Ellipse cx={131} cy={101} rx={4} ry={5.4} fill={INK} />
+          <Circle cx={107.4} cy={99.2} r={1.4} fill={PAPER} />
+          <Circle cx={132.4} cy={99.2} r={1.4} fill={PAPER} />
+          <Path d="M110 112 Q119 127 128 112 Z" fill={INK} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+          <Ellipse cx={119} cy={119.5} rx={3.4} ry={2} fill="#F59A8A" />
+          <Cheeks />
+        </G>
+      );
     case 4:
       return (
         <G>
-          <Path d="M100 119 Q111 138 122 119 Z" fill="#7A2E2A" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
-          <Ellipse cx={111} cy={129} rx={5} ry={3} fill="#FF8C8C" />
+          <Path d="M100 104 Q106 96 112 104 M125 104 Q131 96 137 104" {...line} strokeWidth={3.2} />
+          <Path d="M110 112 Q119 127 128 112 Z" fill={INK} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+          <Ellipse cx={119} cy={119.5} rx={3.4} ry={2} fill="#F59A8A" />
+          <Cheeks />
         </G>
       );
     case 'hangover':
-      return <Path d="M106 123 Q111 127 116 123" stroke={INK} strokeWidth={2.6} fill="none" strokeLinecap="round" />;
+      return (
+        <G>
+          <Path d="M100 102 Q106 107.5 112 102 M125 102 Q131 107.5 137 102" {...line} strokeWidth={3} />
+          <Path d="M114 116 Q119 119.5 124 116" {...line} strokeWidth={2.8} />
+          <Cheeks n={2} />
+        </G>
+      );
   }
 }
 
-function Arms({ mood, p }: { mood: LiverMood; p: Palette }) {
-  const up = mood === 3 || mood === 4;
+function Limbs({ mood }: { mood: LiverMood }) {
+  const legs = (
+    <Path
+      d="M100 156 Q98 165 99.5 174 M92 175.5 Q98.5 172.5 105.5 175 M130 155 Q133 164 132 173 M126 174 Q132.5 171.5 139.5 174.5"
+      {...line}
+    />
+  );
+  let arms: ReactNode;
+  if (mood === 0) {
+    arms = (
+      <>
+        <Path d="M33 124 Q26 134 24 146 M182 118 Q188 130 189 142" {...line} />
+        <Hand x={23.5} y={148.5} />
+        <Hand x={189} y={145} />
+      </>
+    );
+  } else if (mood === 1) {
+    arms = (
+      <>
+        <Path d="M33 124 Q24 131 20 141 M182 118 Q192 126 196 136" {...line} />
+        <Hand x={19.5} y={143.5} />
+        <Hand x={197} y={138.5} />
+      </>
+    );
+  } else if (mood === 2) {
+    arms = (
+      <>
+        <Path d="M33 124 Q24 131 20 141 M181 98 Q192 88 195 74" {...line} />
+        <Path d="M204 63 Q209 68 207 75 M210 57 Q217 65 214 76" {...line} strokeWidth={2.2} />
+        <Hand x={19.5} y={143.5} />
+        <Hand x={195.5} y={71} />
+      </>
+    );
+  } else if (mood === 3 || mood === 4) {
+    arms = (
+      <>
+        <Path d="M36 104 Q24 94 21 80 M181 98 Q192 88 195 74" {...line} />
+        <Hand x={20.5} y={77} />
+        <Hand x={195.5} y={71} />
+        {mood === 3 ? (
+          <Path d="M10 70 Q6 78 9 86 M204 63 Q209 68 207 75 M210 57 Q217 65 214 76" {...line} strokeWidth={2.2} />
+        ) : null}
+      </>
+    );
+  } else {
+    // 해장 모드: 꿀물 한 잔
+    arms = (
+      <>
+        <Path d="M33 124 Q24 131 20 141 M182 112 Q192 118 194 127" {...line} />
+        <Hand x={19.5} y={143.5} />
+        <Path d="M193 121 Q190 115 193 109 M201 121 Q198 115 201 109" stroke={INK} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.6} />
+        <Path d="M208 133 Q215 133 215 138 Q215 143 208 143" {...line} strokeWidth={2.4} />
+        <Rect x={186} y={127} width={22} height={21} rx={4} fill={PAPER} stroke={INK} strokeWidth={2.4} />
+        <Rect x={189} y={130} width={16} height={4} rx={2} fill={colors.sun} />
+        <Hand x={194} y={130} />
+      </>
+    );
+  }
   return (
     <G>
-      {/* 왼팔 */}
-      <Ellipse cx={32} cy={124} rx={8} ry={12} fill={p.shade} transform="rotate(35 32 124)" />
-      {/* 오른팔 */}
-      {up ? (
-        <Ellipse cx={186} cy={86} rx={8} ry={13} fill={p.shade} transform="rotate(25 186 86)" />
-      ) : mood === 'hangover' ? null : (
-        <Ellipse cx={180} cy={124} rx={8} ry={12} fill={p.shade} transform="rotate(-35 180 124)" />
-      )}
+      {legs}
+      {arms}
     </G>
   );
 }
 
 function Extras({ mood }: { mood: LiverMood }) {
   if (mood === 0) {
-    // 식은땀 한 방울
-    return <Path d="M164 62 Q170 72 164 76 Q158 72 164 62 Z" fill="#A9D8F0" stroke="#7FBFE0" strokeWidth={1.5} />;
+    return <Path d="M152 62 Q158 72 152 76 Q146 72 152 62 Z" fill={colors.sky} stroke={INK} strokeWidth={2} />;
   }
   if (mood === 1) {
-    // 반창고
     return (
-      <G transform="rotate(-28 62 84)">
-        <Rect x={48} y={79} width={28} height={10} rx={5} fill="#FBE3C4" stroke="#E2BE94" strokeWidth={1.5} />
-        <Rect x={57} y={79} width={10} height={10} fill="#F5D3A8" />
-        <Circle cx={60} cy={82.5} r={0.9} fill="#D9AF80" />
-        <Circle cx={64} cy={85.5} r={0.9} fill="#D9AF80" />
-      </G>
-    );
-  }
-  if (mood === 3) {
-    // 신난 효과선
-    return (
-      <G stroke="#F5A623" strokeWidth={3} strokeLinecap="round">
-        <Path d="M20 70 L10 62" />
-        <Path d="M18 88 L6 86" />
-        <Path d="M196 60 L190 50" />
+      <G transform="rotate(-28 60 92)">
+        <Rect x={46} y={87} width={28} height={10} rx={5} fill={PAPER} stroke={INK} strokeWidth={2} />
+        <Path d="M57 88 V96 M63 88 V96" stroke={INK} strokeWidth={1.4} />
       </G>
     );
   }
   if (mood === 4) {
     return (
-      <G fill="#FFD45C" stroke="#F5B82E" strokeWidth={1}>
-        <Path d={star(22, 64, 10)} />
-        <Path d={star(178, 40, 12)} />
-        <Path d={star(190, 140, 7)} />
-        <Path d={star(14, 146, 6)} />
-        <Path d={star(60, 36, 6)} />
+      <G fill={colors.sun} stroke={INK} strokeWidth={1.6} strokeLinejoin="round">
+        <Path d={star(30, 50, 9)} />
+        <Path d={star(196, 38, 11)} />
+        <Path d={star(206, 128, 7)} />
+        <Path d={star(14, 150, 6)} />
+        <Path d={star(76, 34, 6)} />
       </G>
     );
   }
   if (mood === 'hangover') {
     return (
-      <G>
-        {/* 머리 위 시원한 수건 */}
-        <G transform="rotate(-10 136 52)">
-          <Rect x={102} y={42} width={68} height={20} rx={10} fill="#BDE4F4" stroke="#8CC9E4" strokeWidth={2} />
-          <Path d="M118 44 L118 60 M136 43 L136 61 M154 44 L154 60" stroke="#8CC9E4" strokeWidth={2} />
-        </G>
-        {/* 꿀물 한 잔 */}
-        <Path d="M152 112 Q148 106 152 100 M160 112 Q156 106 160 100" stroke="#C9B8B0" strokeWidth={2} fill="none" strokeLinecap="round" />
-        <Path d="M168 124 Q178 124 178 132 Q178 140 168 140" stroke="#E7C9B9" strokeWidth={3} fill="none" />
-        <Rect x={144} y={118} width={26} height={26} rx={6} fill="#FFFFFF" stroke="#E7C9B9" strokeWidth={2} />
-        <Rect x={147} y={122} width={20} height={6} rx={3} fill="#F6C453" />
-        <Ellipse cx={176} cy={132} rx={7} ry={9} fill="#BE8378" />
+      <G transform="rotate(-10 140 52)">
+        <Rect x={106} y={42} width={66} height={19} rx={9} fill={colors.sky} stroke={INK} strokeWidth={2.4} />
+        <Path d="M122 44 V59 M139 43 V60 M156 44 V59" stroke={INK} strokeWidth={1.6} />
       </G>
     );
   }
   return null;
 }
 
-type Props = { mood: LiverMood; size?: number; animate?: boolean };
-
+/** 손그림 간 (정지 그림) */
 export function LiverArt({ mood, size = 200 }: { mood: LiverMood; size?: number }) {
-  const p = PALETTES[String(mood)];
-  const gid = `g${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const pale = mood === 0 || mood === 'hangover';
   return (
-    <Svg width={size} height={size} viewBox="0 0 200 200">
-      <Defs>
-        <LinearGradient id={gid} x1="0.2" y1="0.1" x2="0.8" y2="1">
-          <Stop offset="0" stopColor={p.light} />
-          <Stop offset="0.55" stopColor={p.body} />
-          <Stop offset="1" stopColor={p.shade} />
-        </LinearGradient>
-      </Defs>
-
-      {mood === 4 && <Circle cx={106} cy={106} r={92} fill="#FFE9A8" opacity={0.45} />}
-
-      {/* 바닥 그림자 */}
-      <Ellipse cx={108} cy={176} rx={56} ry={7} fill="#000" opacity={0.07} />
-
-      {/* 발 */}
-      <Ellipse cx={92} cy={162} rx={13} ry={8} fill={p.shade} />
-      <Ellipse cx={134} cy={160} rx={13} ry={8} fill={p.shade} />
-
-      <Arms mood={mood} p={p} />
-
-      {/* 몸 */}
-      <Path d={BODY} fill={`url(#${gid})`} stroke={p.shade} strokeWidth={2.5} strokeLinejoin="round" />
-      {/* 광택 */}
-      <Ellipse cx={66} cy={86} rx={13} ry={6} fill="#fff" opacity={mood === 0 ? 0.2 : 0.45} transform="rotate(-25 66 86)" />
-      {typeof mood === 'number' && mood >= 2 && <Circle cx={160} cy={74} r={4} fill="#fff" opacity={0.5} />}
-
-      {/* 볼터치 */}
-      <Ellipse cx={78} cy={118} rx={9} ry={5.5} fill={p.cheek} opacity={mood === 0 ? 0.35 : 0.85} />
-      <Ellipse cx={144} cy={118} rx={9} ry={5.5} fill={p.cheek} opacity={mood === 0 ? 0.35 : 0.85} />
-
-      <Eyes mood={mood} />
-      <Mouth mood={mood} />
+    <Svg width={size} height={(size * 200) / 220} viewBox="0 0 220 200">
+      <Path d={FILL_D} transform="translate(4 3)" fill={FILL[String(mood)]} />
+      <Path d="M50 92 Q56 82 69 78" stroke={PAPER} strokeWidth={4.5} fill="none" strokeLinecap="round" opacity={pale ? 0.5 : 0.85} />
+      <Limbs mood={mood} />
+      <Path d={OUTLINE_D} {...line} />
+      <Path d="M120 56 Q117.5 62 120.5 68" {...line} strokeWidth={2.6} />
+      <Face mood={mood} />
       <Extras mood={mood} />
     </Svg>
   );
 }
 
-/** 둥실둥실 떠 있는 간 캐릭터 */
-export function Liver({ mood, size = 200, animate = true }: Props) {
+/** 둥실둥실 떠 있는 간 */
+export function Liver({ mood, size = 200, animate = true }: { mood: LiverMood; size?: number; animate?: boolean }) {
   const t = useRef(new Animated.Value(0)).current;
   const lively = mood === 3 || mood === 4;
   const tired = mood === 0 || mood === 'hangover';
 
   useEffect(() => {
     if (!animate) return;
+    const d = tired ? 2200 : lively ? 900 : 1500;
+    const cfg = { duration: d, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' };
     const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(t, {
-          toValue: 1,
-          duration: tired ? 2200 : lively ? 900 : 1500,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-        Animated.timing(t, {
-          toValue: 0,
-          duration: tired ? 2200 : lively ? 900 : 1500,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-      ]),
+      Animated.sequence([Animated.timing(t, { toValue: 1, ...cfg }), Animated.timing(t, { toValue: 0, ...cfg })]),
     );
     loop.start();
     return () => loop.stop();
   }, [animate, lively, tired, t]);
 
-  const amp = tired ? 2 : lively ? 7 : 4;
+  const amp = tired ? 2 : lively ? 6 : 3.5;
   const translateY = t.interpolate({ inputRange: [0, 1], outputRange: [0, -amp] });
-  const scaleY = t.interpolate({ inputRange: [0, 1], outputRange: [1, tired ? 0.99 : 1.02] });
+  const rotate = t.interpolate({ inputRange: [0, 1], outputRange: ['0deg', lively ? '-2deg' : '-0.6deg'] });
 
   return (
-    <View style={{ width: size, height: size }}>
-      <Animated.View style={{ transform: [{ translateY }, { scaleY }] }}>
+    <View style={{ width: size, height: (size * 200) / 220 }}>
+      <Animated.View style={{ transform: [{ translateY }, { rotate }] }}>
         <LiverArt mood={mood} size={size} />
       </Animated.View>
     </View>

@@ -1,0 +1,94 @@
+import { addDays, DateKey, diffDays, todayKey } from './date';
+import type { CheckIn, Settings } from './types';
+
+/** 한 번 마실 때 평균 소주 병 수(추정). 아낀 술값 계산에만 쓴다. */
+export const BOTTLES_PER_SESSION = 1.5;
+
+/** 0 지침 · 1 회복 중 · 2 보통 · 3 쌩쌩 · 4 반짝반짝 */
+export type LiverLevel = 0 | 1 | 2 | 3 | 4;
+
+export const LEVELS: { level: LiverLevel; name: string; from: number }[] = [
+  { level: 0, name: '지침', from: 0 },
+  { level: 1, name: '회복 중', from: 3 },
+  { level: 2, name: '보통', from: 7 },
+  { level: 3, name: '쌩쌩', from: 14 },
+  { level: 4, name: '반짝반짝', from: 30 },
+];
+
+export function levelFor(streak: number): LiverLevel {
+  let lv: LiverLevel = 0;
+  for (const l of LEVELS) if (streak >= l.from) lv = l.level;
+  return lv;
+}
+
+export type Stats = {
+  today: DateKey;
+  /** 지금 이어지고 있는 연속 간 쉬는 날 */
+  streak: number;
+  bestStreak: number;
+  /** 시작일부터 오늘까지 간 쉬는 날 누적 (마신 날이 있어도 줄지 않음) */
+  totalRestDays: number;
+  drinkDays: number;
+  savedMoney: number;
+  savedBottles: number;
+  level: LiverLevel;
+  /** 오늘이나 어제 마신 기록이 있으면 해장 모드 */
+  hangover: boolean;
+  lastDrinkDate: DateKey | null;
+  nextLevel: { name: string; daysLeft: number } | null;
+};
+
+/**
+ * 체크인이 없는 날은 '간 쉬는 날'로 본다.
+ * 마신 날(적당히/과음)만 연속 기록을 끊는다.
+ */
+export function computeStats(
+  settings: Settings,
+  checkins: Record<DateKey, CheckIn>,
+  today: DateKey = todayKey(),
+): Stats {
+  const span = diffDays(settings.startDate, today);
+  let run = 0;
+  let best = 0;
+  let rest = 0;
+  let drink = 0;
+  let lastDrink: DateKey | null = null;
+
+  for (let i = 0; i <= span; i++) {
+    const day = addDays(settings.startDate, i);
+    const c = checkins[day];
+    if (c && c.drink !== 'none') {
+      drink++;
+      run = 0;
+      lastDrink = day;
+    } else {
+      rest++;
+      run++;
+      if (run > best) best = run;
+    }
+  }
+
+  const weekly = Math.max(0, settings.weeklyBottles);
+  const bottlesPerDay = weekly / 7;
+  const sessionsPerWeek = Math.min(7, weekly / BOTTLES_PER_SESSION);
+  const moneyPerDay = (settings.costPerSession * sessionsPerWeek) / 7;
+
+  const level = levelFor(run);
+  const next = LEVELS.find((l) => l.from > run);
+  const hangover =
+    lastDrink !== null && (lastDrink === today || lastDrink === addDays(today, -1));
+
+  return {
+    today,
+    streak: run,
+    bestStreak: best,
+    totalRestDays: rest,
+    drinkDays: drink,
+    savedMoney: Math.round((rest * moneyPerDay) / 100) * 100,
+    savedBottles: rest * bottlesPerDay,
+    level,
+    hangover,
+    lastDrinkDate: lastDrink,
+    nextLevel: next ? { name: next.name, daysLeft: next.from - run } : null,
+  };
+}

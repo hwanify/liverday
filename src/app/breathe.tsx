@@ -152,6 +152,6 @@ const s = StyleSheet.create({
   phase: { fontFamily: fonts.heavy, fontSize: 34, lineHeight: 44, color: colors.ink, letterSpacing: -0.6 },
   count: { fontFamily: fonts.num, fontSize: 40, lineHeight: 44, color: colors.redBig },
   stage: { width: 280, height: 280, alignItems: 'center', justifyContent: 'center', marginVertical: 10 },
-  ringWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  ringWrap: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   btn: { marginTop: 8, alignSelf: 'stretch' },
 });

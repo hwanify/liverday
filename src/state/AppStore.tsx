@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { loadData, saveData } from '../lib/storage';
 import { computeStats, Stats } from '../lib/stats';
 import { AppData, CheckIn, EMPTY_DATA, Settings } from '../lib/types';
@@ -9,6 +9,9 @@ type Store = {
   stats: Stats | null;
   saveSettings: (s: Omit<Settings, 'updatedAt'>) => Promise<void>;
   upsertCheckIn: (c: Omit<CheckIn, 'updatedAt'>) => Promise<void>;
+  /** 술 당길 때 1분 버티기 성공 */
+  logUrge: () => Promise<void>;
+  markCelebrated: (days: number) => Promise<void>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -16,33 +19,49 @@ const Ctx = createContext<Store | null>(null);
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [data, setData] = useState<AppData>(EMPTY_DATA);
+  const latest = useRef<AppData>(EMPTY_DATA);
 
   useEffect(() => {
     loadData().then((d) => {
+      latest.current = d;
       setData(d);
       setLoaded(true);
     });
   }, []);
 
-  const commit = useCallback(async (next: AppData) => {
+  // 항상 최신 데이터 위에서 바꾼다 (연달아 저장해도 안 덮어쓰게)
+  const commit = useCallback(async (fn: (d: AppData) => AppData) => {
+    const next = fn(latest.current);
+    latest.current = next;
     setData(next);
     await saveData(next);
   }, []);
 
   const saveSettings = useCallback(
     (s: Omit<Settings, 'updatedAt'>) =>
-      commit({ ...data, settings: { ...s, updatedAt: new Date().toISOString() } }),
-    [data, commit],
+      commit((d) => ({ ...d, settings: { ...s, updatedAt: new Date().toISOString() } })),
+    [commit],
   );
 
-  // 다시 마신 날도 덮어쓰거나 지우지 않고 날짜별로 남긴다.
+  // 다시 마신 날도 지우지 않고 날짜별로 남긴다.
   const upsertCheckIn = useCallback(
     (c: Omit<CheckIn, 'updatedAt'>) =>
-      commit({
-        ...data,
-        checkins: { ...data.checkins, [c.date]: { ...c, updatedAt: new Date().toISOString() } },
-      }),
-    [data, commit],
+      commit((d) => ({
+        ...d,
+        checkins: { ...d.checkins, [c.date]: { ...c, updatedAt: new Date().toISOString() } },
+      })),
+    [commit],
+  );
+
+  const logUrge = useCallback(
+    () => commit((d) => ({ ...d, urges: [...d.urges, new Date().toISOString()].slice(-500) })),
+    [commit],
+  );
+
+  const markCelebrated = useCallback(
+    (days: number) =>
+      commit((d) => (d.celebrated.includes(days) ? d : { ...d, celebrated: [...d.celebrated, days] })),
+    [commit],
   );
 
   const stats = useMemo(
@@ -51,8 +70,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ loaded, data, stats, saveSettings, upsertCheckIn }),
-    [loaded, data, stats, saveSettings, upsertCheckIn],
+    () => ({ loaded, data, stats, saveSettings, upsertCheckIn, logUrge, markCelebrated }),
+    [loaded, data, stats, saveSettings, upsertCheckIn, logUrge, markCelebrated],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

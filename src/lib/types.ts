@@ -26,6 +26,10 @@ export type AppData = {
   version: 1;
   settings: Settings | null;
   checkins: Record<DateKey, CheckIn>;
+  /** '술 당길 때' 1분 숨 고르기를 끝까지 한 시각(ISO) */
+  urges: string[];
+  /** 이미 축하 화면을 보여준 마일스톤(연속 일 수) */
+  celebrated: number[];
 };
 
-export const EMPTY_DATA: AppData = { version: 1, settings: null, checkins: {} };
+export const EMPTY_DATA: AppData = { version: 1, settings: null, checkins: {}, urges: [], celebrated: [] };

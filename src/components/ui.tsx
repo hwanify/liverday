@@ -1,20 +1,38 @@
 import { router } from 'expo-router';
 import { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, MAX_WIDTH, radius } from '../lib/theme';
 
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+/** 화면 틀. overlay는 스크롤과 상관없이 아래쪽에 떠 있는 버튼 자리 */
+export function Screen({
+  children,
+  scroll = true,
+  overlay,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  overlay?: ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
   const body = <View style={s.inner}>{children}</View>;
   return (
     <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
       {scroll ? (
-        <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[s.scroll, { paddingBottom: (overlay ? 104 : 36) + insets.bottom }]}
+          keyboardShouldPersistTaps="handled"
+        >
           {body}
         </ScrollView>
       ) : (
         body
       )}
+      {overlay ? (
+        <View style={[s.overlay, { pointerEvents: 'box-none' }]}>
+          <View style={[s.overlayInner, { paddingBottom: 18 + insets.bottom, pointerEvents: 'box-none' }]}>{overlay}</View>
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -123,7 +141,9 @@ export function T({ children, style, variant = 'body' }: { children: ReactNode; 
 
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
-  scroll: { flexGrow: 1, paddingBottom: 36 },
+  scroll: { flexGrow: 1 },
+  overlay: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  overlayInner: { width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 22, alignItems: 'flex-end' },
   inner: { width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 22, alignSelf: 'center' },
   btn: { minHeight: 56, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   btnPrimary: { backgroundColor: colors.ink },

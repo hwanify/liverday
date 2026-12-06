@@ -38,5 +38,5 @@
 - [ ] **S4 알림(네이티브만)**: 저녁 체크인 알림, 금요일 회식 전 응원. 웹은 숨김.
 
 ## 메모
-- R1·R2 완료(12/6). 체크인 `/checkin?date=`, 기록 `/history`. 다음 실행: R3+R4.
+- R1·R2 완료(12/6). 체크인 `/checkin?date=`, 기록 `/history`. 다음 실행: R3 마무리(진행 중: craving·breathe 화면 작성됨, 남은 것: help 화면, 메인 '술 당길 때' 떠있는 버튼, 체크인 해장 화면 링크, 캡처 검증) → R4.
 - GitHub Pages가 아직 꺼져 있으면 보고 끝에 한 줄로 다시 안내(Settings → Pages → gh-pages).

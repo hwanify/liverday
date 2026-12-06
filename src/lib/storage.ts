@@ -13,6 +13,8 @@ export async function loadData(): Promise<AppData> {
       version: 1,
       settings: parsed.settings ?? null,
       checkins: parsed.checkins ?? {},
+      urges: Array.isArray(parsed.urges) ? parsed.urges : [],
+      celebrated: Array.isArray(parsed.celebrated) ? parsed.celebrated : [],
     };
   } catch {
     return EMPTY_DATA;

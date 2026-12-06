@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LiverArt } from '../../components/Liver';
 import { Card, Chip, Screen, T } from '../../components/ui';
+import { GUIDES } from '../../lib/guide';
 import { REFUSAL_GROUPS, RefusalGroup, REFUSALS } from '../../lib/refusals';
 import { colors, fonts } from '../../lib/theme';
 import { useAppStore } from '../../state/AppStore';
@@ -69,6 +70,25 @@ export default function Craving() {
         </Text>
       ) : null}
 
+      <Pressable accessibilityRole="button" accessibilityLabel="회식 생존 가이드 보기" onPress={() => router.push('/guide')}>
+        {({ pressed }) => (
+          <Card style={[s.guide, pressed && { transform: [{ scale: 0.98 }] }]}>
+            <View style={s.guideIcon}>
+              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.primary} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <Path d="M4 5.5A1.5 1.5 0 015.5 4H11v16H5.5A1.5 1.5 0 014 18.5zM20 5.5A1.5 1.5 0 0018.5 4H13v16h5.5a1.5 1.5 0 001.5-1.5z" />
+              </Svg>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.guideTitle}>회식 생존 가이드</Text>
+              <Text style={s.guideSub}>2차 빠지기, 사이다 건배 등 {GUIDES.length}편</Text>
+            </View>
+            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={colors.faint} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M9 5l7 7-7 7" />
+            </Svg>
+          </Card>
+        )}
+      </Pressable>
+
       <T variant="h2" style={{ marginTop: 26, marginLeft: 4 }}>
         거절 멘트
       </T>
@@ -125,6 +145,10 @@ const s = StyleSheet.create({
   play: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingLeft: 3 },
   held: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 12, marginLeft: 4 },
   heldNum: { fontFamily: fonts.bold, color: colors.violet },
+  guide: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 14, padding: 16 },
+  guideIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  guideTitle: { fontFamily: fonts.heavy, fontSize: 16.5, color: colors.ink },
+  guideSub: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 18 },
   when: { fontFamily: fonts.bold, fontSize: 12.5, color: colors.violet },

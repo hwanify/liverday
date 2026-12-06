@@ -264,7 +264,7 @@ function Done({ drink, date }: { drink: DrinkLevel; date: DateKey }) {
 
       <Button title="홈으로" onPress={() => router.dismissTo('/')} style={{ marginTop: 20 }} />
       {!rest ? (
-        <Button title="술 당길 때 도구 보기" variant="soft" onPress={() => router.replace('/craving')} style={{ marginTop: 10 }} />
+        <Button title="‘다시 마신 다음 날’ 가이드 읽기" variant="soft" onPress={() => router.replace('/guide/day-after')} style={{ marginTop: 10 }} />
       ) : null}
       <Button title="기록 달력 보기" variant="outline" onPress={() => router.replace('/history')} style={{ marginTop: 10 }} />
     </View>

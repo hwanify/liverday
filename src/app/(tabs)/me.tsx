@@ -51,6 +51,7 @@ export default function Me() {
       <Card style={s.list}>
         <Row title="칭찬 도장판" onPress={() => router.push('/stamps')} />
         <Row title="자랑 카드 만들기" onPress={() => router.push('/share')} />
+        <Row title="회식 생존 가이드" onPress={() => router.push('/guide')} />
         <Row title="술 당길 때" onPress={() => router.push('/craving')} />
         <Row title="도움 받을 곳 (상담 전화)" onPress={() => router.push('/help')} last />
       </Card>

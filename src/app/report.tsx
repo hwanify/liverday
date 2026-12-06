@@ -49,7 +49,7 @@ export default function Report() {
 
       <Card style={s.hero}>
         <View style={{ flex: 1 }}>
-          <Text style={s.heroLabel}>이번 달 간 쉬는 날</Text>
+          <Text style={s.heroLabel}>{key === today.slice(0, 7) ? '이번 달' : `${cur.m}월`} 간 쉬는 날</Text>
           <Text style={s.heroValue}>
             {r.rest}
             <Text style={s.heroUnit}>일</Text>
@@ -198,7 +198,7 @@ const s = StyleSheet.create({
   miniCard: { flex: 1, padding: 14 },
   miniLabel: { fontFamily: fonts.bold, fontSize: 12, color: colors.sub },
   miniValue: { fontFamily: fonts.heavy, fontSize: 20, color: colors.ink, marginTop: 4 },
-  preview: { opacity: 0.4, maxHeight: 150, overflow: 'hidden' },
+  preview: { opacity: 0.4, maxHeight: 214, overflow: 'hidden' },
   gate: { marginTop: 8, gap: 6 },
   gateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   gateKicker: { fontFamily: fonts.bold, fontSize: 13, color: colors.sun },

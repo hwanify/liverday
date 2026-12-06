@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Liver } from '../components/Liver';
-import { Button, Chip, Rule, Screen, StepButton, T } from '../components/ui';
+import { BackLink, Button, Chip, Rule, Screen, StepButton, T } from '../components/ui';
 import { addDays, diffDays, formatKorean, todayKey } from '../lib/date';
 import { bottles, digitsOnly } from '../lib/format';
 import { colors, fonts } from '../lib/theme';
@@ -40,11 +40,7 @@ export default function Onboarding() {
 
   return (
     <Screen>
-      {editing ? (
-        <Pressable accessibilityRole="button" onPress={() => router.replace('/')} style={s.back} hitSlop={12}>
-          <Text style={s.backText}>← 돌아가기</Text>
-        </Pressable>
-      ) : null}
+      {editing ? <BackLink /> : null}
 
       <View style={s.hero}>
         <View style={{ flex: 1 }}>
@@ -158,8 +154,6 @@ export default function Onboarding() {
 }
 
 const s = StyleSheet.create({
-  back: { paddingTop: 14, paddingBottom: 4, alignSelf: 'flex-start' },
-  backText: { fontFamily: fonts.bold, fontSize: 15, color: colors.sub },
   hero: { flexDirection: 'row', alignItems: 'flex-end', paddingTop: 22 },
   section: { paddingVertical: 18, gap: 4 },
   q: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 26, color: colors.ink },

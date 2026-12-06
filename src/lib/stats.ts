@@ -121,3 +121,25 @@ export function thisWeek(
     return { date, dow, day: Number(date.slice(8)), status, today: date === today };
   });
 }
+
+/** 한 달 달력(월요일 시작). 앞쪽 빈칸은 null */
+export function monthGrid(
+  settings: Settings,
+  checkins: Record<DateKey, CheckIn>,
+  year: number,
+  month: number, // 1~12
+  today: DateKey = todayKey(),
+): (DayMark | null)[] {
+  const first = `${year}-${String(month).padStart(2, '0')}-01`;
+  const lead = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+  const days = new Date(year, month, 0).getDate();
+  const cells: (DayMark | null)[] = Array.from({ length: lead }, () => null);
+  for (let i = 0; i < days; i++) {
+    const date = addDays(first, i);
+    const c = checkins[date];
+    const status: DayMark['status'] =
+      date > today ? 'future' : date < settings.startDate ? 'before' : c && c.drink !== 'none' ? 'drink' : 'rest';
+    cells.push({ date, dow: DOW[(lead + i) % 7], day: i + 1, status, today: date === today });
+  }
+  return cells;
+}

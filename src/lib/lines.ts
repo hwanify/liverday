@@ -78,3 +78,31 @@ export function dailyLine(date: DateKey, level: LiverLevel): string {
 export function hangoverLine(date: DateKey): string {
   return HANGOVER_SUB[hash(`${date}#h`) % HANGOVER_SUB.length];
 }
+
+/** 체크인 직후 간이 하는 말 */
+const AFTER_REST = [
+  '오늘도 무사히 퇴근. 나도 무사히 쉬었어.',
+  '회식 빠져나오는 거 다 봤어. 멋있더라.',
+  '적어줘서 고마워. 나 오늘 푹 잘게.',
+  '이런 날이 쌓이면 나도 좀 동글동글해져.',
+  '오늘 아낀 돈으로 맛있는 거 먹자. 술 말고.',
+  '별일 없는 하루가 제일 고마운 하루야.',
+];
+
+const AFTER_DRINK: Record<'moderate' | 'heavy', string[]> = {
+  moderate: [
+    '마신 날도 적어주는 거, 그게 제일 어려운 거야.',
+    '숨기지 않고 적어줘서 고마워. 그걸로 충분해.',
+    '오늘은 일찍 눕자. 나도 같이 누울게.',
+  ],
+  heavy: [
+    '오늘은 물 한 잔 마시고 일찍 눕자.',
+    '많이 마신 날일수록 적어두는 게 용기야.',
+    '내일 아침엔 꿀물 한 잔 타 줄게. 마음으로.',
+  ],
+};
+
+export function afterCheckInLine(date: DateKey, drink: 'none' | 'moderate' | 'heavy'): string {
+  const pool = drink === 'none' ? AFTER_REST : AFTER_DRINK[drink];
+  return pool[hash(`${date}#c#${drink}`) % pool.length];
+}

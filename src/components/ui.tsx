@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -95,6 +96,20 @@ export function StepButton({
   );
 }
 
+/** ← 돌아가기 (웹에서 바로 열었을 때는 홈으로) */
+export function BackLink({ label = '← 돌아가기' }: { label?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      style={s.back}
+      hitSlop={12}
+    >
+      <Text style={s.backText}>{label}</Text>
+    </Pressable>
+  );
+}
+
 /** 잉크로 그은 가로줄 */
 export function Rule({ strong, style }: { strong?: boolean; style?: StyleProp<ViewStyle> }) {
   return <View style={[{ height: strong ? 1.5 : 1, backgroundColor: strong ? colors.ink : colors.line }, style]} />;
@@ -137,6 +152,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   stepText: { fontFamily: fonts.bold, fontSize: 22, color: colors.ink, lineHeight: 26 },
+  back: { paddingTop: 14, paddingBottom: 4, alignSelf: 'flex-start' },
+  backText: { fontFamily: fonts.bold, fontSize: 15, color: colors.sub },
   text: { color: colors.ink, fontFamily: fonts.regular },
   display: { fontFamily: fonts.heavy, fontSize: 27, lineHeight: 36, letterSpacing: -0.6 },
   title: { fontFamily: fonts.heavy, fontSize: 20, lineHeight: 28, letterSpacing: -0.4 },

@@ -3,10 +3,12 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { GrowthStrip } from '../components/GrowthStrip';
 import { Liver } from '../components/Liver';
-import { Rule, Screen, T } from '../components/ui';
+import { MoodFace } from '../components/MoodFace';
+import { Button, Rule, Screen, T } from '../components/ui';
 import { WeekRow } from '../components/WeekRow';
-import { fromKey } from '../lib/date';
+import { addDays, fromKey } from '../lib/date';
 import { bottles, won } from '../lib/format';
+import { DRINK_LABEL, MOOD_LABEL } from '../lib/labels';
 import { dailyLine, HANGOVER_MAIN, hangoverLine } from '../lib/lines';
 import { BOTTLES_PER_SESSION, thisWeek } from '../lib/stats';
 import { colors, fonts } from '../lib/theme';
@@ -26,23 +28,38 @@ export default function Home() {
   const zero = st.streak === 0;
   const mood = st.hangover ? 'hangover' : st.level;
   const week = thisWeek(settings, data.checkins, st.today);
+  const todayRec = data.checkins[st.today];
+  const yesterday = addDays(st.today, -1);
+  const needYesterday = yesterday >= settings.startDate && !data.checkins[yesterday];
 
   return (
     <Screen>
       <View style={s.header}>
         <Text style={s.logo}>간쉬는날</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="설정"
-          onPress={() => router.push('/onboarding')}
-          style={s.iconBtn}
-        >
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinecap="round">
-            <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-            <Circle cx={16} cy={7} r={2} />
-            <Circle cx={10} cy={17} r={2} />
-          </Svg>
-        </Pressable>
+        <View style={{ flexDirection: 'row' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="기록 달력"
+            onPress={() => router.push('/history')}
+            style={s.iconBtn}
+          >
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M4 6.5h16v13.5H4zM4 10.5h16M8.5 4v4M15.5 4v4" />
+            </Svg>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="설정"
+            onPress={() => router.push('/onboarding')}
+            style={s.iconBtn}
+          >
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinecap="round">
+              <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <Circle cx={16} cy={7} r={2} />
+              <Circle cx={10} cy={17} r={2} />
+            </Svg>
+          </Pressable>
+        </View>
       </View>
 
       {/* 일력 한 장 */}
@@ -88,6 +105,38 @@ export default function Home() {
         </View>
       </View>
 
+      {/* 오늘 체크인 */}
+      {todayRec ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="오늘 기록 고치기"
+          onPress={() => router.push('/checkin')}
+          style={({ pressed }) => [s.done, pressed && { opacity: 0.75 }]}
+        >
+          <View style={s.doneStamp}>
+            <Text style={s.doneStampText}>오늘 기록</Text>
+          </View>
+          <Text style={s.doneText} numberOfLines={1}>
+            {todayRec.drink === 'none' ? '간 쉬는 날' : `${DRINK_LABEL[todayRec.drink]} · 해장 모드`}
+            {todayRec.mood ? ` · ${MOOD_LABEL[todayRec.mood]}` : ''}
+          </Text>
+          {todayRec.mood ? <MoodFace mood={todayRec.mood} color={colors.sub} size={20} /> : null}
+          <Text style={s.doneEdit}>고치기</Text>
+        </Pressable>
+      ) : (
+        <Button title="오늘 기록하기" onPress={() => router.push('/checkin')} />
+      )}
+      {needYesterday ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/checkin', params: { date: yesterday } })}
+          style={s.yday}
+          hitSlop={8}
+        >
+          <Text style={s.ydayText}>어제 기록도 남기기 →</Text>
+        </Pressable>
+      ) : null}
+
       {/* 장부 */}
       <View style={s.ledger}>
         <Rule strong />
@@ -108,17 +157,20 @@ export default function Home() {
       <View style={s.section}>
         <View style={s.sectionHead}>
           <Text style={s.sectionTitle}>이번 주</Text>
-          <T variant="small" style={{ flexShrink: 1, textAlign: 'right' }}>
-            {zero
-              ? '내일부터 다시 1일째. 지난 날은 그대로 있어요'
-              : st.nextLevel
-                ? `${st.nextLevel.daysLeft}일 더 쉬면 간이 '${st.nextLevel.name}'`
-                : '최고 단계! 매일 반짝이는 중'}
-          </T>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/history')} hitSlop={10}>
+            <Text style={s.more}>전체 기록 →</Text>
+          </Pressable>
         </View>
         <View style={{ marginTop: 10 }}>
           <WeekRow days={week} />
         </View>
+        <T variant="small" style={{ marginTop: 8 }}>
+          {zero
+            ? '내일부터 다시 1일째. 지난 날은 그대로 있어요.'
+            : st.nextLevel
+              ? `${st.nextLevel.daysLeft}일 더 쉬면 간이 '${st.nextLevel.name}' 단계가 돼요.`
+              : '최고 단계! 매일 반짝이는 중.'}
+        </T>
       </View>
 
       {/* 성장 단계 */}
@@ -188,7 +240,24 @@ const s = StyleSheet.create({
   quoteStrong: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 25, color: colors.ink },
   quoteBy: { fontFamily: fonts.regular, fontSize: 12, color: colors.sub, marginTop: 6 },
   liver: { position: 'absolute', right: -16, bottom: -26 },
-  ledger: { marginTop: 4 },
+  done: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 56,
+    paddingHorizontal: 14,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
+    borderRadius: 6,
+  },
+  doneStamp: { borderWidth: 1.5, borderColor: colors.red, borderRadius: 3, paddingHorizontal: 5, paddingVertical: 1, transform: [{ rotate: '-4deg' }] },
+  doneStampText: { fontFamily: fonts.heavy, fontSize: 11, color: colors.redText },
+  doneText: { flex: 1, fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  doneEdit: { fontFamily: fonts.regular, fontSize: 13, color: colors.sub, textDecorationLine: 'underline' },
+  yday: { alignSelf: 'flex-start', paddingVertical: 10 },
+  ydayText: { fontFamily: fonts.bold, fontSize: 14, color: colors.sub, textDecorationLine: 'underline' },
+  more: { fontFamily: fonts.bold, fontSize: 13, color: colors.sub },
+  ledger: { marginTop: 22 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingVertical: 12 },
   rowLabel: { fontFamily: fonts.regular, fontSize: 15, color: colors.ink },
   rowValue: { fontFamily: fonts.bold, fontSize: 19, color: colors.ink, fontVariant: ['tabular-nums'] },

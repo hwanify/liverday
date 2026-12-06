@@ -35,6 +35,9 @@ export default function RootLayout() {
             <Stack.Screen name="checkin" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="breathe" options={{ animation: 'fade' }} />
             <Stack.Screen name="help" />
+            <Stack.Screen name="milestone" options={{ animation: 'fade' }} />
+            <Stack.Screen name="share" />
+            <Stack.Screen name="paywall" options={{ animation: 'slide_from_bottom' }} />
           </Stack>
         </AppStoreProvider>
       </ProProvider>

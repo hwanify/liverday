@@ -5,7 +5,8 @@ import { Liver, LiverMood } from '../components/Liver';
 import { BackLink, Button, Card, Chip, Screen, StepButton, T } from '../components/ui';
 import { addDays, diffDays, formatKorean, todayKey } from '../lib/date';
 import { bottles, digitsOnly, won } from '../lib/format';
-import { BOTTLES_PER_SESSION } from '../lib/stats';
+import { pendingMilestones } from '../lib/milestones';
+import { BOTTLES_PER_SESSION, computeStats } from '../lib/stats';
 import { colors, fonts } from '../lib/theme';
 import { useAppStore } from '../state/AppStore';
 
@@ -21,7 +22,7 @@ const MAX_COST = 10_000_000;
 const STEPS = 5;
 
 export default function Onboarding() {
-  const { data, saveSettings } = useAppStore();
+  const { data, saveSettings, markCelebrated } = useAppStore();
   const editing = !!data.settings;
   const today = todayKey();
 
@@ -41,8 +42,12 @@ export default function Onboarding() {
   async function submit() {
     if (!valid || saving) return;
     setSaving(true);
-    await saveSettings({ startDate, weeklyBottles: weekly, costPerSession: cost });
-    router.replace('/');
+    const next = { startDate, weeklyBottles: weekly, costPerSession: cost };
+    await saveSettings(next);
+    // 시작일을 예전으로 잡아 이미 지난 마일스톤은 조용히 넘어간다
+    const st = computeStats({ ...next, updatedAt: '' }, data.checkins);
+    await markCelebrated(pendingMilestones(st, data.celebrated).keys);
+    router.replace(editing ? '/' : '/paywall?from=onboarding');
   }
 
   const dateField = (

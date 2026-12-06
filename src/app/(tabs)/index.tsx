@@ -1,4 +1,5 @@
 import { Redirect, router } from 'expo-router';
+import { useEffect } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { GrowthStrip } from '../../components/GrowthStrip';
@@ -10,6 +11,7 @@ import { addDays, fromKey } from '../../lib/date';
 import { bottles, won } from '../../lib/format';
 import { DRINK_LABEL, MOOD_LABEL } from '../../lib/labels';
 import { dailyLine, HANGOVER_MAIN, hangoverLine } from '../../lib/lines';
+import { pendingMilestones } from '../../lib/milestones';
 import { LEVELS, thisWeek } from '../../lib/stats';
 import { colors, fonts } from '../../lib/theme';
 import { useAppStore } from '../../state/AppStore';
@@ -24,7 +26,18 @@ function greeting(h: number) {
 }
 
 export default function Home() {
-  const { loaded, data, stats } = useAppStore();
+  const { loaded, data, stats, markCelebrated } = useAppStore();
+
+  // 마일스톤에 닿으면 한 번 축하 (다시 시작한 연속 기록이면 또 축하)
+  const pending = stats ? pendingMilestones(stats, data.celebrated) : null;
+  const pendingKey = pending?.keys.join(',') ?? '';
+  useEffect(() => {
+    if (!pending || !pending.top) return;
+    const top = pending.top;
+    markCelebrated(pending.keys).then(() => router.push(`/milestone?d=${top}`));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingKey]);
+
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   if (!data.settings || !stats) return <Redirect href="/onboarding" />;
 
@@ -71,6 +84,11 @@ export default function Home() {
             </Text>
           </View>
         </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="자랑 카드 만들기" onPress={() => router.push('/share')} style={s.shareBtn} hitSlop={8}>
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.sub} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" />
+          </Svg>
+        </Pressable>
         <Ring size={232} stroke={14} progress={st.hangover ? 0 : progress} color={colors.primary}>
           <Liver mood={mood} size={168} />
         </Ring>
@@ -221,6 +239,7 @@ const s = StyleSheet.create({
   },
   hero: { alignItems: 'center', paddingTop: 16, paddingBottom: 22 },
   badgeRow: { flexDirection: 'row', marginBottom: 10 },
+  shareBtn: { position: 'absolute', top: 14, right: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   badge: { backgroundColor: colors.primarySoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   badgeText: { fontFamily: fonts.bold, fontSize: 13, color: colors.primaryDark },
   countRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 10 },

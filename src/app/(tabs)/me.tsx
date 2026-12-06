@@ -28,11 +28,13 @@ export default function Me() {
         </View>
       </View>
 
-      <Card tone="dark" style={s.pro}>
-        <Text style={s.proKicker}>간쉬는날 Pro</Text>
-        <Text style={s.proTitle}>간 대리 코치, 월간 리포트,{'\n'}회식 생존 가이드 전체</Text>
-        <Text style={s.proSub}>곧 열려요. 지금 기능은 계속 무료예요.</Text>
-      </Card>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/paywall')}>
+        <Card tone="dark" style={s.pro}>
+          <Text style={s.proKicker}>간쉬는날 Pro</Text>
+          <Text style={s.proTitle}>간 대리 코치, 월간 리포트,{'\n'}회식 생존 가이드 전체</Text>
+          <Text style={s.proSub}>7일 무료 체험 · 지금 기능은 계속 무료예요 ›</Text>
+        </Card>
+      </Pressable>
 
       <T variant="label" style={s.groupLabel}>
         내 기준
@@ -47,6 +49,7 @@ export default function Me() {
         도움
       </T>
       <Card style={s.list}>
+        <Row title="자랑 카드 만들기" onPress={() => router.push('/share')} />
         <Row title="술 당길 때" onPress={() => router.push('/craving')} />
         <Row title="도움 받을 곳 (상담 전화)" onPress={() => router.push('/help')} last />
       </Card>

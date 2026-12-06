@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { GrowthStrip } from '../../components/GrowthStrip';
+import { InstallNudge } from '../../components/InstallNudge';
 import { Liver } from '../../components/Liver';
 import { MoodFace } from '../../components/MoodFace';
 import { Button, Card, Ring, Screen, T } from '../../components/ui';
@@ -158,6 +159,8 @@ export default function Home() {
           <Text style={s.ydayText}>어제 기록도 남기기 ›</Text>
         </Pressable>
       ) : null}
+
+      <InstallNudge ready={Object.keys(data.checkins).length > 0} />
 
       {/* 칭찬 도장 */}
       <Pressable accessibilityRole="button" accessibilityLabel="칭찬 도장판 보기" onPress={() => router.push('/stamps')}>

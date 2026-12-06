@@ -7,6 +7,7 @@ import { LiverArt } from '../../components/Liver';
 import { Card, Screen, T } from '../../components/ui';
 import { usePro } from '../../features/pro/ProProvider';
 import { formatKorean } from '../../lib/date';
+import { useInstall } from '../../lib/pwa';
 import { bottles, won } from '../../lib/format';
 import { colors, fonts } from '../../lib/theme';
 import { useAppStore } from '../../state/AppStore';
@@ -15,6 +16,7 @@ import { useAppStore } from '../../state/AppStore';
 export default function Me() {
   const { loaded, data, stats } = useAppStore();
   const { isPro, preview, togglePreview } = usePro();
+  const { standalone } = useInstall();
   const taps = useRef<number[]>([]);
   const [devMsg, setDevMsg] = useState<string | null>(null);
 
@@ -85,6 +87,7 @@ export default function Me() {
         기록 관리
       </T>
       <Card style={s.list}>
+        {!standalone ? <Row title="홈 화면에 추가 (앱처럼 쓰기)" onPress={() => router.push('/install')} /> : null}
         <Row title="백업 · 모든 기록 지우기" onPress={() => router.push('/data')} last />
       </Card>
 

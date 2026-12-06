@@ -5,6 +5,8 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProProvider } from '../features/pro/ProProvider';
 import { FONT_ASSETS } from '../lib/fonts';
+// 웹: 홈 화면 추가 이벤트를 일찍 받아두려고 먼저 불러온다
+import '../lib/pwa';
 import { colors } from '../lib/theme';
 import { AppStoreProvider } from '../state/AppStore';
 
@@ -42,6 +44,7 @@ export default function RootLayout() {
             <Stack.Screen name="guide/[id]" />
             <Stack.Screen name="data" />
             <Stack.Screen name="report" />
+            <Stack.Screen name="install" />
             <Stack.Screen name="paywall" options={{ animation: 'slide_from_bottom' }} />
           </Stack>
         </AppStoreProvider>

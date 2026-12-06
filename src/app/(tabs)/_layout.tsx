@@ -4,8 +4,7 @@ import { TabBar } from '../../components/TabBar';
 export default function TabsLayout() {
   return (
     <Tabs
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      tabBar={(props: any) => <TabBar {...props} />}
+      tabBar={() => <TabBar />}
       screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen name="index" options={{ title: '간쉬는날' }} />

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useId, useRef } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import type { LiverLevel } from '../lib/stats';
@@ -176,8 +176,8 @@ function Extras({ mood }: { mood: LiverMood }) {
         <Path d="M122 38V54M140 37V55M158 38V54" stroke="#9BCFE5" strokeWidth={2.2} />
       </G>
       <Path d="M206 120Q203 113 206 106M214 120Q211 113 214 106" stroke="#C9B9B4" strokeWidth={2} strokeLinecap="round" fill="none" />
-      <Path d="M220 131Q228 131 228 137Q228 143 220 143" stroke="#E8DCD6" strokeWidth={4} fill="none" />
-      <Rect x={196} y={124} width={25} height={24} rx={6} fill="#FFFFFF" />
+      <Path d="M220 131Q228 131 228 137Q228 143 220 143" stroke="#D9C9C2" strokeWidth={4} fill="none" />
+      <Rect x={196} y={124} width={25} height={24} rx={6} fill="#FFFDF8" stroke="#D9C9C2" strokeWidth={2.5} />
       <Rect x={199} y={129} width={19} height={6} rx={3} fill={colors.sun} />
     </G>
   );
@@ -186,7 +186,8 @@ function Extras({ mood }: { mood: LiverMood }) {
 /** 간 (정지 그림). 플랫 벡터, 웹·네이티브 동일 */
 export function LiverArt({ mood, size = 200 }: { mood: LiverMood; size?: number }) {
   const [light, dark, limb] = TONE[String(mood)];
-  const id = `lv${String(mood)}`;
+  // 화면이 여러 개 겹쳐 있어도 그라데이션 id가 안 겹치게
+  const id = `lv${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <Svg width={size} height={(size * 200) / 230} viewBox="0 -8 230 200">
       <Defs>

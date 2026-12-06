@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ReactNode } from 'react';
+import { ReactNode, useId } from 'react';
 import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -15,16 +15,17 @@ const TINT: Record<Tint, [string, string]> = {
 /** 위쪽이 은은하게 물든 배경 */
 function Backdrop({ tint }: { tint: Tint }) {
   const [a, b] = TINT[tint];
+  const id = `bd${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: b }]}>
       <Svg width="100%" height={460} style={{ position: 'absolute', top: 0, left: 0 }}>
         <Defs>
-          <LinearGradient id={`bd-${tint}`} x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={a} />
             <Stop offset="1" stopColor={b} />
           </LinearGradient>
         </Defs>
-        <Rect x="0" y="0" width="100%" height="460" fill={`url(#bd-${tint})`} />
+        <Rect x="0" y="0" width="100%" height="460" fill={`url(#${id})`} />
       </Svg>
     </View>
   );

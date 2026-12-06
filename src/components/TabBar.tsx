@@ -1,13 +1,16 @@
+import { router, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, fonts, MAX_WIDTH } from '../lib/theme';
 
-type Route = { key: string; name: string };
-type Props = {
-  state: { index: number; routes: Route[] };
-  navigation: { emit: (e: { type: 'tabPress'; target: string; canPreventDefault: true }) => { defaultPrevented: boolean }; navigate: (name: string) => void };
-};
+type Href = '/' | '/history' | '/craving' | '/me';
+const ORDER: { name: string; href: Href }[] = [
+  { name: 'index', href: '/' },
+  { name: 'history', href: '/history' },
+  { name: 'craving', href: '/craving' },
+  { name: 'me', href: '/me' },
+];
 
 const TABS: Record<string, { label: string; icon: (c: string) => React.ReactNode }> = {
   index: {
@@ -34,25 +37,24 @@ const TABS: Record<string, { label: string; icon: (c: string) => React.ReactNode
 };
 
 /** 아래 탭 바 */
-export function TabBar({ state, navigation }: Props) {
+export function TabBar() {
   const insets = useSafeAreaInsets();
+  const path = usePathname();
   return (
     <View style={[s.wrap, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={s.row}>
-        {state.routes.map((r, i) => {
+        {ORDER.map((r) => {
           const tab = TABS[r.name];
-          if (!tab) return null;
-          const on = state.index === i;
+          const on = r.href === '/' ? path === '/' || path === '' : path.startsWith(r.href);
           const c = on ? colors.primary : colors.faint;
           return (
             <Pressable
-              key={r.key}
+              key={r.name}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={tab.label}
               onPress={() => {
-                const e = navigation.emit({ type: 'tabPress', target: r.key, canPreventDefault: true });
-                if (!on && !e.defaultPrevented) navigation.navigate(r.name);
+                if (!on) router.navigate(r.href);
               }}
               style={s.tab}
             >

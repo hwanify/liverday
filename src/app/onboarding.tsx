@@ -178,14 +178,14 @@ export default function Onboarding() {
           <View style={s.plan}>
             <Card style={s.planCard}>
               <Text style={s.planLabel}>한 달이면</Text>
-              <Text style={s.planValue} numberOfLines={1} adjustsFontSizeToFit>
-                {won(month)}
+              <Text style={s.planValue} numberOfLines={1}>
+                {manwon(month)}
               </Text>
             </Card>
             <Card style={[s.planCard, { backgroundColor: colors.primary }]}>
               <Text style={[s.planLabel, { color: 'rgba(255,255,255,0.85)' }]}>1년이면</Text>
-              <Text style={[s.planValue, { color: colors.white }]} numberOfLines={1} adjustsFontSizeToFit>
-                {won(year)}
+              <Text style={[s.planValue, { color: colors.white }]} numberOfLines={1}>
+                {manwon(year)}
               </Text>
             </Card>
           </View>
@@ -200,6 +200,12 @@ export default function Onboarding() {
       ) : null}
     </Screen>
   );
+}
+
+/** 34만원처럼 크게 읽히게 */
+function manwon(n: number) {
+  if (n < 10000) return won(n);
+  return `${Math.round(n / 10000).toLocaleString('ko-KR')}만원`;
 }
 
 function Point({ text }: { text: string }) {
@@ -263,5 +269,5 @@ const s = StyleSheet.create({
   plan: { flexDirection: 'row', gap: 10, marginTop: 18 },
   planCard: { flex: 1, gap: 6, paddingVertical: 22 },
   planLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.sub },
-  planValue: { fontFamily: fonts.heavy, fontSize: 26, color: colors.ink, letterSpacing: -0.6 },
+  planValue: { fontFamily: fonts.heavy, fontSize: 30, color: colors.ink, letterSpacing: -0.6 },
 });

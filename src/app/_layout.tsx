@@ -52,6 +52,7 @@ export default function RootLayout() {
             <Stack.Screen name="report" />
             <Stack.Screen name="install" />
             <Stack.Screen name="coach" />
+            <Stack.Screen name="legal/[doc]" />
             <Stack.Screen name="paywall" options={{ animation: 'slide_from_bottom' }} />
           </Stack>
         </AppStoreProvider>

@@ -38,10 +38,11 @@ jobs:
           EXPO_PUBLIC_COACH_URL: ${{ vars.COACH_URL }}
         run: npx expo export -p web
 
-      - name: SPA fallback + disable Jekyll
+      - name: SPA fallback + disable Jekyll + legal pages
         run: |
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
+          node scripts/legal-pages.mjs dist
 
       - name: Publish to gh-pages branch
         env:

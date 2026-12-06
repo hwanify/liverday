@@ -91,7 +91,9 @@ export default function Me() {
       </T>
       <Card style={s.list}>
         {!standalone ? <Row title="홈 화면에 추가 (앱처럼 쓰기)" onPress={() => router.push('/install')} /> : null}
-        <Row title="백업 · 모든 기록 지우기" onPress={() => router.push('/data')} last />
+        <Row title="백업 · 모든 기록 지우기" onPress={() => router.push('/data')} />
+        <Row title="개인정보처리방침" onPress={() => router.push('/legal/privacy')} />
+        <Row title="이용약관" onPress={() => router.push('/legal/terms')} last />
       </Card>
 
       <T variant="small" style={{ marginTop: 18, textAlign: 'center' }}>

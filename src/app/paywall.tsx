@@ -142,11 +142,21 @@ export default function Paywall() {
           <Text style={s.link}>무료로 계속 쓰기</Text>
         </Pressable>
       </View>
+      <View style={[s.links, { marginTop: 10 }]}>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/legal/terms')} hitSlop={8}>
+          <Text style={s.legal}>이용약관</Text>
+        </Pressable>
+        <Text style={s.dot}>·</Text>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/legal/privacy')} hitSlop={8}>
+          <Text style={s.legal}>개인정보처리방침</Text>
+        </Pressable>
+      </View>
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
+  legal: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.sub, textDecorationLine: 'underline' },
   topRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: 10 },
   close: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   hero: { alignItems: 'center' },

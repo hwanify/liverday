@@ -58,5 +58,7 @@
 ## 출시 전 체크
 - [ ] `PRO_PREVIEW_ENABLED=false` (src/features/pro/ProProvider.tsx)
 - [ ] RevenueCat 어댑터 연결, 복원 버튼 동작
-- [ ] 개인정보처리방침 페이지
+- [x] 개인정보처리방침·이용약관 페이지: https://hwanify.github.io/liverday/privacy/ , https://hwanify.github.io/liverday/terms/ (내용은 src/content/legal.json 하나, 배포 때 정적 페이지 자동 생성)
+- [ ] legal.json의 `contact`에 문의 이메일 넣기(비우면 '스토어 개발자 연락처' 안내)
+- [ ] App Store Connect: 개인정보 URL·이용약관(EULA) URL 입력, 앱 개인정보 라벨 = 수집 안 함(코치 대화는 저장 안 함, 구매 기록은 RevenueCat)
 - [ ] EAS Build (iOS/Android) 아이콘·스플래시 확인

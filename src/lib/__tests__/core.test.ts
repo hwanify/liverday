@@ -161,3 +161,24 @@ describe('notify plan', () => {
     expect(eveningLine(-3).length).toBeGreaterThan(5);
   });
 });
+
+import { PLANS } from '../../features/pro/purchases';
+import { contactLine, isLegalId, LEGAL } from '../legal';
+
+describe('legal', () => {
+  it('두 문서 모두 요약과 본문이 있다', () => {
+    for (const d of Object.values(LEGAL)) {
+      expect(d.summary.length).toBeGreaterThan(0);
+      expect(d.sections.every((s) => s.h && s.p.length > 0)).toBe(true);
+    }
+    expect(isLegalId('privacy') && isLegalId('terms') && !isLegalId('x')).toBe(true);
+    expect(contactLine()).toMatch(/문의/);
+  });
+  it('약관의 가격·체험 기간이 유료 화면과 같다', () => {
+    const text = LEGAL.terms.sections.flatMap((s) => s.p).join(' ');
+    for (const p of PLANS) {
+      expect(text).toContain(`${p.price.toLocaleString('ko-KR')}원`);
+      expect(text).toContain(`${p.trialDays}일 무료 체험`);
+    }
+  });
+});

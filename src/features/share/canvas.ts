@@ -2,13 +2,10 @@
  * 웹: 캔버스에 직접 그린다 (1080×1920, 인스타 스토리 크기).
  * 글자는 이미 불러온 Pretendard로, 간 그림은 화면에 숨겨 둔 SVG를 이미지로 바꿔서.
  */
-import { CARD_FOOTER, CARD_H, CARD_W, CardData, RECEIPT_NOTE, SHARE_LIVER_ID, ShareResult } from './types';
+import { CARD_FOOTER, CARD_H, CARD_W, CardData, CardTheme, RECEIPT_NOTE, SHARE_LIVER_ID, ShareResult, STARS, THEMES } from './types';
 
 const W = CARD_W;
 const H = CARD_H;
-const INK = '#1F1B2D';
-const SUB = '#6D6880';
-const CORAL = '#FF5D4F';
 
 function liverImage(): Promise<HTMLImageElement | null> {
   const host = document.getElementById(SHARE_LIVER_ID);
@@ -38,9 +35,9 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-function dashed(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number) {
+function dashed(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number, color: string) {
   ctx.save();
-  ctx.strokeStyle = '#E4D9D4';
+  ctx.strokeStyle = color;
   ctx.lineWidth = 3;
   ctx.setLineDash([14, 12]);
   ctx.beginPath();
@@ -50,7 +47,7 @@ function dashed(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number
   ctx.restore();
 }
 
-export async function renderCard(d: CardData): Promise<string | null> {
+export async function renderCard(d: CardData, t: CardTheme = THEMES[0]): Promise<string | null> {
   if (typeof document === 'undefined') return null;
   try {
     await Promise.all([
@@ -68,15 +65,23 @@ export async function renderCard(d: CardData): Promise<string | null> {
   if (!ctx) return null;
 
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#FFD9CC');
-  bg.addColorStop(0.55, '#FFF3EE');
-  bg.addColorStop(1, '#FFF8F5');
+  bg.addColorStop(0, t.bg[0]);
+  bg.addColorStop(0.55, t.bg[1]);
+  bg.addColorStop(1, t.bg[2]);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
+  if (t.stars) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    for (const [sx, sy, r] of STARS) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = CORAL;
+  ctx.fillStyle = t.accent;
   ctx.font = '44px "Pretendard-ExtraBold"';
   ctx.fillText('간쉬는날', W / 2, 170);
 
@@ -92,13 +97,13 @@ export async function renderCard(d: CardData): Promise<string | null> {
   const gap = 18;
   const start = (W - (nw + gap + uw)) / 2;
   ctx.textAlign = 'left';
-  ctx.fillStyle = INK;
+  ctx.fillStyle = t.ink;
   ctx.font = '300px "Pretendard-ExtraBold"';
   ctx.fillText(num, start, 1150);
   ctx.font = '96px "Pretendard-ExtraBold"';
   ctx.fillText(d.unit, start + nw + gap, 1150);
   ctx.textAlign = 'center';
-  ctx.fillStyle = SUB;
+  ctx.fillStyle = t.sub;
   ctx.font = '52px "Pretendard-Bold"';
   ctx.fillText(d.caption, W / 2, 1240);
 
@@ -111,15 +116,15 @@ export async function renderCard(d: CardData): Promise<string | null> {
   ctx.shadowColor = 'rgba(80, 40, 30, 0.10)';
   ctx.shadowBlur = 50;
   ctx.shadowOffsetY = 16;
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = t.receipt;
   roundRect(ctx, x, y, w, h, 48);
   ctx.fill();
   ctx.restore();
 
-  ctx.fillStyle = INK;
+  ctx.fillStyle = t.receiptInk;
   ctx.font = '42px "Pretendard-ExtraBold"';
   ctx.fillText('간 영수증', W / 2, y + 86);
-  dashed(ctx, x + 50, x + w - 50, y + 126);
+  dashed(ctx, x + 50, x + w - 50, y + 126, t.dash);
   const rows: [string, string][] = [
     ['아낀 술값', d.money],
     ['안 마신 소주', d.bottles],
@@ -128,21 +133,21 @@ export async function renderCard(d: CardData): Promise<string | null> {
   rows.forEach(([k, v], i) => {
     const ry = y + 196 + i * 70;
     ctx.textAlign = 'left';
-    ctx.fillStyle = SUB;
+    ctx.fillStyle = t.receiptSub;
     ctx.font = '40px "Pretendard-Regular"';
     ctx.fillText(k, x + 60, ry);
     ctx.textAlign = 'right';
-    ctx.fillStyle = i === 0 ? CORAL : INK;
+    ctx.fillStyle = i === 0 ? t.money : t.receiptInk;
     ctx.font = '46px "Pretendard-ExtraBold"';
     ctx.fillText(v, x + w - 60, ry);
   });
-  dashed(ctx, x + 50, x + w - 50, y + 376);
+  dashed(ctx, x + 50, x + w - 50, y + 376, t.dash);
   ctx.textAlign = 'center';
-  ctx.fillStyle = SUB;
+  ctx.fillStyle = t.receiptSub;
   ctx.font = '32px "Pretendard-Regular"';
   ctx.fillText(RECEIPT_NOTE, W / 2, y + 428);
 
-  ctx.fillStyle = '#A7A2B4';
+  ctx.fillStyle = t.footer;
   ctx.font = '32px "Pretendard-Bold"';
   ctx.fillText(CARD_FOOTER, W / 2, 1860);
 

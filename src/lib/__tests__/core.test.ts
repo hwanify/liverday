@@ -182,3 +182,14 @@ describe('legal', () => {
     }
   });
 });
+
+import { findTheme, THEMES } from '../../features/share/types';
+
+describe('card themes', () => {
+  it('무료 테마는 첫 번째 하나, 모르는 값은 무료 테마로', () => {
+    expect(THEMES.filter((t) => !t.pro).map((t) => t.id)).toEqual(['peach']);
+    expect(findTheme('night').id).toBe('night');
+    expect(findTheme('???').id).toBe('peach');
+    expect(findTheme(null).id).toBe('peach');
+  });
+});

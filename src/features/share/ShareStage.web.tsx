@@ -7,7 +7,7 @@ import type { StageProps } from './ShareStage';
 import { SHARE_LIVER_ID } from './types';
 
 /** 웹: 숨겨 둔 간 SVG + 캔버스로 PNG를 만들고, 폰 브라우저 공유 창 또는 내려받기 */
-export function ShareStage({ data, mood, ref, onReady }: StageProps) {
+export function ShareStage({ data, mood, theme, ref, onReady }: StageProps) {
   const [url, setUrl] = useState<string | null>(null);
   const ready = useRef(onReady);
   ready.current = onReady;
@@ -17,7 +17,7 @@ export function ShareStage({ data, mood, ref, onReady }: StageProps) {
     let alive = true;
     // 숨겨 둔 간 그림이 그려진 다음에 캔버스로 옮긴다
     const t = setTimeout(async () => {
-      const u = await renderCard(data);
+      const u = await renderCard(data, theme);
       if (!alive) return;
       setUrl(u);
       ready.current(Boolean(u));
@@ -26,7 +26,7 @@ export function ShareStage({ data, mood, ref, onReady }: StageProps) {
       alive = false;
       clearTimeout(t);
     };
-  }, [data]);
+  }, [data, theme]);
 
   useImperativeHandle(ref, () => ({ share: async () => (url ? shareCard(url) : 'failed') }), [url]);
 

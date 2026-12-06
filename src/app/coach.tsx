@@ -158,8 +158,8 @@ function CrisisCard() {
     <Card style={s.crisis}>
       <Text style={s.crisisTitle}>지금 바로 전화할 수 있어요 (24시간)</Text>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-        <Button title="1577-0199" variant="primary" onPress={() => Linking.openURL('tel:15770199')} style={{ flex: 1, minHeight: 48 }} />
-        <Button title="109" variant="dark" onPress={() => Linking.openURL('tel:109')} style={{ flex: 1, minHeight: 48 }} />
+        <Button title="1577-0199" variant="primary" onPress={() => Linking.openURL('tel:15770199')} style={{ flex: 1, minHeight: 48, paddingHorizontal: 6 }} />
+        <Button title="109" variant="dark" onPress={() => Linking.openURL('tel:109')} style={{ flex: 1, minHeight: 48, paddingHorizontal: 6 }} />
       </View>
     </Card>
   );

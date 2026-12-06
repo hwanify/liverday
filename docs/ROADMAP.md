@@ -35,11 +35,11 @@
 - [x] **R11 출시 준비**: 새 간 캐릭터로 앱 아이콘/스플래시 생성, `docs/STORE.md`(스토어 문구·키워드·스크린샷 6장 자동 캡처), 단위 테스트(jest-expo: stats/date). 개발용 Pro 미리보기 끄기(`PRO_PREVIEW_ENABLED=false`).
 
 ## 2단계 (MVP 후 바로)
-- [ ] **S1 간 대리 AI 코치 UI**: 채팅 화면(시안 3), 무료 하루 3번 / Pro 무제한, 서버 미설정이면 데모 응답.
+- [x] **S1 간 대리 AI 코치 UI**: 채팅 화면(시안 3), 무료 하루 3번 / Pro 무제한, 서버 미설정이면 데모 응답.
 - [ ] **S2 코치 서버리스 함수**: `server/coach/` Cloudflare Worker(키는 환경변수, Pro 확인, 호출 제한, 안전 규칙 고정). 배포 방법 문서.
 - [ ] **S3 RevenueCat 어댑터**: `PurchasesAdapter` 구현(react-native-purchases), 웹은 무료 유지. EAS 개발 빌드 안내.
 - [ ] **S4 알림(네이티브만)**: 저녁 체크인 알림, 금요일 회식 전 응원. 웹은 숨김.
 
 ## 메모
-- R0~R11 완료(12/6). 공유 카드는 웹만(네이티브는 S3 때 view-shot). Pro 기능: 금색 도장, 가이드 5편, 월간 리포트 그래프 3개. ⚠ 출시 전 `PRO_PREVIEW_ENABLED=false`(ProProvider). 앱 아이콘(간 캐릭터)은 R10에서 이미 만듦(assets/, public/icons/, 다시 만들 땐 스크래치 icons.js 방식: SVG→Playwright 캡처). R11: 아이콘·STORE.md·스토어 스크린샷 6장(docs/store)·jest 15개(CI에서 실행). 출시 직전 할 일은 STORE.md '출시 전 체크'. 다음 실행: S1(AI 코치 UI) → S2(Worker).
+- R0~R11, S1 완료(12/6). 공유 카드는 웹만(네이티브는 S3 때 view-shot). Pro 기능: 금색 도장, 가이드 5편, 월간 리포트 그래프 3개. ⚠ 출시 전 `PRO_PREVIEW_ENABLED=false`(ProProvider). 앱 아이콘(간 캐릭터)은 R10에서 이미 만듦(assets/, public/icons/, 다시 만들 땐 스크래치 icons.js 방식: SVG→Playwright 캡처). R11: 아이콘·STORE.md·스토어 스크린샷 6장(docs/store)·jest 15개(CI에서 실행). 출시 직전 할 일은 STORE.md '출시 전 체크'. S1: /coach 채팅(무료 하루 3번·Pro 무제한, 위기 단어는 기기에서 먼저 잡아 1577-0199/109 안내), `EXPO_PUBLIC_COACH_URL` 없으면 체험 답. 다음 실행: S2(server/coach Worker + 배포 문서) → S3.
 - GitHub Pages가 아직 꺼져 있으면 보고 끝에 한 줄로 다시 안내(Settings → Pages → gh-pages).

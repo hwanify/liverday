@@ -1,13 +1,34 @@
-import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { noopPurchases, PurchasesAdapter } from './purchases';
+
+/**
+ * 개발용 Pro 미리보기 ('나' 탭 버전을 5번 탭).
+ * 결제가 연결되면(R11 출시 준비) 반드시 false로 바꾼다.
+ */
+export const PRO_PREVIEW_ENABLED = true;
+const PREVIEW_KEY = 'liverday:pro-preview';
 
 /**
  * 유료 기능은 전부 isPro 하나로 분리한다.
  * 2단계에서 noopPurchases 대신 RevenueCat 어댑터를 넣으면 된다.
  */
-type ProState = { isPro: boolean; ready: boolean; adapter: PurchasesAdapter };
+type ProState = {
+  isPro: boolean;
+  ready: boolean;
+  adapter: PurchasesAdapter;
+  /** 개발용 미리보기로 켜진 상태인지 */
+  preview: boolean;
+  togglePreview: () => Promise<boolean>;
+};
 
-const Ctx = createContext<ProState>({ isPro: false, ready: false, adapter: noopPurchases });
+const Ctx = createContext<ProState>({
+  isPro: false,
+  ready: false,
+  adapter: noopPurchases,
+  preview: false,
+  togglePreview: async () => false,
+});
 
 export function ProProvider({
   children,
@@ -18,6 +39,7 @@ export function ProProvider({
 }) {
   const [isPro, setIsPro] = useState(false);
   const [ready, setReady] = useState(false);
+  const [preview, setPreview] = useState(false);
 
   useEffect(() => {
     adapter.getIsPro().then((v) => {
@@ -27,7 +49,24 @@ export function ProProvider({
     return adapter.onChange?.(setIsPro);
   }, [adapter]);
 
-  const value = useMemo(() => ({ isPro, ready, adapter }), [isPro, ready, adapter]);
+  useEffect(() => {
+    if (!PRO_PREVIEW_ENABLED) return;
+    AsyncStorage.getItem(PREVIEW_KEY).then((v) => setPreview(v === '1'), () => undefined);
+  }, []);
+
+  const togglePreview = useCallback(async () => {
+    if (!PRO_PREVIEW_ENABLED) return false;
+    const next = !preview;
+    setPreview(next);
+    await AsyncStorage.setItem(PREVIEW_KEY, next ? '1' : '0').catch(() => undefined);
+    return next;
+  }, [preview]);
+
+  const on = PRO_PREVIEW_ENABLED && preview;
+  const value = useMemo(
+    () => ({ isPro: isPro || on, ready, adapter, preview: on, togglePreview }),
+    [isPro, on, ready, adapter, togglePreview],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

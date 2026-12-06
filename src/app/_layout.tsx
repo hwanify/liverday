@@ -40,6 +40,7 @@ export default function RootLayout() {
             <Stack.Screen name="stamps" />
             <Stack.Screen name="guide/index" />
             <Stack.Screen name="guide/[id]" />
+            <Stack.Screen name="data" />
             <Stack.Screen name="paywall" options={{ animation: 'slide_from_bottom' }} />
           </Stack>
         </AppStoreProvider>

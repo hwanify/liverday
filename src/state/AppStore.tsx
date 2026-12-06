@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { loadData, saveData } from '../lib/storage';
+import { clearData, loadData, saveData } from '../lib/storage';
 import { computeStats, Stats } from '../lib/stats';
 import { AppData, CheckIn, EMPTY_DATA, Settings } from '../lib/types';
 
@@ -12,6 +12,10 @@ type Store = {
   /** 술 당길 때 1분 버티기 성공 */
   logUrge: () => Promise<void>;
   markCelebrated: (keys: string[]) => Promise<void>;
+  /** 백업 불러오기: 지금 기록을 통째로 바꾼다 */
+  replaceAll: (d: AppData) => Promise<void>;
+  /** 모든 기록 지우기 */
+  resetAll: () => Promise<void>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -67,14 +71,22 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const replaceAll = useCallback((d: AppData) => commit(() => d), [commit]);
+
+  const resetAll = useCallback(async () => {
+    latest.current = EMPTY_DATA;
+    setData(EMPTY_DATA);
+    await clearData();
+  }, []);
+
   const stats = useMemo(
     () => (data.settings ? computeStats(data.settings, data.checkins) : null),
     [data],
   );
 
   const value = useMemo(
-    () => ({ loaded, data, stats, saveSettings, upsertCheckIn, logUrge, markCelebrated }),
-    [loaded, data, stats, saveSettings, upsertCheckIn, logUrge, markCelebrated],
+    () => ({ loaded, data, stats, saveSettings, upsertCheckIn, logUrge, markCelebrated, replaceAll, resetAll }),
+    [loaded, data, stats, saveSettings, upsertCheckIn, logUrge, markCelebrated, replaceAll, resetAll],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

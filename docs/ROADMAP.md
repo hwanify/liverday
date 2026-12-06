@@ -32,7 +32,7 @@
 - [x] **R8 설정/데이터**: 설정 수정, 데이터 내보내기(JSON), 전체 초기화(웹에서도 되는 확인창), 개인정보 안내, 버전 5번 탭하면 Pro 미리보기(개발용).
 - [x] **R9 리포트(Pro)**: 월간 리포트 — 주별 쉰 날, 아낀 돈 누적, 요일별 마신 날(SVG 차트).
 - [x] **R10 PWA**: 홈 화면에 추가(manifest, 아이콘, theme-color). 폰에서 앱처럼 열리게.
-- [ ] **R11 출시 준비**: 새 간 캐릭터로 앱 아이콘/스플래시 생성, `docs/STORE.md`(스토어 문구·키워드·스크린샷 6장 자동 캡처), 단위 테스트(jest-expo: stats/date). 개발용 Pro 미리보기 끄기(`PRO_PREVIEW_ENABLED=false`).
+- [x] **R11 출시 준비**: 새 간 캐릭터로 앱 아이콘/스플래시 생성, `docs/STORE.md`(스토어 문구·키워드·스크린샷 6장 자동 캡처), 단위 테스트(jest-expo: stats/date). 개발용 Pro 미리보기 끄기(`PRO_PREVIEW_ENABLED=false`).
 
 ## 2단계 (MVP 후 바로)
 - [ ] **S1 간 대리 AI 코치 UI**: 채팅 화면(시안 3), 무료 하루 3번 / Pro 무제한, 서버 미설정이면 데모 응답.
@@ -41,5 +41,5 @@
 - [ ] **S4 알림(네이티브만)**: 저녁 체크인 알림, 금요일 회식 전 응원. 웹은 숨김.
 
 ## 메모
-- R0~R10 완료(12/6). 공유 카드는 웹만(네이티브는 S3 때 view-shot). Pro 기능: 금색 도장, 가이드 5편, 월간 리포트 그래프 3개. ⚠ 출시 전 `PRO_PREVIEW_ENABLED=false`(ProProvider). 앱 아이콘(간 캐릭터)은 R10에서 이미 만듦(assets/, public/icons/, 다시 만들 땐 스크래치 icons.js 방식: SVG→Playwright 캡처). 다음 실행: R11(스플래시 확인·STORE.md·스크린샷·jest) → S1(AI 코치 UI).
+- R0~R11 완료(12/6). 공유 카드는 웹만(네이티브는 S3 때 view-shot). Pro 기능: 금색 도장, 가이드 5편, 월간 리포트 그래프 3개. ⚠ 출시 전 `PRO_PREVIEW_ENABLED=false`(ProProvider). 앱 아이콘(간 캐릭터)은 R10에서 이미 만듦(assets/, public/icons/, 다시 만들 땐 스크래치 icons.js 방식: SVG→Playwright 캡처). R11: 아이콘·STORE.md·스토어 스크린샷 6장(docs/store)·jest 15개(CI에서 실행). 출시 직전 할 일은 STORE.md '출시 전 체크'. 다음 실행: S1(AI 코치 UI) → S2(Worker).
 - GitHub Pages가 아직 꺼져 있으면 보고 끝에 한 줄로 다시 안내(Settings → Pages → gh-pages).

@@ -44,7 +44,7 @@ export function Screen({
   /** 아래 안전 영역까지 이 화면이 책임질지 (탭 화면은 false) */
   bottom?: boolean;
 }) {
-  const body = <View style={s.inner}>{children}</View>;
+  const body = <View style={[s.inner, !scroll && { flex: 1 }]}>{children}</View>;
   return (
     <View style={{ flex: 1 }}>
       <Backdrop tint={tint} />

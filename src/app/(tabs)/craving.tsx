@@ -70,6 +70,25 @@ export default function Craving() {
         </Text>
       ) : null}
 
+      <Pressable accessibilityRole="button" accessibilityLabel="간 대리 코치랑 얘기하기" onPress={() => router.push('/coach')}>
+        {({ pressed }) => (
+          <Card style={[s.guide, pressed && { transform: [{ scale: 0.98 }] }]}>
+            <View style={[s.guideIcon, { backgroundColor: colors.violetSoft }]}>
+              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.violet} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <Path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 014 14.5z" />
+              </Svg>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.guideTitle}>간 대리 코치랑 얘기하기</Text>
+              <Text style={s.guideSub}>당길 때, 회식 전날, 털어놓고 싶을 때</Text>
+            </View>
+            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={colors.faint} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M9 5l7 7-7 7" />
+            </Svg>
+          </Card>
+        )}
+      </Pressable>
+
       <Pressable accessibilityRole="button" accessibilityLabel="회식 생존 가이드 보기" onPress={() => router.push('/guide')}>
         {({ pressed }) => (
           <Card style={[s.guide, pressed && { transform: [{ scale: 0.98 }] }]}>
@@ -145,7 +164,7 @@ const s = StyleSheet.create({
   play: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingLeft: 3 },
   held: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 12, marginLeft: 4 },
   heldNum: { fontFamily: fonts.bold, color: colors.violet },
-  guide: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 14, padding: 16 },
+  guide: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12, padding: 16 },
   guideIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   guideTitle: { fontFamily: fonts.heavy, fontSize: 16.5, color: colors.ink },
   guideSub: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 2 },

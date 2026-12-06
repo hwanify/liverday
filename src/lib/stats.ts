@@ -143,3 +143,21 @@ export function monthGrid(
   }
   return cells;
 }
+
+/** 날짜별 그날까지의 연속 쉰 날 (그날 마셨으면 0) */
+export function streakByDate(
+  settings: Settings,
+  checkins: Record<DateKey, CheckIn>,
+  today: DateKey = todayKey(),
+): Record<DateKey, number> {
+  const out: Record<DateKey, number> = {};
+  const span = diffDays(settings.startDate, today);
+  let run = 0;
+  for (let i = 0; i <= span; i++) {
+    const day = addDays(settings.startDate, i);
+    const c = checkins[day];
+    run = c && c.drink !== 'none' ? 0 : run + 1;
+    out[day] = run;
+  }
+  return out;
+}

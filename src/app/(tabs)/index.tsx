@@ -12,6 +12,8 @@ import { bottles, won } from '../../lib/format';
 import { DRINK_LABEL, MOOD_LABEL } from '../../lib/labels';
 import { dailyLine, HANGOVER_MAIN, hangoverLine } from '../../lib/lines';
 import { pendingMilestones } from '../../lib/milestones';
+import { collectStamps } from '../../lib/stamps';
+import { StampMark, tiltFor } from '../../components/StampMark';
 import { LEVELS, thisWeek } from '../../lib/stats';
 import { colors, fonts } from '../../lib/theme';
 import { useAppStore } from '../../state/AppStore';
@@ -51,6 +53,7 @@ export default function Home() {
   const todayRec = data.checkins[st.today];
   const yesterday = addDays(st.today, -1);
   const needYesterday = yesterday >= settings.startDate && !data.checkins[yesterday];
+  const stamps = collectStamps(settings, data.checkins, st.today);
 
   const cur = LEVELS[st.level];
   const next = LEVELS[st.level + 1];
@@ -155,6 +158,25 @@ export default function Home() {
           <Text style={s.ydayText}>어제 기록도 남기기 ›</Text>
         </Pressable>
       ) : null}
+
+      {/* 칭찬 도장 */}
+      <Pressable accessibilityRole="button" accessibilityLabel="칭찬 도장판 보기" onPress={() => router.push('/stamps')}>
+        <Card style={s.stampCard}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.stampTitle}>칭찬 도장 {stamps.length}개</Text>
+            <Text style={s.stampSub}>
+              {todayRec?.drink === 'none' ? '오늘 도장 받았어요' : '오늘 ‘안 마심’을 기록하면 1개 더'}
+            </Text>
+          </View>
+          <View style={s.stampRow}>
+            {stamps.slice(-3).map((st) => (
+              <View key={st.date} style={{ marginLeft: -12 }}>
+                <StampMark size={40} tilt={tiltFor(st.no)} />
+              </View>
+            ))}
+          </View>
+        </Card>
+      </Pressable>
 
       {/* 술 당길 때 */}
       <Pressable accessibilityRole="button" onPress={() => router.push('/craving')} style={({ pressed }) => [pressed && { opacity: 0.9 }]}>
@@ -275,6 +297,10 @@ const s = StyleSheet.create({
   edit: { fontFamily: fonts.bold, fontSize: 13, color: colors.faint },
   yday: { alignSelf: 'flex-start', paddingVertical: 10, paddingHorizontal: 4 },
   ydayText: { fontFamily: fonts.bold, fontSize: 14, color: colors.sub },
+  stampCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, paddingVertical: 16 },
+  stampTitle: { fontFamily: fonts.heavy, fontSize: 17, color: colors.ink },
+  stampSub: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 3 },
+  stampRow: { flexDirection: 'row', paddingLeft: 12 },
   sos: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   sosTitle: { fontFamily: fonts.heavy, fontSize: 18, color: colors.white },
   sosSub: { fontFamily: fonts.regular, fontSize: 13.5, color: 'rgba(255,255,255,0.85)', marginTop: 3 },

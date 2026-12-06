@@ -7,6 +7,8 @@ import { BackLink, Button, Card, Screen, T } from '../components/ui';
 import { addDays, DateKey, formatKorean, fromKey, isValidKey, todayKey } from '../lib/date';
 import { DRINK_OPTIONS, MOOD_OPTIONS } from '../lib/labels';
 import { afterCheckInLine, HANGOVER_MAIN } from '../lib/lines';
+import { collectStamps } from '../lib/stamps';
+import { StampMark, tiltFor } from '../components/StampMark';
 import { colors, fonts } from '../lib/theme';
 import type { CheckIn, DrinkLevel, Mood } from '../lib/types';
 import { useAppStore } from '../state/AppStore';
@@ -198,8 +200,9 @@ function Form({ date, today, existing, tabs }: { date: DateKey; today: DateKey; 
 }
 
 function Done({ drink, date }: { drink: DrinkLevel; date: DateKey }) {
-  const { stats } = useAppStore();
-  if (!stats) return null;
+  const { stats, data } = useAppStore();
+  if (!stats || !data.settings) return null;
+  const stamp = drink === 'none' ? collectStamps(data.settings, data.checkins).find((x) => x.date === date) : undefined;
   const rest = drink === 'none';
   const zero = stats.streak === 0;
   const mood: LiverMood = rest ? (stats.level >= 2 ? stats.level : 2) : 'hangover';
@@ -230,6 +233,17 @@ function Done({ drink, date }: { drink: DrinkLevel; date: DateKey }) {
         <T variant="small">{formatKorean(date)}</T>
       </Card>
 
+      {stamp ? (
+        <Pressable accessibilityRole="button" onPress={() => router.replace('/stamps')}>
+          <Card style={s.stampCard}>
+            <StampMark size={56} tilt={tiltFor(stamp.no)} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.stampTitle}>칭찬 도장 {stamp.no}번째!</Text>
+              <Text style={s.stampSub}>오늘 간 한마디도 도장판에 모였어요 ›</Text>
+            </View>
+          </Card>
+        </Pressable>
+      ) : null}
       {!rest ? (
         <View style={s.grid}>
           <View style={s.stat}>
@@ -316,6 +330,9 @@ const s = StyleSheet.create({
   quote: { backgroundColor: colors.sunSoft, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, marginTop: 14, marginBottom: 10, alignSelf: 'stretch' },
   quoteText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 24, color: colors.ink, textAlign: 'center' },
   grid: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  stampCard: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 },
+  stampTitle: { fontFamily: fonts.heavy, fontSize: 17, color: colors.ink },
+  stampSub: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 2 },
   stat: { flex: 1, backgroundColor: colors.card, borderRadius: 20, padding: 16, gap: 4, boxShadow: '0 6px 24px rgba(80, 40, 30, 0.07)' },
   statLabel: { fontFamily: fonts.bold, fontSize: 13, color: colors.sub },
   statValue: { fontFamily: fonts.heavy, fontSize: 22, color: colors.ink },

@@ -1,8 +1,10 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProProvider } from '../features/pro/ProProvider';
+import { FONT_ASSETS } from '../lib/fonts';
 import { colors } from '../lib/theme';
 import { AppStoreProvider } from '../state/AppStore';
 
@@ -14,6 +16,8 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
+  if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.paper }} />;
   return (
     <SafeAreaProvider>
       <ProProvider>
@@ -22,7 +26,7 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: colors.bg },
+              contentStyle: { backgroundColor: colors.paper },
               title: '간쉬는날',
             }}
           />

@@ -1,20 +1,28 @@
+/** 시안 v2: 종이 · 남색 잉크 · 리소 빨강 3색 */
 export const colors = {
-  bg: '#FFF7F0',
-  card: '#FFFFFF',
-  text: '#3A2A28',
-  sub: '#8C7470',
-  faint: '#C9B8B0',
-  line: '#F1E4DA',
-  primary: '#F0715F',
-  primaryDark: '#D85A4B',
-  primarySoft: '#FFE6E0',
-  mint: '#5DB592',
-  mintSoft: '#E3F5EC',
-  soju: '#3FA66B',
-  sky: '#BDE4F4',
-  sun: '#FFD45C',
+  paper: '#F3EEE5',
+  page: '#FBF8F1',
+  white: '#FFFDF8',
+  ink: '#23264F',
+  sub: '#5B5870',
+  faint: '#8A8497',
+  line: '#CFC7B8',
+  pageEdge: '#E2DACB',
+  red: '#EF5A44',
+  redText: '#B3352A',
+  redBig: '#D6432E',
+  sun: '#F6C344',
+  sky: '#BFDDEA',
 };
 
-export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
+/** 커스텀 폰트는 굵기마다 family 이름이 따로 있다 (fontWeight 쓰지 않기) */
+export const fonts = {
+  regular: 'Pretendard-Regular',
+  bold: 'Pretendard-Bold',
+  heavy: 'Pretendard-ExtraBold',
+  num: 'BarlowCondensed-Bold',
+};
+
+export const radius = { sm: 6, md: 10 };
 
 export const MAX_WIDTH = 480;

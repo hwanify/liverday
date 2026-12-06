@@ -1,16 +1,7 @@
 import { ReactNode } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleProp,
-  StyleSheet,
-  Text,
-  TextStyle,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, MAX_WIDTH, radius } from '../lib/theme';
+import { colors, fonts, MAX_WIDTH, radius } from '../lib/theme';
 
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const body = <View style={s.inner}>{children}</View>;
@@ -27,10 +18,6 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   );
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[s.card, style]}>{children}</View>;
-}
-
 export function Button({
   title,
   onPress,
@@ -40,7 +27,7 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'ghost' | 'soft';
+  variant?: 'primary' | 'outline' | 'text';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -52,16 +39,17 @@ export function Button({
       style={({ pressed }) => [
         s.btn,
         variant === 'primary' && s.btnPrimary,
-        variant === 'soft' && s.btnSoft,
-        variant === 'ghost' && s.btnGhost,
-        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.8 },
+        variant === 'outline' && s.btnOutline,
+        variant === 'text' && s.btnText,
+        (pressed || disabled) && { opacity: disabled ? 0.35 : 0.75 },
         style,
       ]}
     >
       <Text
         style={[
-          s.btnText,
-          variant === 'primary' ? { color: '#fff' } : { color: colors.primaryDark },
+          s.btnLabel,
+          variant === 'primary' ? { color: colors.white } : { color: colors.ink },
+          variant === 'text' && s.btnLabelText,
         ]}
       >
         {title}
@@ -70,15 +58,7 @@ export function Button({
   );
 }
 
-export function Chip({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected?: boolean;
-  onPress: () => void;
-}) {
+export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -91,88 +71,78 @@ export function Chip({
   );
 }
 
-export function RoundButton({
+export function StepButton({
   label,
   onPress,
   disabled,
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  accessibilityLabel: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [s.round, (pressed || disabled) && { opacity: disabled ? 0.3 : 0.7 }]}
+      style={({ pressed }) => [s.step, (pressed || disabled) && { opacity: disabled ? 0.3 : 0.7 }]}
     >
-      <Text style={s.roundText}>{label}</Text>
+      <Text style={s.stepText}>{label}</Text>
     </Pressable>
   );
 }
 
-export function T({
-  children,
-  style,
-  variant = 'body',
-}: {
-  children: ReactNode;
-  style?: StyleProp<TextStyle>;
-  variant?: 'title' | 'h2' | 'body' | 'sub' | 'small';
-}) {
+/** 잉크로 그은 가로줄 */
+export function Rule({ strong, style }: { strong?: boolean; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ height: strong ? 1.5 : 1, backgroundColor: strong ? colors.ink : colors.line }, style]} />;
+}
+
+type Variant = 'display' | 'title' | 'h2' | 'body' | 'bodyBold' | 'sub' | 'small';
+
+export function T({ children, style, variant = 'body' }: { children: ReactNode; style?: StyleProp<TextStyle>; variant?: Variant }) {
   return <Text style={[s.text, s[variant], style]}>{children}</Text>;
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  scroll: { flexGrow: 1, alignItems: 'center', paddingBottom: 40 },
-  inner: { width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 20, alignSelf: 'center' },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    padding: 18,
-    shadowColor: '#C9A49B',
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-  btn: {
-    minHeight: 54,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-  },
-  btnPrimary: { backgroundColor: colors.primary },
-  btnSoft: { backgroundColor: colors.primarySoft },
-  btnGhost: { backgroundColor: 'transparent' },
-  btnText: { fontSize: 17, fontWeight: '700' },
+  safe: { flex: 1, backgroundColor: colors.paper },
+  scroll: { flexGrow: 1, paddingBottom: 36 },
+  inner: { width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 22, alignSelf: 'center' },
+  btn: { minHeight: 56, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  btnPrimary: { backgroundColor: colors.ink },
+  btnOutline: { borderWidth: 1.5, borderColor: colors.ink, backgroundColor: 'transparent' },
+  btnText: { minHeight: 44, paddingHorizontal: 0, alignItems: 'flex-start' },
+  btnLabel: { fontFamily: fonts.bold, fontSize: 17 },
+  btnLabelText: { textDecorationLine: 'underline', fontSize: 15 },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: radius.pill,
-    backgroundColor: colors.bg,
+    minHeight: 40,
+    paddingHorizontal: 13,
+    justifyContent: 'center',
+    borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: colors.line,
   },
-  chipOn: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  chipText: { fontSize: 15, color: colors.sub, fontWeight: '600' },
-  chipTextOn: { color: colors.primaryDark },
-  round: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primarySoft,
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  chipTextOn: { color: colors.white },
+  step: {
+    width: 46,
+    height: 46,
+    borderRadius: radius.sm,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  roundText: { fontSize: 22, fontWeight: '700', color: colors.primaryDark, lineHeight: 26 },
-  text: { color: colors.text },
-  title: { fontSize: 26, fontWeight: '800', lineHeight: 34 },
-  h2: { fontSize: 18, fontWeight: '700', lineHeight: 26 },
-  body: { fontSize: 16, lineHeight: 24 },
-  sub: { fontSize: 14, color: colors.sub, lineHeight: 21 },
-  small: { fontSize: 12, color: colors.sub, lineHeight: 18 },
+  stepText: { fontFamily: fonts.bold, fontSize: 22, color: colors.ink, lineHeight: 26 },
+  text: { color: colors.ink, fontFamily: fonts.regular },
+  display: { fontFamily: fonts.heavy, fontSize: 27, lineHeight: 36, letterSpacing: -0.6 },
+  title: { fontFamily: fonts.heavy, fontSize: 20, lineHeight: 28, letterSpacing: -0.4 },
+  h2: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 25 },
+  body: { fontSize: 16, lineHeight: 25 },
+  bodyBold: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 25 },
+  sub: { fontSize: 14, lineHeight: 21, color: colors.sub },
+  small: { fontSize: 12, lineHeight: 18, color: colors.sub },
 });

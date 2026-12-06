@@ -28,8 +28,8 @@ export type AppData = {
   checkins: Record<DateKey, CheckIn>;
   /** '술 당길 때' 1분 숨 고르기를 끝까지 한 시각(ISO) */
   urges: string[];
-  /** 이미 축하 화면을 보여준 마일스톤(연속 일 수) */
-  celebrated: number[];
+  /** 이미 축하한 마일스톤 '연속 시작일#일 수' (다시 시작하면 또 축하) */
+  celebrated: string[];
 };
 
 export const EMPTY_DATA: AppData = { version: 1, settings: null, checkins: {}, urges: [], celebrated: [] };

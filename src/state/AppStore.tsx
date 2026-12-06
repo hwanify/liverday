@@ -11,7 +11,7 @@ type Store = {
   upsertCheckIn: (c: Omit<CheckIn, 'updatedAt'>) => Promise<void>;
   /** 술 당길 때 1분 버티기 성공 */
   logUrge: () => Promise<void>;
-  markCelebrated: (days: number) => Promise<void>;
+  markCelebrated: (keys: string[]) => Promise<void>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -59,8 +59,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   );
 
   const markCelebrated = useCallback(
-    (days: number) =>
-      commit((d) => (d.celebrated.includes(days) ? d : { ...d, celebrated: [...d.celebrated, days] })),
+    (keys: string[]) =>
+      commit((d) => {
+        const add = keys.filter((k) => !d.celebrated.includes(k));
+        return add.length ? { ...d, celebrated: [...d.celebrated, ...add].slice(-200) } : d;
+      }),
     [commit],
   );
 

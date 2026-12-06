@@ -14,7 +14,7 @@ export async function loadData(): Promise<AppData> {
       settings: parsed.settings ?? null,
       checkins: parsed.checkins ?? {},
       urges: Array.isArray(parsed.urges) ? parsed.urges : [],
-      celebrated: Array.isArray(parsed.celebrated) ? parsed.celebrated : [],
+      celebrated: Array.isArray(parsed.celebrated) ? parsed.celebrated.filter((x): x is string => typeof x === 'string') : [],
     };
   } catch {
     return EMPTY_DATA;

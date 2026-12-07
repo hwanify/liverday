@@ -106,14 +106,14 @@
 
 | # | 무엇 | 모델 | 설정 | 견적 | 언제 |
 |---|---|---|---|---|---|
-| 1 | 달곰 포즈 시트(6포즈, 투명) | seedream_5_5 (캐릭터 시트 전용) | 3:2, 2K, transparent | 1.5 | 지금 |
-| 2 | 같은 시트 비교본 | nano_banana_2_1 (새 만화 캐릭터 전용) | 3:2, 2K | 2 | 지금 (1과 같이, 나은 쪽 고름) |
-| 3 | 고친 시트 (필요할 때만) | 1·2 중 나은 모델 | 같음 | ≤2 | 1·2 모두 부족할 때 |
+| 1 | 달곰 포즈 시트(6포즈, 투명) | seedream_5_5 (캐릭터 시트 전용) | 3:2, 2K, transparent | 1.5 | **완료 1.5** · 털 질감이 거칠어 안 씀 |
+| 2 | 같은 시트 비교본 | nano_banana_2_1 (새 만화 캐릭터 전용) | 3:2, 2K | 2 | **완료 2 · 채택** (흰 배경은 기기에서 무료로 지움) |
+| 3 | 고친 시트 (필요할 때만) | 1·2 중 나은 모델 | 같음 | ≤2 | 안 씀(2가 충분) |
 | 4 | 앱 아이콘 (시트 얼굴로 먼저 만들어 보고 부족할 때만) | gpt_image_2_6 + 시트 참고 | 1:1 | 2 | V8 |
 | 5 | 동굴 졸업 축하 그림 | gpt_image_2_6 + 시트 참고 | 4:5 | 2 | V5 |
 | 6 | 스토어 대표 그림 | gpt_image_2_6 + 시트 참고 | 9:16 | 2 | V8 |
 
-예상 합계는 **11.5 크레딧 이하**예요(상한 20).
+예상 합계는 **11.5 크레딧 이하**예요(상한 20). **지금까지 쓴 것: 3.5** (남은 계획 4·5·6 최대 6).
 
 ### 프롬프트 1·2 (포즈 시트)
 ```
@@ -123,6 +123,11 @@ Style: flat 2D sticker illustration in the style of a Korean messenger emoticon,
 Poses: 1) waving hello with a warm open-mouth smile; 2) hugging a big white garlic bulb with pale purple stripes, proud closed-eye smile; 3) jumping with joy, both arms up; 4) holding out a warm mug with both paws, gentle comforting smile, head slightly tilted; 5) cheering with both fists raised, determined sparkling eyes; 6) sitting and dozing peacefully, eyes closed, hugging a small mugwort sprig.
 Even flat lighting. No text, no letters, no numbers, no watermark, no logos, no frame borders, no grid lines, no background scenery, no extra characters, no ground shadows, no distorted anatomy.
 ```
+
+### 결과
+- 고른 시트: nano_banana_2_1 (평면·외곽선 고른 굵기·반달 무늬 또렷). 미리 보기 `docs/v4/dalgom-sheet.jpg`.
+- 잘라 둔 파일: `assets/dalgom/` hello·garlic·jump·mug·cheer·sleep(600×600) + face(256×256). 256색 PNG라 장당 20~28KB.
+- 흰 배경 지우기: 가장자리에서 이어진 흰색만 지움(마늘 속 흰색은 남김), 경계 3px은 섞인 비율만큼 반투명.
 
 ### 쓰는 곳
 - 1 인사: 온보딩, 빈 화면

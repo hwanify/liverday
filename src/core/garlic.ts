@@ -1,0 +1,145 @@
+import { addDays, DateKey, diffDays, todayKey } from '../lib/date';
+import type { DayLog, Habit, Mark } from './model';
+
+/** 벽 하나의 칸 수. 100알을 모으면 동굴 졸업, 다음 벽(시즌)으로 넘어간다 */
+export const WALL = 100;
+
+/** 벽마다 황금 마늘이 놓이는 칸 (1부터 셈) */
+export const GOLD = [1, 3, 7, 14, 30, 50, 100] as const;
+
+export type HabitStats = {
+  today: DateKey;
+  /** 시작일이 오늘이거나 지났는지 */
+  started: boolean;
+  /** 모은 마늘 = 참은 날 합계. '했어'가 있어도 줄지 않는다 */
+  garlic: number;
+  /** 지금 이어지는 참은 날 (오늘 아직 안 눌렀으면 어제까지) */
+  streak: number;
+  best: number;
+  /** '했어'로 기록한 날 수 */
+  slips: number;
+  todayMark: Mark | null;
+  /** 오늘 칸이 아직 비어 있음 (참았어/했어 둘 다 안 누름) */
+  pending: boolean;
+  savedMoney: number;
+  savedMinutes: number;
+  /** 몇 번째 벽인지 (1부터) */
+  season: number;
+  /** 이번 벽에 찬 칸 (0~100) */
+  filled: number;
+  /** 다음 황금 마늘이 되는 마늘 수 */
+  nextGold: number;
+  lastSlip: DateKey | null;
+  /** 오늘이나 어제 '했어' → 위로 모드 (술이면 해장 모드) */
+  comfort: boolean;
+};
+
+export function isGold(g: number): boolean {
+  return g > 0 && (GOLD as readonly number[]).includes(((g - 1) % WALL) + 1);
+}
+
+export function seasonOf(garlic: number): { season: number; filled: number } {
+  const season = garlic <= 0 ? 1 : Math.ceil(garlic / WALL);
+  return { season, filled: Math.max(0, garlic - (season - 1) * WALL) };
+}
+
+export function nextGoldAfter(garlic: number): number {
+  const base = Math.floor(Math.max(0, garlic) / WALL) * WALL;
+  for (const g of GOLD) if (base + g > garlic) return base + g;
+  return base + WALL + GOLD[0];
+}
+
+/**
+ * 지난 날은 '했어' 기록이 없으면 참은 날로 자동으로 센다.
+ * 오늘은 '오늘도 참았어'를 눌러야 센다.
+ */
+export function habitStats(h: Habit, logs: Record<DateKey, DayLog> | undefined, today: DateKey = todayKey()): HabitStats {
+  const L = logs ?? {};
+  const span = diffDays(h.startDate, today);
+  let garlic = 0;
+  let run = 0;
+  let best = 0;
+  let slips = 0;
+  let lastSlip: DateKey | null = null;
+  let todayMark: Mark | null = null;
+
+  if (span >= 0) {
+    let d = h.startDate;
+    for (let i = 0; i < span; i++) {
+      if (L[d]?.mark === 'slip') {
+        slips++;
+        run = 0;
+        lastSlip = d;
+      } else {
+        garlic++;
+        run++;
+        if (run > best) best = run;
+      }
+      d = addDays(d, 1);
+    }
+    todayMark = L[today]?.mark ?? null;
+    if (todayMark === 'kept') {
+      garlic++;
+      run++;
+      if (run > best) best = run;
+    } else if (todayMark === 'slip') {
+      slips++;
+      run = 0;
+      lastSlip = today;
+    }
+  }
+
+  const { season, filled } = seasonOf(garlic);
+  return {
+    today,
+    started: span >= 0,
+    garlic,
+    streak: run,
+    best,
+    slips,
+    todayMark,
+    pending: span >= 0 && todayMark === null,
+    savedMoney: garlic * Math.max(0, h.perDay),
+    savedMinutes: garlic * Math.max(0, h.minutes),
+    season,
+    filled,
+    nextGold: nextGoldAfter(garlic),
+    lastSlip,
+    comfort: lastSlip !== null && (lastSlip === today || lastSlip === addDays(today, -1)),
+  };
+}
+
+/** 아직 축하하지 않은 황금 마늘. 여러 개가 한꺼번에 쌓였으면 가장 큰 것만 보여 주고 나머지는 같이 넘긴다 */
+export function pendingGold(habitId: string, garlic: number, celebrated: string[]) {
+  const keys: string[] = [];
+  let top: number | null = null;
+  for (let base = 0; base < garlic; base += WALL) {
+    for (const g of GOLD) {
+      const n = base + g;
+      if (n > garlic) break;
+      const key = `${habitId}#${n}`;
+      if (!celebrated.includes(key)) {
+        keys.push(key);
+        top = n;
+      }
+    }
+  }
+  return { keys, top };
+}
+
+/** 이 마늘 수까지의 황금 마늘 키 전부 (옮겨 온 기록을 한꺼번에 축하하지 않게) */
+export function goldKeysUpTo(habitId: string, garlic: number): string[] {
+  return pendingGold(habitId, garlic, []).keys;
+}
+
+export type DayState = 'before' | 'future' | 'kept' | 'auto' | 'slip' | 'today';
+
+/** 달력 한 칸: kept(눌러서 참음) · auto(기록 없이 지나가 참은 날로 셈) · slip · today(오늘, 아직 안 누름) */
+export function dayState(h: Habit, logs: Record<DateKey, DayLog> | undefined, date: DateKey, today: DateKey = todayKey()): DayState {
+  if (date < h.startDate) return 'before';
+  if (date > today) return 'future';
+  const m = logs?.[date]?.mark;
+  if (m === 'slip') return 'slip';
+  if (m === 'kept') return 'kept';
+  return date === today ? 'today' : 'auto';
+}

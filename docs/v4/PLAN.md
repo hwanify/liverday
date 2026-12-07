@@ -1,0 +1,151 @@
+# 백일곰 — 완전 개편 기획 (v4, 2026-12-07)
+
+> 사용자 요청: "썬플라워랑 비교하면 애매하다. 한국에서 잘 먹히는 걸로, 절주 말고 다른 것도 넣고, 다른 캐릭터로, 디자인 포함 싹 갈아엎기. 힉스필드는 크레딧 아끼면서 기획을 구체적으로 쓰고 쓸 것."
+
+## 한 줄
+**"100일만 참아보자, 곰처럼."**
+술·담배·야식·숏폼처럼 끊고 싶은 걸 고르고, 참은 날마다 마늘 한 알을 모아요. 100알이 모이면 곰이 동굴 밖으로 나가요.
+
+## 왜 이렇게 (근거)
+- 썬플라워가 뜬 이유 (공개 자료, 회사 자체 발표 숫자)
+  1. **매일 늘어나는 보상 한 장면**: 참은 날마다 해바라기 1송이.
+  2. **24시간 말 걸 상대**(AI 후원자 Sam): 사람들이 돈을 낸 핵심. 이걸 넣고 월 사용자 200명이 6개월 안에 10만 명이 됐다고 함.
+  3. **술 → 모든 중독으로 확대**: 시장이 커짐.
+  4. **혼내지 않는 말투**: "다시 해도 괜찮아, 자신에게 친절하게".
+  5. **홍보 채널 하나에 집중**: 그 분야 1등 인플루언서를 직원으로 뽑음.
+- 한국판 핵심 이야기: **단군신화의 곰**. 동굴에서 100일 동안 쑥과 마늘만 먹고 버틴 곰은 한국 사람이면 누구나 아는 '참기' 이야기예요. 게다가 100일(백일)은 한국에서 익숙한 기념일이에요.
+- 이름 확인 (2026-12-07 검색)
+  - '토리'는 피해요. 같은 이름의 습관 앱('토리')과 다람쥐 '토리' 일기 앱('토리숲')이 이미 있어요.
+  - '백일곰'과 '달곰'은 겹치는 앱이 없었어요.
+- 캐릭터: **반달가슴곰 '달곰'**. 가슴의 반달 무늬에서 따온 이름이고, '달곰하다(달콤하다)'의 귀여운 느낌도 있어요. 2018 패럴림픽 마스코트와 비슷해 보이지 않게, 비율·그림체·소품(귀 뒤 쑥 잎)으로 구분해요.
+
+## 핵심 루프
+1. **시작**: 끊을 것 고르기(여러 개 가능) → 시작 날짜 → 하루에 아끼는 돈.
+2. **매일**: 앱을 열면 어제 참은 몫의 마늘이 '100일 벽'에 쏙 들어가요(도착 애니메이션). '오늘도 참았어'를 누르면 오늘 칸도 채워져요. 누르지 않아도 하루가 지나면 자동으로 채워져요.
+3. **했을 때**: '했어'를 누르면 그날 칸만 비어요. **모은 마늘은 절대 줄지 않아요.**
+   - 100일 벽은 '연속'이 아니라 '참은 날 합계'예요. 쉬었다 가도 칸은 그대로예요.
+   - 달곰이 "괜찮아, 다시 모으자"라고 말해요. 술이면 '해장 모드'가 돼요.
+4. **마일스톤**: 1·3·7·14·30·50·100일에 **황금 마늘**과 축하 화면, 자랑 카드가 나와요.
+   - 100일 = **동굴 졸업**: 곰이 동굴 밖 햇빛으로 나가요.
+   - 101일부터는 '시즌 2'로 계속 모아요.
+5. **참기 힘들 때(SOS)**: 달곰과 60초 숨 고르기, 습관별 대처 카드, 달곰과 대화.
+6. **달곰 AI 코치**: 무료 하루 3번, Pro는 무제한. 서버는 기존 server/coach를 쓰고 페르소나만 바꿔요.
+
+## 지킬 것 (기존 규칙 유지)
+- 기록은 기기에만 저장해요. 서버로 보내는 건 코치 대화뿐이고, 서버는 저장하지 않아요.
+- 벌·죽음·겁주기 연출은 없어요. 의학 효과 주장도 없어요("간 수치가 좋아진다" 같은 말 X).
+- 도움 전화
+  - 정신건강위기상담 1577-0199
+  - 자살예방상담 109
+  - 금연상담전화 1544-9030 (담배 습관일 때)
+- 결제: `usePro().isPro` / `<ProGate>`. 7일 무료 체험 → 연 29,000원(기본 선택) / 월 4,900원.
+- 다른 회사 문구·캐릭터는 베끼지 않아요. 썬플라워는 구조만 참고해요.
+
+## 무료 vs Pro
+| 무료 | Pro |
+|---|---|
+| 습관 2개까지 | 습관 무제한 |
+| 100일 벽, 마늘, 황금 마늘, 동굴 졸업 | 달곰 대화 무제한 |
+| 아낀 돈, 연속 기록, 기록 달력 | 월간 리포트(습관별) |
+| 참기 힘들 때(SOS) 전부 | 자랑 카드 테마 3종 |
+| 달곰 대화 하루 3번 | 달곰 꾸미기 (나중에) |
+| 기본 자랑 카드 | |
+
+## 습관 (기본 8개 + 직접 만들기)
+| id | 이름 | 하루 아끼는 돈(기본값) | 비고 |
+|---|---|---|---|
+| alcohol | 술 | 7,000원 | 거절 멘트·회식 가이드(기존 글 재사용), 해장 모드 |
+| smoking | 담배·전자담배 | 4,500원 | 금연상담전화 1544-9030 안내 |
+| latenight | 야식 | 6,000원 | |
+| delivery | 배달음식 | 8,000원 | |
+| shortform | 숏폼·SNS | 0원 → "아낀 시간" 1시간 | 돈 대신 시간 |
+| shopping | 충동구매 | 10,000원 | 무지출 챌린지 느낌 |
+| game | 게임 | 0원 → 아낀 시간 1시간 | |
+| sugar | 단 것 | 3,000원 | 의학 주장 금지 |
+| custom | 직접 만들기 | 직접 입력 | |
+
+- 아이콘은 이모지 대신 직접 그린 SVG 선 아이콘을 써요.
+- 대처 팁은 습관마다 3~5개, 짧은 문장으로 써요.
+
+## 화면 (아래 탭 5개)
+**홈 · 기록 · (가운데) 달곰 · 참기 · 나**
+
+- **홈**
+  - 위쪽: 습관 칩(바꾸기)
+  - 히어로: 동굴 + 달곰. 참은 날이 늘수록 동굴 입구가 밝아져요.
+  - **100일 벽**(10×10 칸)
+  - 오늘 버튼: 참았어 / 했어
+  - 숫자 3개: 마늘, 연속, 아낀 돈(또는 시간)
+- **기록**: 습관별 달력, 메모·기분.
+- **달곰**: 채팅. 가운데 동그란 탭.
+- **참기**: 60초 숨 고르기, 습관별 팁, 술 거절 멘트, 도움 전화.
+- **나**: 습관 추가·수정·보관, Pro, 알림(앱), 백업, 약관.
+- **온보딩**: 인사 → 끊을 것 고르기 → 하루 비용 → "100일이면 OO원/OO시간" → 유료 화면(닫기 쉬움).
+- **그 밖의 화면**: 마일스톤 축하, 동굴 졸업, 자랑 카드(1080×1920), 유료 화면, 월간 리포트(Pro).
+
+## 디자인
+- **색**
+  - 배경 한지색 `#F7F3EA`, 카드 `#FFFFFF`
+  - 글자 `#22211E`, 보조 `#77716A`, 선 `#ECE5D9`
+  - **주색 쑥색 `#4E8B57`** (연한 쑥 `#E6F0E2`)
+  - 마늘 크림 `#F6EFE4`(보라 줄 `#B79AC8`), 황금 `#F2B640`
+  - 동굴 `#2F2B2A`→`#5A4E46`
+  - 위로 코랄 `#F08F7A` (위로 카드에만)
+- **글꼴**: Pretendard(이미 번들).
+- **캐릭터**: 달곰 그림은 힉스필드로 만들어요. 한국 메신저 이모티콘 같은 평면 스티커 그림이에요.
+- **코드로 그리는 것(SVG)**: 아이콘·마늘·쑥·100일 벽·동굴. 크레딧이 들지 않고, 숫자에 따라 바뀌어야 해서 직접 그려요.
+- **AI 티 안 나게**: 이모지·과한 그라데이션·글로시 3D를 쓰지 않아요. 여백을 넉넉히 두고 큰 숫자를 써요.
+
+## 힉스필드 사용 계획 (크레딧 아끼기)
+- 시작 잔액 **730.79** 크레딧. **이번 개편 상한 20 크레딧.** 각 장 견적은 생성 전에 다시 확인해요.
+- 원칙
+  1. 포즈를 따로 만들지 않고, **한 장에 6포즈**를 그려서 잘라 써요.
+  2. 배경은 **투명으로 받아요**. 배경 지우기 비용이 안 들어요.
+  3. 실패하면 같은 요청을 반복하지 않아요. 고칠 점을 적고 **1번만** 다시 해요.
+  4. 아이콘·스토어 그림은 먼저 만든 시트를 참고 이미지로 붙여서 캐릭터를 똑같이 유지해요.
+
+| # | 무엇 | 모델 | 설정 | 견적 | 언제 |
+|---|---|---|---|---|---|
+| 1 | 달곰 포즈 시트(6포즈, 투명) | seedream_5_5 (캐릭터 시트 전용) | 3:2, 2K, transparent | 1.5 | 지금 |
+| 2 | 같은 시트 비교본 | nano_banana_2_1 (새 만화 캐릭터 전용) | 3:2, 2K | 2 | 지금 (1과 같이, 나은 쪽 고름) |
+| 3 | 고친 시트 (필요할 때만) | 1·2 중 나은 모델 | 같음 | ≤2 | 1·2 모두 부족할 때 |
+| 4 | 앱 아이콘 (시트 얼굴로 먼저 만들어 보고 부족할 때만) | gpt_image_2_6 + 시트 참고 | 1:1 | 2 | V8 |
+| 5 | 동굴 졸업 축하 그림 | gpt_image_2_6 + 시트 참고 | 4:5 | 2 | V5 |
+| 6 | 스토어 대표 그림 | gpt_image_2_6 + 시트 참고 | 9:16 | 2 | V8 |
+
+예상 합계는 **11.5 크레딧 이하**예요(상한 20).
+
+### 프롬프트 1·2 (포즈 시트)
+```
+Character pose sheet, six full-body poses of the same original cartoon bear cub arranged in a clean 3x2 grid with generous empty space between poses, identical original character in every pose, professional mascot character sheet presentation, isolated on a plain background.
+The character: a chubby, round Asiatic black bear cub mascot, soft charcoal-black fur (#36302F), a clear cream-white crescent-moon marking across the upper chest, round cream muzzle (#F4E7D4) with a small dark brown nose, tiny round black bead eyes each with one small white catchlight, soft pink blush ovals on the cheeks, small round ears with cream inner ears, short stubby arms and legs, big head to small body ratio about 1:1, a small sprig of fresh green mugwort leaves tucked behind the left ear as its signature accessory.
+Style: flat 2D sticker illustration in the style of a Korean messenger emoticon, clean bold rounded outlines in dark charcoal-brown of even thickness, flat colors with one soft cel-shade tone, no gradients, no texture, simple, warm and very cute, readable at small sizes.
+Poses: 1) waving hello with a warm open-mouth smile; 2) hugging a big white garlic bulb with pale purple stripes, proud closed-eye smile; 3) jumping with joy, both arms up; 4) holding out a warm mug with both paws, gentle comforting smile, head slightly tilted; 5) cheering with both fists raised, determined sparkling eyes; 6) sitting and dozing peacefully, eyes closed, hugging a small mugwort sprig.
+Even flat lighting. No text, no letters, no numbers, no watermark, no logos, no frame borders, no grid lines, no background scenery, no extra characters, no ground shadows, no distorted anatomy.
+```
+
+### 쓰는 곳
+- 1 인사: 온보딩, 빈 화면
+- 2 마늘 안기: 홈 기본
+- 3 점프: 마일스톤·도착
+- 4 머그 건네기: 했어(위로)·해장 모드
+- 5 응원: 참기(SOS)
+- 6 졸기: 밤 시간, 알림
+- 얼굴만 자른 것: 달곰 채팅 아바타, 앱 아이콘 초안
+
+## 단계 (ROADMAP의 V 항목)
+| 단계 | 할 일 |
+|---|---|
+| V1 | 기획(이 문서) + 달곰 시트 + 자르기 |
+| V2 | 데이터 v2(여러 습관) + 기존 술 기록 옮기기 + 계산 함수·테스트 |
+| V3 | 디자인 시스템 + 탭 5개 + 홈(동굴·100일 벽·오늘 버튼) |
+| V4 | 온보딩(습관 고르기·비용) + 나(습관 관리) |
+| V5 | 오늘 기록·기록 달력 + 마일스톤(황금 마늘·동굴 졸업) |
+| V6 | 참기(SOS) + 습관별 팁 + 달곰 코치(데모 답·서버 프롬프트) |
+| V7 | 유료 화면·리포트·자랑 카드 새 디자인 |
+| V8 | 이름·아이콘·PWA·약관·스토어 문서 교체, 옛 화면 정리 |
+| V9 | (성장) 공유용 테스트 페이지 '나의 참을성 유형' |
+
+## 그대로 두는 것
+- 배포 주소 `hwanify.github.io/liverday`(저장소 이름)와 앱 id `com.hwanify.liverday`. 바꾸는 건 사용자가 정해요.
+- 기반 코드: 저장소, Pro/결제 어댑터, 코치 클라이언트·서버, 알림, 공유 파이프라인, 약관 페이지 생성, PWA, 테스트.

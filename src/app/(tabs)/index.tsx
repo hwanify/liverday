@@ -1,328 +1,354 @@
 import { Redirect, router } from 'expo-router';
-import { useEffect } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { GrowthStrip } from '../../components/GrowthStrip';
-import { InstallNudge } from '../../components/InstallNudge';
-import { Liver } from '../../components/Liver';
-import { MoodFace } from '../../components/MoodFace';
-import { Button, Card, Ring, Screen, T } from '../../components/ui';
-import { WeekRow } from '../../components/WeekRow';
-import { addDays, fromKey } from '../../lib/date';
-import { bottles, won } from '../../lib/format';
-import { DRINK_LABEL, MOOD_LABEL } from '../../lib/labels';
-import { dailyLine, HANGOVER_MAIN, hangoverLine } from '../../lib/lines';
-import { pendingMilestones } from '../../lib/milestones';
-import { collectStamps } from '../../lib/stamps';
-import { StampMark, tiltFor } from '../../components/StampMark';
-import { LEVELS, thisWeek } from '../../lib/stats';
-import { colors, fonts } from '../../lib/theme';
-import { useAppStore } from '../../state/AppStore';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { dalgomSays } from '../../content/dalgom';
+import { GOLD, isGold, WALL } from '../../core/garlic';
+import { duration, wonShort } from '../../core/format';
+import type { Habit } from '../../core/model';
+import { useStore } from '../../state/Store';
+import { Btn } from '../../ui/Button';
+import { Garlic } from '../../ui/Garlic';
+import { GarlicBoard } from '../../ui/GarlicBoard';
+import { Icon } from '../../ui/Icon';
+import { IconTile, Row } from '../../ui/Row';
+import { FACE, phaseOf, Scene } from '../../ui/Scene';
+import { Sheet } from '../../ui/Sheet';
+import { T } from '../../ui/T';
+import { c, MAX_W, r } from '../../ui/tokens';
 
-const WEEKDAY = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-
-function greeting(h: number) {
-  if (h < 5) return '늦은 밤이에요';
-  if (h < 11) return '좋은 아침이에요';
-  if (h < 17) return '오늘 하루 어때요';
-  return '오늘도 수고했어요';
-}
+const native = Platform.OS !== 'web';
 
 export default function Home() {
-  const { loaded, data, stats, markCelebrated } = useAppStore();
+  const { loaded, habits, active, stats, data, today, mark, markSeen, setActive } = useStore();
+  const { width: winW } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [slipOpen, setSlipOpen] = useState(false);
+  const plus = useRef(new Animated.Value(0)).current;
 
-  // 마일스톤에 닿으면 한 번 축하 (다시 시작한 연속 기록이면 또 축하)
-  const pending = stats ? pendingMilestones(stats, data.celebrated) : null;
-  const pendingKey = pending?.keys.join(',') ?? '';
+  const habit = active;
+  const st = habit ? stats[habit.id] : null;
+
+  const onArrived = useCallback(() => {
+    if (habit && st) markSeen(habit.id, st.garlic);
+  }, [habit, st, markSeen]);
+
+  // 처음 들어왔는데 볼 마늘이 없으면 바로 '본 것'으로
   useEffect(() => {
-    if (!pending || !pending.top) return;
-    const top = pending.top;
-    markCelebrated(pending.keys).then(() => router.push(`/milestone?d=${top}`));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingKey]);
+    if (habit && st && (data.seen[habit.id] ?? -1) > st.garlic) markSeen(habit.id, st.garlic);
+  }, [habit, st, data.seen, markSeen]);
 
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
-  if (!data.settings || !stats) return <Redirect href="/onboarding" />;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  if (!habit || !st) return <Redirect href="/onboarding" />;
 
-  const st = stats;
-  const settings = data.settings;
-  const now = new Date();
-  const today = fromKey(st.today);
-  const zero = st.streak === 0;
-  const mood = st.hangover ? 'hangover' : st.level;
-  const week = thisWeek(settings, data.checkins, st.today);
-  const todayRec = data.checkins[st.today];
-  const yesterday = addDays(st.today, -1);
-  const needYesterday = yesterday >= settings.startDate && !data.checkins[yesterday];
-  const stamps = collectStamps(settings, data.checkins, st.today);
+  const width = Math.min(winW, MAX_W);
+  const phase = phaseOf(new Date().getHours());
+  const { pose, line } = dalgomSays(st, habit.kind, phase);
+  const seen = data.seen[habit.id] ?? st.garlic;
+  const left = Math.max(0, WALL * st.season - st.garlic);
+  const toGold = st.nextGold - st.garlic;
 
-  const cur = LEVELS[st.level];
-  const next = LEVELS[st.level + 1];
-  const progress = next ? (st.streak - cur.from) / (next.from - cur.from) : 1;
+  const keep = () => {
+    mark(habit.id, today, 'kept');
+    plus.setValue(0);
+    Animated.timing(plus, { toValue: 1, duration: 1100, useNativeDriver: native }).start();
+  };
 
   return (
-    <Screen bottom={false}>
-      <View style={s.header}>
-        <View>
-          <T variant="label">
-            {today.getMonth() + 1}월 {today.getDate()}일 {WEEKDAY[today.getDay()]}
-          </T>
-          <T variant="title" style={{ marginTop: 2 }}>
-            {greeting(now.getHours())}
-          </T>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="설정" onPress={() => router.push('/me')} style={s.avatar}>
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinecap="round">
-            <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-            <Path d="M16 5v4M10 15v4" />
-          </Svg>
-        </Pressable>
-      </View>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={phase === 'night' ? 'light' : 'dark'} />
+      <ScrollView contentContainerStyle={{ alignItems: 'center', paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+        <View style={{ width, backgroundColor: c.bg }}>
+          <Scene width={width} phase={phase} pose={pose} sprigs={st.filled} bubble={line} topInset={insets.top}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="자랑 카드 만들기"
+              onPress={() => router.push('/share')}
+              style={[s.roundBtn, { top: insets.top + 10, right: 16 }]}
+            >
+              <Icon name="share" size={20} color={c.ink} />
+            </Pressable>
+          </Scene>
 
-      {/* 메인: 진행 링 + 간 + 연속 일 수 */}
-      <Card style={s.hero}>
-        <View style={s.badgeRow}>
-          <View style={[s.badge, st.hangover && { backgroundColor: colors.violetSoft }]}>
-            <Text style={[s.badgeText, st.hangover && { color: colors.violet }]}>
-              {st.hangover ? '해장 모드' : `간 상태 · ${cur.name}`}
-            </Text>
-          </View>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="자랑 카드 만들기" onPress={() => router.push('/share')} style={s.shareBtn} hitSlop={8}>
-          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.sub} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-            <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" />
-          </Svg>
-        </Pressable>
-        <Ring size={232} stroke={14} progress={st.hangover ? 0 : progress} color={colors.primary}>
-          <Liver mood={mood} size={168} />
-        </Ring>
-        <View style={s.countRow}>
-          <Text style={s.count} accessibilityLabel={zero ? `지금까지 같이 쉰 날 ${st.totalRestDays}일` : `간 쉬는 날 ${st.streak}일째`}>
-            {zero ? st.totalRestDays : st.streak}
-          </Text>
-          <Text style={s.countUnit}>{zero ? '일' : '일째'}</Text>
-        </View>
-        <T variant="sub" style={{ textAlign: 'center' }}>
-          {zero ? '지금까지 같이 쉰 날 · 내일부터 다시 1일째' : '연속 간 쉬는 날'}
-        </T>
-        {!zero && next ? (
-          <T variant="small" style={{ textAlign: 'center', marginTop: 4 }}>
-            {next.from - st.streak}일 더 쉬면 &apos;{next.name}&apos;
-          </T>
-        ) : null}
-      </Card>
+          {/* 흰 시트: 풍경 위로 살짝 올라온다 */}
+          <View style={s.sheet}>
+            <HabitChips habits={habits} activeId={habit.id} onPick={setActive} />
 
-      {/* 간이 하는 말 */}
-      <View style={s.bubble}>
-        <View style={s.bubbleTail} />
-        {st.hangover ? <Text style={s.bubbleStrong}>{HANGOVER_MAIN}</Text> : null}
-        <Text style={s.bubbleText}>{st.hangover ? hangoverLine(st.today) : dailyLine(st.today, st.level)}</Text>
-        <Text style={s.bubbleBy}>오늘 간이 하는 말</Text>
-      </View>
-
-      {/* 오늘 체크인 */}
-      {todayRec ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="오늘 기록 고치기" onPress={() => router.push('/checkin')}>
-          <Card style={s.doneCard}>
-            <View style={s.check}>
-              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
-                <Path d="M5 12.5l4.5 4.5L19 7.5" />
-              </Svg>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.doneTitle}>오늘 기록 완료</Text>
-              <Text style={s.doneSub} numberOfLines={1}>
-                {todayRec.drink === 'none' ? '간 쉬는 날' : `${DRINK_LABEL[todayRec.drink]} · 해장 모드`}
-                {todayRec.mood ? ` · ${MOOD_LABEL[todayRec.mood]}` : ''}
-              </Text>
-            </View>
-            {todayRec.mood ? <MoodFace mood={todayRec.mood} color={colors.sub} size={24} /> : null}
-            <Text style={s.edit}>고치기</Text>
-          </Card>
-        </Pressable>
-      ) : (
-        <Card style={s.ciCard}>
-          <View style={{ flex: 1 }}>
-            <Text style={s.ciTitle}>오늘은 어땠어요?</Text>
-            <Text style={s.ciSub}>10초면 끝나요. 마신 날도 괜찮아요.</Text>
-          </View>
-          <Button title="기록하기" onPress={() => router.push('/checkin')} style={{ minHeight: 48, paddingHorizontal: 18 }} />
-        </Card>
-      )}
-      {needYesterday ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/checkin', params: { date: yesterday } })}
-          style={s.yday}
-          hitSlop={8}
-        >
-          <Text style={s.ydayText}>어제 기록도 남기기 ›</Text>
-        </Pressable>
-      ) : null}
-
-      <InstallNudge ready={Object.keys(data.checkins).length > 0} />
-
-      {/* 칭찬 도장 */}
-      <Pressable accessibilityRole="button" accessibilityLabel="칭찬 도장판 보기" onPress={() => router.push('/stamps')}>
-        <Card style={s.stampCard}>
-          <View style={{ flex: 1 }}>
-            <Text style={s.stampTitle}>칭찬 도장 {stamps.length}개</Text>
-            <Text style={s.stampSub}>
-              {todayRec?.drink === 'none' ? '오늘 도장 받았어요' : '오늘 ‘안 마심’을 기록하면 1개 더'}
-            </Text>
-          </View>
-          <View style={s.stampRow}>
-            {stamps.slice(-3).map((st) => (
-              <View key={st.date} style={{ marginLeft: -12 }}>
-                <StampMark size={40} tilt={tiltFor(st.no)} />
+            <View style={{ paddingHorizontal: 24, paddingTop: 18 }}>
+              <T v="callout" color={c.ink2}>
+                {habit.name} 참은 날
+              </T>
+              <View style={s.countRow}>
+                <T v="display" style={{ fontVariant: ['tabular-nums'] }}>
+                  {st.garlic}
+                </T>
+                <T v="title2" style={{ marginLeft: 3, marginBottom: 7 }}>
+                  일
+                </T>
               </View>
-            ))}
+
+              <View style={s.track} accessibilityLabel={`백일까지 ${left}일 남음`}>
+                <View style={[s.fill, { width: `${Math.max(st.filled, 1.5)}%` }]} />
+              </View>
+              <View style={s.trackLabels}>
+                <T v="caption" color={c.ink3}>
+                  {st.filled >= WALL ? '동굴 졸업!' : `백일까지 ${left}일`}
+                  {st.season > 1 ? ` · 시즌 ${st.season}` : ''}
+                </T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Garlic size={14} tone="solid" color={c.gold} line={c.white} />
+                  <T v="captionStrong" color={c.goldInk}>
+                    황금 마늘까지 {toGold}일
+                  </T>
+                </View>
+              </View>
+
+              <View style={{ marginTop: 22 }}>
+                {st.pending ? (
+                  <View style={s.actions}>
+                    <Btn title="했어" kind="secondary" onPress={() => setSlipOpen(true)} style={{ flex: 1 }} label="오늘 했어요" />
+                    <Btn title="오늘도 참았어" onPress={keep} style={{ flex: 2.2 }} />
+                    <Animated.View
+                      pointerEvents="none"
+                      style={[
+                        s.plus,
+                        {
+                          opacity: plus.interpolate({ inputRange: [0, 0.1, 0.75, 1], outputRange: [0, 1, 1, 0] }),
+                          transform: [{ translateY: plus.interpolate({ inputRange: [0, 1], outputRange: [0, -36] }) }],
+                        },
+                      ]}
+                    >
+                      <Garlic size={16} tone="solid" color={c.white} line={c.brand} />
+                      <T v="captionStrong" color={c.white}>
+                        +1
+                      </T>
+                    </Animated.View>
+                  </View>
+                ) : st.todayMark ? (
+                  <TodayDone habit={habit} slip={st.todayMark === 'slip'} onUndo={() => mark(habit.id, today, null)} />
+                ) : (
+                  <View style={[s.doneBox, { backgroundColor: c.fill }]}>
+                    <T v="calloutStrong" color={c.ink2}>
+                      {habit.startDate} 부터 시작해요
+                    </T>
+                  </View>
+                )}
+              </View>
+            </View>
+
+            <View style={s.statsRow}>
+              <Stat label="연속" value={`${st.streak}일`} />
+              <View style={s.vline} />
+              {habit.perDay > 0 ? (
+                <Stat label="아낀 돈" value={wonShort(st.savedMoney)} />
+              ) : habit.minutes > 0 ? (
+                <Stat label="아낀 시간" value={duration(st.savedMinutes)} />
+              ) : (
+                <Stat label="황금 마늘" value={`${countGold(st.garlic)}개`} />
+              )}
+              <View style={s.vline} />
+              <Stat label="최고 기록" value={`${st.best}일`} />
+            </View>
           </View>
-        </Card>
-      </Pressable>
 
-      {/* 술 당길 때 */}
-      <Pressable accessibilityRole="button" onPress={() => router.push('/craving')} style={({ pressed }) => [pressed && { opacity: 0.9 }]}>
-        <Card tone="violet" style={s.sos}>
-          <View style={{ flex: 1 }}>
-            <Text style={s.sosTitle}>술 당길 때</Text>
-            <Text style={s.sosSub}>1분만 같이 숨 고르고, 거절 멘트 챙겨가요</Text>
+          <View style={s.band} />
+
+          <View style={s.section}>
+            <View style={s.sectionHead}>
+              <T v="title3">마늘 100알 모으기</T>
+              <T v="callout" color={c.ink3} style={{ fontVariant: ['tabular-nums'] }}>
+                {st.filled} / {WALL}
+              </T>
+            </View>
+            <GarlicBoard key={`${habit.id}-${st.season}`} filled={st.filled} today={st.pending} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
+            <View style={s.legend}>
+              <Legend color={c.brand} text="참은 날" />
+              <Legend color={c.gold} text={`황금 마늘 ${GOLD.join('·')}`} />
+            </View>
           </View>
-          <View style={s.sosGo}>
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.violet} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-              <Path d="M9 5l7 7-7 7" />
-            </Svg>
+
+          <View style={s.band} />
+
+          <View style={{ paddingVertical: 6 }}>
+            <Row
+              left={
+                <IconTile bg={c.brandSoft}>
+                  <Icon name="wind" size={22} color={c.brandInk} />
+                </IconTile>
+              }
+              title="참기 힘들 때"
+              sub="60초 숨 고르기 · 바로 쓰는 팁"
+              onPress={() => router.navigate('/sos')}
+            />
+            <Row
+              left={
+                <View style={s.avatar}>
+                  <Image source={FACE} style={{ width: '100%', height: '100%' }} />
+                </View>
+              }
+              title="달곰에게 털어놓기"
+              sub="오늘 있었던 일, 그냥 말해도 돼요"
+              onPress={() => router.navigate('/dalgom')}
+            />
           </View>
-        </Card>
-      </Pressable>
-
-      {/* 숫자 */}
-      <View style={s.grid}>
-        <Stat label="아낀 술값" value={won(st.savedMoney)} accent />
-        <Stat label="안 마신 소주" value={`${bottles(st.savedBottles)}병`} />
-        <Stat label="지금까지 쉰 날" value={`${st.totalRestDays}일`} />
-        <Stat label="최고 연속" value={`${st.bestStreak}일`} />
-      </View>
-      <T variant="small" style={{ marginTop: 8, marginHorizontal: 4 }}>
-        주 {bottles(settings.weeklyBottles)}병 · 1회 {won(settings.costPerSession)} 기준으로 계산한 추정치예요.
-      </T>
-
-      {/* 이번 주 */}
-      <Card style={{ marginTop: 16 }}>
-        <View style={s.cardHead}>
-          <T variant="h2">이번 주</T>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/history')} hitSlop={10}>
-            <Text style={s.more}>전체 기록 ›</Text>
-          </Pressable>
         </View>
-        <View style={{ marginTop: 14 }}>
-          <WeekRow days={week} />
-        </View>
-      </Card>
+      </ScrollView>
 
-      {/* 성장 단계 */}
-      <Card style={{ marginTop: 16 }}>
-        <T variant="h2">간 성장 단계</T>
-        <T variant="small" style={{ marginTop: 2 }}>
-          연속으로 쉰 날만큼 기운을 차려요. 다시 마셔도 혼나지 않아요.
-        </T>
-        <View style={{ marginTop: 12 }}>
-          <GrowthStrip current={st.hangover ? null : st.level} />
+      <Sheet open={slipOpen} onClose={() => setSlipOpen(false)}>
+        <View style={{ alignItems: 'center' }}>
+          <Image source={require('../../../assets/dalgom/mug.png')} style={{ width: 120, height: 120 }} />
+          <T v="title2" align="center" style={{ marginTop: 8 }}>
+            괜찮아요, 그럴 수 있어요
+          </T>
+          <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
+            오늘 칸만 비워 둘게요.{'\n'}지금까지 모은 마늘 {st.garlic}알은 그대로예요.
+          </T>
         </View>
-      </Card>
-
-      <Pressable accessibilityRole="link" onPress={() => Linking.openURL('tel:15770199')} style={s.crisis}>
-        <Text style={s.crisisText}>
-          많이 힘든 날엔 <Text style={s.crisisLink}>정신건강위기상담 1577-0199</Text> (24시간)
-        </Text>
-      </Pressable>
-    </Screen>
+        <View style={[s.actions, { marginTop: 24 }]}>
+          <Btn title="취소" kind="secondary" onPress={() => setSlipOpen(false)} style={{ flex: 1 }} />
+          <Btn
+            title="오늘은 했어요"
+            kind="dark"
+            onPress={() => {
+              setSlipOpen(false);
+              mark(habit.id, today, 'slip');
+            }}
+            style={{ flex: 2 }}
+          />
+        </View>
+      </Sheet>
+    </View>
   );
 }
 
-function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function countGold(garlic: number): number {
+  let n = 0;
+  for (let g = 1; g <= garlic; g++) if (isGold(g)) n++;
+  return n;
+}
+
+function HabitChips({ habits, activeId, onPick }: { habits: Habit[]; activeId: string; onPick: (id: string) => void }) {
   return (
-    <View style={[s.stat, accent && { backgroundColor: colors.primary }]}>
-      <Text style={[s.statLabel, accent && { color: 'rgba(255,255,255,0.85)' }]}>{label}</Text>
-      <Text style={[s.statValue, accent && { color: colors.white }]} numberOfLines={1} adjustsFontSizeToFit>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+      {habits.map((h) => {
+        const on = h.id === activeId;
+        return (
+          <Pressable
+            key={h.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => onPick(h.id)}
+            style={[s.chip, on ? { backgroundColor: c.ink } : { backgroundColor: c.fill }]}
+          >
+            <Icon name={h.kind} size={16} color={on ? c.white : c.ink2} stroke={2} />
+            <T v="calloutStrong" color={on ? c.white : c.ink2}>
+              {h.name}
+            </T>
+          </Pressable>
+        );
+      })}
+      <Pressable accessibilityRole="button" accessibilityLabel="습관 추가" onPress={() => router.push('/habits/add')} style={[s.chip, s.chipAdd]}>
+        <Icon name="plus" size={16} color={c.ink2} stroke={2} />
+        <T v="calloutStrong" color={c.ink2}>
+          추가
+        </T>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+function TodayDone({ habit, slip, onUndo }: { habit: Habit; slip: boolean; onUndo: () => void }) {
+  return (
+    <View style={[s.doneBox, { backgroundColor: slip ? c.warmSoft : c.brandSoft }]}>
+      <View style={[s.doneIcon, { backgroundColor: slip ? c.warm : c.brand }]}>
+        {slip ? <Icon name="heart" size={16} color={c.white} stroke={2.2} /> : <Icon name="check" size={16} color={c.white} stroke={2.6} />}
+      </View>
+      <View style={{ flex: 1 }}>
+        <T v="calloutStrong" color={slip ? c.warmInk : c.brandInk}>
+          {slip ? (habit.kind === 'alcohol' ? '오늘은 해장 모드예요' : '오늘 칸은 비워 둘게요') : '오늘 마늘 받았어요'}
+        </T>
+        <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
+          {slip ? '모은 마늘은 그대로예요. 내일 다시 모아요' : '내일도 이 시간에 만나요'}
+        </T>
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="오늘 기록 취소" onPress={onUndo} hitSlop={10}>
+        <T v="captionStrong" color={c.ink3}>
+          취소
+        </T>
+      </Pressable>
+    </View>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      <T v="caption" color={c.ink3}>
+        {label}
+      </T>
+      <T v="title3" style={{ marginTop: 2, fontVariant: ['tabular-nums'] }}>
         {value}
-      </Text>
+      </T>
+    </View>
+  );
+}
+
+function Legend({ color, text }: { color: string; text: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+      <T v="caption" color={c.ink3}>
+        {text}
+      </T>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 14, paddingBottom: 16 },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.card,
+  roundBtn: {
+    position: 'absolute',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.92)',
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0 4px 14px rgba(80, 40, 30, 0.08)',
   },
-  hero: { alignItems: 'center', paddingTop: 16, paddingBottom: 22 },
-  badgeRow: { flexDirection: 'row', marginBottom: 10 },
-  shareBtn: { position: 'absolute', top: 14, right: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  badge: { backgroundColor: colors.primarySoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  badgeText: { fontFamily: fonts.bold, fontSize: 13, color: colors.primaryDark },
-  countRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 10 },
-  count: { fontFamily: fonts.heavy, fontSize: 64, lineHeight: 72, color: colors.ink, letterSpacing: -2 },
-  countUnit: { fontFamily: fonts.heavy, fontSize: 24, color: colors.ink },
-  bubble: {
-    marginTop: 18,
-    backgroundColor: colors.sunSoft,
-    borderRadius: 22,
-    padding: 18,
-    gap: 4,
+  sheet: {
+    marginTop: -26,
+    backgroundColor: c.bg,
+    borderTopLeftRadius: r.xl,
+    borderTopRightRadius: r.xl,
+    paddingTop: 20,
   },
-  bubbleTail: {
+  chips: { paddingHorizontal: 20, gap: 8 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: r.pill },
+  chipAdd: { backgroundColor: c.bg, borderWidth: 1, borderColor: c.line },
+  countRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 2 },
+  track: { height: 8, borderRadius: 4, backgroundColor: c.fill, marginTop: 14, overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4, backgroundColor: c.brand },
+  trackLabels: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  actions: { flexDirection: 'row', gap: 8 },
+  plus: {
     position: 'absolute',
-    top: -8,
-    left: 40,
-    width: 18,
-    height: 18,
-    backgroundColor: colors.sunSoft,
-    transform: [{ rotate: '45deg' }],
-    borderRadius: 3,
+    right: 18,
+    top: -6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: c.brand,
+    borderRadius: r.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  bubbleStrong: { fontFamily: fonts.heavy, fontSize: 18, lineHeight: 26, color: colors.ink },
-  bubbleText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 25, color: colors.ink },
-  bubbleBy: { fontFamily: fonts.regular, fontSize: 12, color: '#9A7B3A', marginTop: 4 },
-  ciCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16 },
-  ciTitle: { fontFamily: fonts.heavy, fontSize: 18, color: colors.ink },
-  ciSub: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 3 },
-  doneCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, paddingVertical: 16 },
-  check: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
-  doneTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
-  doneSub: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 2 },
-  edit: { fontFamily: fonts.bold, fontSize: 13, color: colors.faint },
-  yday: { alignSelf: 'flex-start', paddingVertical: 10, paddingHorizontal: 4 },
-  ydayText: { fontFamily: fonts.bold, fontSize: 14, color: colors.sub },
-  stampCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, paddingVertical: 16 },
-  stampTitle: { fontFamily: fonts.heavy, fontSize: 17, color: colors.ink },
-  stampSub: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.sub, marginTop: 3 },
-  stampRow: { flexDirection: 'row', paddingLeft: 12 },
-  sos: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
-  sosTitle: { fontFamily: fonts.heavy, fontSize: 18, color: colors.white },
-  sosSub: { fontFamily: fonts.regular, fontSize: 13.5, color: 'rgba(255,255,255,0.85)', marginTop: 3 },
-  sosGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
-  stat: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    backgroundColor: colors.card,
-    borderRadius: 20,
-    padding: 16,
-    gap: 6,
-    boxShadow: '0 6px 24px rgba(80, 40, 30, 0.07)',
-  },
-  statLabel: { fontFamily: fonts.bold, fontSize: 13, color: colors.sub },
-  statValue: { fontFamily: fonts.heavy, fontSize: 22, color: colors.ink, letterSpacing: -0.5 },
-  cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  more: { fontFamily: fonts.bold, fontSize: 13.5, color: colors.sub },
-  crisis: { marginTop: 22, paddingVertical: 10, alignItems: 'center' },
-  crisisText: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.sub, textAlign: 'center' },
-  crisisLink: { textDecorationLine: 'underline', color: colors.ink, fontFamily: fonts.bold },
+  doneBox: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: r.md, paddingHorizontal: 16, paddingVertical: 14, minHeight: 56 },
+  doneIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  statsRow: { flexDirection: 'row', alignItems: 'center', marginTop: 22, marginBottom: 24, paddingHorizontal: 12 },
+  vline: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: c.line },
+  band: { height: 10, backgroundColor: c.band },
+  section: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 22 },
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 },
+  legend: { flexDirection: 'row', gap: 16, marginTop: 14 },
+  avatar: { width: 40, height: 40, borderRadius: 13, overflow: 'hidden', backgroundColor: '#EAF2EC' },
 });

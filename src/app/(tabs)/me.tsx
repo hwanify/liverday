@@ -1,21 +1,25 @@
 import Constants from 'expo-constants';
 import { Redirect, router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { LiverArt } from '../../components/Liver';
-import { Card, Screen, T } from '../../components/ui';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { diffDays } from '../../lib/date';
+import { duration, won } from '../../core/format';
+import { FREE_HABITS } from '../../core/habits';
+import type { Habit } from '../../core/model';
 import { NotifySettings } from '../../features/notify/NotifySettings';
 import { usePro } from '../../features/pro/ProProvider';
-import { formatKorean } from '../../lib/date';
 import { useInstall } from '../../lib/pwa';
-import { bottles, won } from '../../lib/format';
-import { colors, fonts } from '../../lib/theme';
-import { useAppStore } from '../../state/AppStore';
+import { useStore } from '../../state/Store';
+import { Garlic } from '../../ui/Garlic';
+import { Icon } from '../../ui/Icon';
+import { Page } from '../../ui/Page';
+import { IconTile, Row } from '../../ui/Row';
+import { T } from '../../ui/T';
+import { c, r } from '../../ui/tokens';
 
-/** 나: 내 설정, 도움 받을 곳, 앱 정보 */
+/** 나: 내 습관 · Pro · 알림 · 백업 · 약관 */
 export default function Me() {
-  const { loaded, data, stats } = useAppStore();
+  const { loaded, habits, data, stats, today, setArchived } = useStore();
   const { isPro, preview, togglePreview } = usePro();
   const { standalone } = useInstall();
   const taps = useRef<number[]>([]);
@@ -31,108 +35,143 @@ export default function Me() {
     setDevMsg(on ? 'Pro 미리보기를 켰어요 (개발용)' : 'Pro 미리보기를 껐어요');
   }
 
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
-  if (!data.settings || !stats) return <Redirect href="/onboarding" />;
-  const st = data.settings;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  if (!habits.length && !data.habits.length) return <Redirect href="/onboarding" />;
+
+  const archived = data.habits.filter((h) => h.archived);
+  const total = habits.reduce((n, h) => n + (stats[h.id]?.garlic ?? 0), 0);
+  const canAdd = isPro || habits.length < FREE_HABITS;
+  const sub = (h: Habit) => {
+    const day = diffDays(h.startDate, today) + 1;
+    const per = h.perDay > 0 ? `하루 ${won(h.perDay)}` : h.minutes > 0 ? `하루 ${duration(h.minutes)}` : '';
+    return [day > 0 ? `${day}일째` : '시작 전', per].filter(Boolean).join(' · ');
+  };
 
   return (
-    <Screen bottom={false}>
+    <Page tab header={false} bg={c.band}>
       <View style={s.top}>
-        <LiverArt mood={stats.hangover ? 'hangover' : stats.level} size={96} />
-        <View style={{ flex: 1 }}>
-          <T variant="title">내 간</T>
-          <T variant="sub">
-            {formatKorean(st.startDate)}부터{'\n'}같이 쉰 날 {stats.totalRestDays}일
+        <T v="title1">나</T>
+        <View style={s.total}>
+          <Garlic size={18} tone="solid" color={c.brand} line={c.band} />
+          <T v="calloutStrong" color={c.ink2}>
+            지금까지 모은 마늘 {total}알
           </T>
         </View>
       </View>
 
-      {isPro ? (
-        <Card tone="dark" style={s.pro}>
-          <Text style={s.proKicker}>간쉬는날 Pro{preview ? ' · 미리보기(개발용)' : ''}</Text>
-          <Text style={s.proTitle}>Pro 기능을 모두 쓰고 있어요</Text>
-          <Text style={s.proSub}>회식 생존 가이드 전체 · 금색 특별 도장</Text>
-        </Card>
-      ) : (
-        <Pressable accessibilityRole="button" onPress={() => router.push('/paywall')}>
-          <Card tone="dark" style={s.pro}>
-            <Text style={s.proKicker}>간쉬는날 Pro</Text>
-            <Text style={s.proTitle}>간 대리 코치, 월간 리포트,{'\n'}회식 생존 가이드 전체</Text>
-            <Text style={s.proSub}>7일 무료 체험 · 지금 기능은 계속 무료예요 ›</Text>
-          </Card>
-        </Pressable>
-      )}
+      <Pressable accessibilityRole="button" onPress={() => router.push('/paywall?from=me')} style={({ pressed }) => [s.pro, pressed && { opacity: 0.92 }]}>
+        <View style={{ flex: 1 }}>
+          <T v="captionStrong" color={c.gold}>
+            백일곰 Pro{preview ? ' · 미리보기(개발용)' : ''}
+          </T>
+          <T v="title3" color={c.white} style={{ marginTop: 4 }}>
+            {isPro ? 'Pro를 쓰고 있어요' : '습관 무제한 · 달곰과 무제한 대화'}
+          </T>
+          <T v="caption" color="rgba(255,255,255,0.72)" style={{ marginTop: 2 }}>
+            {isPro ? '고마워요. 백일까지 같이 가요' : '7일 무료 체험 · 언제든 해지'}
+          </T>
+        </View>
+        <Icon name="chevronRight" size={20} color="rgba(255,255,255,0.7)" />
+      </Pressable>
 
-      <T variant="label" style={s.groupLabel}>
-        내 기준
-      </T>
-      <Card style={s.list}>
-        <Row title="시작한 날" value={formatKorean(st.startDate)} onPress={() => router.push('/onboarding')} />
-        <Row title="일주일 평균" value={`소주 ${bottles(st.weeklyBottles)}병`} onPress={() => router.push('/onboarding')} />
-        <Row title="한 번 마실 때" value={won(st.costPerSession)} onPress={() => router.push('/onboarding')} last />
-      </Card>
+      <Group title="내 습관">
+        {habits.map((h) => (
+          <Row
+            key={h.id}
+            left={
+              <IconTile>
+                <Icon name={h.kind} size={22} color={c.ink} />
+              </IconTile>
+            }
+            title={h.name}
+            sub={sub(h)}
+            right={`${stats[h.id]?.garlic ?? 0}알`}
+            onPress={() => router.push(`/habits/${h.id}`)}
+          />
+        ))}
+        <Row
+          left={
+            <IconTile bg={c.brandSoft}>
+              <Icon name="plus" size={22} color={c.brandInk} />
+            </IconTile>
+          }
+          title="습관 더하기"
+          sub={canAdd ? '여러 개를 같이 참아도 돼요' : `무료는 ${FREE_HABITS}개까지 · Pro면 무제한`}
+          onPress={() => router.push(canAdd ? '/habits/add' : '/paywall?from=habits')}
+        />
+      </Group>
 
-      <T variant="label" style={s.groupLabel}>
-        도움
-      </T>
-      <Card style={s.list}>
-        <Row title="월간 리포트" value={isPro ? undefined : 'Pro'} onPress={() => router.push('/report')} />
-        <Row title="칭찬 도장판" onPress={() => router.push('/stamps')} />
-        <Row title="자랑 카드 만들기" onPress={() => router.push('/share')} />
-        <Row title="회식 생존 가이드" onPress={() => router.push('/guide')} />
-        <Row title="술 당길 때" onPress={() => router.push('/craving')} />
-        <Row title="도움 받을 곳 (상담 전화)" onPress={() => router.push('/help')} last />
-      </Card>
+      {archived.length ? (
+        <Group title="보관한 습관">
+          {archived.map((h) => (
+            <Row
+              key={h.id}
+              left={
+                <IconTile>
+                  <Icon name={h.kind} size={22} color={c.ink3} />
+                </IconTile>
+              }
+              title={h.name}
+              sub={`마늘 ${stats[h.id]?.garlic ?? 0}알에서 멈춤`}
+              right={
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${h.name} 다시 시작`}
+                  onPress={() => (canAdd ? setArchived(h.id, false) : router.push('/paywall?from=habits'))}
+                  style={s.smallBtn}
+                >
+                  <T v="captionStrong" color={c.ink}>
+                    다시 시작
+                  </T>
+                </Pressable>
+              }
+            />
+          ))}
+        </Group>
+      ) : null}
 
-      <NotifySettings labelStyle={s.groupLabel} />
+      <NotifySettings />
 
-      <T variant="label" style={s.groupLabel}>
-        기록 관리
-      </T>
-      <Card style={s.list}>
-        {!standalone ? <Row title="홈 화면에 추가 (앱처럼 쓰기)" onPress={() => router.push('/install')} /> : null}
-        <Row title="백업 · 모든 기록 지우기" onPress={() => router.push('/data')} />
+      <Group title="기록">
+        {!standalone ? <Row title="홈 화면에 추가" sub="앱처럼 바로 열어요" onPress={() => router.push('/install')} /> : null}
+        <Row title="백업 · 불러오기" sub="기록은 이 폰에만 있어요" onPress={() => router.push('/data')} />
+      </Group>
+
+      <Group title="정보">
         <Row title="개인정보처리방침" onPress={() => router.push('/legal/privacy')} />
-        <Row title="이용약관" onPress={() => router.push('/legal/terms')} last />
-      </Card>
+        <Row title="이용약관" onPress={() => router.push('/legal/terms')} />
+      </Group>
 
-      <T variant="small" style={{ marginTop: 18, textAlign: 'center' }}>
-        모든 기록은 이 기기에만 저장돼요. 서버로 보내지 않아요.
-      </T>
       <Pressable accessibilityLabel="앱 버전" onPress={tapVersion} style={s.version}>
-        <T variant="small" style={{ textAlign: 'center' }}>
-          간쉬는날 {Constants.expoConfig?.version ?? ''}
+        <T v="caption" color={c.ink3} align="center">
+          백일곰 {Constants.expoConfig?.version ?? ''}
         </T>
       </Pressable>
-      {devMsg ? <Text style={s.devMsg}>{devMsg}</Text> : null}
-    </Screen>
+      {devMsg ? (
+        <T v="captionStrong" color={c.brandInk} align="center">
+          {devMsg}
+        </T>
+      ) : null}
+    </Page>
   );
 }
 
-function Row({ title, value, onPress, last }: { title: string; value?: string; onPress: () => void; last?: boolean }) {
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.row, !last && s.rowLine, pressed && { opacity: 0.6 }]}>
-      <Text style={s.rowTitle}>{title}</Text>
-      {value ? <Text style={s.rowValue}>{value}</Text> : null}
-      <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={colors.faint} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-        <Path d="M9 5l7 7-7 7" />
-      </Svg>
-    </Pressable>
+    <View style={{ marginTop: 20 }}>
+      <T v="captionStrong" color={c.ink3} style={{ marginLeft: 28, marginBottom: 8 }}>
+        {title}
+      </T>
+      <View style={s.card}>{children}</View>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 18, paddingBottom: 18 },
-  pro: { gap: 6 },
-  proKicker: { fontFamily: fonts.bold, fontSize: 13, color: colors.sun },
-  proTitle: { fontFamily: fonts.heavy, fontSize: 19, lineHeight: 27, color: colors.white },
-  proSub: { fontFamily: fonts.regular, fontSize: 13.5, color: 'rgba(255,255,255,0.75)' },
-  groupLabel: { marginTop: 22, marginBottom: 8, marginLeft: 6 },
-  list: { paddingVertical: 4, paddingHorizontal: 18 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54 },
-  rowLine: { borderBottomWidth: 1, borderColor: colors.line },
-  rowTitle: { flex: 1, fontFamily: fonts.bold, fontSize: 15.5, color: colors.ink },
-  version: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 24 },
-  devMsg: { fontFamily: fonts.bold, fontSize: 13, color: colors.violet, textAlign: 'center' },
-  rowValue: { fontFamily: fonts.regular, fontSize: 14, color: colors.sub },
+  top: { paddingHorizontal: 20, paddingTop: 20 },
+  total: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  pro: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 18, padding: 20, borderRadius: r.lg, backgroundColor: c.ink },
+  card: { marginHorizontal: 16, borderRadius: r.lg, backgroundColor: c.bg, overflow: 'hidden', paddingVertical: 4 },
+  smallBtn: { height: 32, paddingHorizontal: 12, borderRadius: r.pill, backgroundColor: c.fill, justifyContent: 'center' },
+  version: { alignSelf: 'center', paddingVertical: 16, paddingHorizontal: 24, marginTop: 8 },
 });

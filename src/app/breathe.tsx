@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
-import { LiverArt } from '../components/Liver';
-import { BackLink, Button, Screen, T } from '../components/ui';
-import { colors, fonts } from '../lib/theme';
-import { useAppStore } from '../state/AppStore';
+import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
+import { useStore } from '../state/Store';
+import { Btn } from '../ui/Button';
+import { Page } from '../ui/Page';
+import { FACE, POSES } from '../ui/Scene';
+import { T } from '../ui/T';
+import { c } from '../ui/tokens';
 
-/** 4초 들이쉬고 6초 내쉬기 × 6번 = 1분 */
+/** 4초 들이쉬고 6초 내쉬기 × 6번 = 60초 */
 const IN = 4000;
 const OUT = 6000;
 const CYCLE = IN + OUT;
@@ -15,9 +16,8 @@ const TOTAL = 60000;
 
 type Phase = 'ready' | 'run' | 'done';
 
-
 export default function Breathe() {
-  const { logUrge } = useAppStore();
+  const { logUrge } = useStore();
   const [phase, setPhase] = useState<Phase>('ready');
   const [elapsed, setElapsed] = useState(0);
   const v = useRef(new Animated.Value(0)).current;
@@ -60,97 +60,89 @@ export default function Breathe() {
     }, 200);
   }
 
-  function quit() {
+  const close = () => {
     stop();
-    v.setValue(0);
-    setPhase('ready');
-  }
+    if (router.canGoBack()) router.back();
+    else router.replace('/sos');
+  };
 
   const inCycle = elapsed % CYCLE;
   const inhale = inCycle < IN;
   const phaseLeft = Math.max(1, Math.ceil(((inhale ? IN : CYCLE) - inCycle) / 1000));
   const remain = Math.max(0, Math.ceil((TOTAL - elapsed) / 1000));
-
-  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.06] });
-  const ring = v.interpolate({ inputRange: [0, 1], outputRange: [0.84, 1.18] });
-
-  const stage = (mood: 2 | 3) => (
-    <View style={s.stage}>
-      <Animated.View style={[s.ringWrap, { transform: [{ scale: phase === 'done' ? 1 : ring }] }]}>
-        <Svg width={260} height={260} viewBox="0 0 260 260">
-          <Circle cx={130} cy={130} r={122} fill={colors.violet} opacity={0.08} />
-          <Circle cx={130} cy={130} r={104} fill={colors.violet} opacity={0.1} />
-        </Svg>
-      </Animated.View>
-      <Animated.View style={{ transform: [{ scale: phase === 'done' ? 1 : scale }] }}>
-        <LiverArt mood={mood} size={180} />
-      </Animated.View>
-    </View>
-  );
+  const ring = v.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] });
+  const face = v.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.08] });
 
   return (
-    <Screen tint="violet">
-      <BackLink />
+    <Page onBack={close} bg={c.bg}>
+      <View style={s.wrap}>
+        {phase === 'ready' ? (
+          <>
+            <T v="title1" align="center">
+              딱 60초만{'\n'}같이 숨 쉬자
+            </T>
+            <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
+              원이 커지면 코로 들이쉬고,{'\n'}작아지면 입으로 천천히 내쉬어요.
+            </T>
+            <Image source={POSES.cheer} style={s.bear} />
+            <Btn title="시작하기" onPress={start} style={s.btn} />
+          </>
+        ) : null}
 
-      {phase === 'ready' ? (
-        <View style={s.wrap}>
-          <Text style={s.kicker}>1분 숨 고르기</Text>
-          <T variant="display" style={s.center}>
-            {'딱 1분만\n같이 숨 쉬자'}
-          </T>
-          <T variant="sub" style={[s.center, { marginTop: 8 }]}>
-            {'간이 커지면 코로 들이쉬고,\n작아지면 입으로 천천히 내쉬어요.'}
-          </T>
-          {stage(2)}
-          <Button title="시작하기" onPress={start} style={s.btn} />
-        </View>
-      ) : null}
+        {phase === 'run' ? (
+          <>
+            <T v="captionStrong" color={c.brandInk} style={{ fontVariant: ['tabular-nums'] }} accessibilityLiveRegion="polite">
+              남은 시간 0:{String(remain).padStart(2, '0')}
+            </T>
+            <T v="title1" style={{ marginTop: 6 }} accessibilityLiveRegion="polite">
+              {inhale ? '들이쉬고' : '내쉬고'} {phaseLeft}
+            </T>
+            <View style={s.stage}>
+              <Animated.View style={[s.ring, { transform: [{ scale: ring }] }]} />
+              <Animated.View style={[s.ringInner, { transform: [{ scale: ring }] }]} />
+              <Animated.View style={[s.face, { transform: [{ scale: face }] }]}>
+                <Image source={FACE} style={{ width: '100%', height: '100%' }} />
+              </Animated.View>
+            </View>
+            <Btn
+              title="그만하기"
+              kind="secondary"
+              onPress={() => {
+                stop();
+                setPhase('ready');
+              }}
+              style={s.btn}
+            />
+          </>
+        ) : null}
 
-      {phase === 'run' ? (
-        <View style={s.wrap}>
-          <Text style={s.kicker} accessibilityLiveRegion="polite">
-            남은 시간 0:{String(remain).padStart(2, '0')}
-          </Text>
-          <Text style={s.phase} accessibilityLiveRegion="polite">
-            {inhale ? '들이쉬고' : '내쉬고'}
-          </Text>
-          <Text style={s.count}>{phaseLeft}</Text>
-          {stage(2)}
-          <Button title="그만하기" variant="outline" onPress={quit} style={s.btn} />
-        </View>
-      ) : null}
-
-      {phase === 'done' ? (
-        <View style={s.wrap}>
-          <Text style={s.kicker}>1분 완료</Text>
-          <T variant="display" style={s.center}>
-            1분 버텼다.
-          </T>
-          <T variant="sub" style={[s.center, { marginTop: 8 }]}>
-            {'당기는 마음도 파도처럼 왔다가 가요.\n방금 그 1분을 넘긴 거, 진짜 대단한 거야.'}
-          </T>
-          {stage(3)}
-          <Button title="한 번 더" variant="outline" onPress={start} style={s.btn} />
-          <Button
-            title="거절 멘트 보기"
-            variant="outline"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/craving'))}
-            style={{ marginTop: 10, alignSelf: 'stretch' }}
-          />
-          <Button title="홈으로" onPress={() => router.dismissTo('/')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
-        </View>
-      ) : null}
-    </Screen>
+        {phase === 'done' ? (
+          <>
+            <T v="captionStrong" color={c.brandInk}>
+              60초 완료
+            </T>
+            <T v="title1" align="center" style={{ marginTop: 6 }}>
+              방금 60초를 버텼어요
+            </T>
+            <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
+              당기는 마음도 파도처럼 왔다가 가요.{'\n'}그 한 번을 넘긴 거, 진짜 대단한 거예요.
+            </T>
+            <Image source={POSES.jump} style={s.bear} />
+            <Btn title="홈으로" onPress={() => router.dismissTo('/')} style={s.btn} />
+            <Btn title="한 번 더" kind="secondary" onPress={start} style={[s.btn, { marginTop: 8 }]} />
+          </>
+        ) : null}
+      </View>
+    </Page>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { alignItems: 'center', paddingTop: 22 },
-  center: { textAlign: 'center' },
-  kicker: { fontFamily: fonts.bold, fontSize: 14, color: colors.violet, marginBottom: 8, fontVariant: ['tabular-nums'] },
-  phase: { fontFamily: fonts.heavy, fontSize: 34, lineHeight: 44, color: colors.ink, letterSpacing: -0.6 },
-  count: { fontFamily: fonts.heavy, fontSize: 40, lineHeight: 46, color: colors.violet },
-  stage: { width: 280, height: 280, alignItems: 'center', justifyContent: 'center', marginVertical: 10 },
-  ringWrap: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  btn: { marginTop: 8, alignSelf: 'stretch' },
+  wrap: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 12 },
+  bear: { width: 220, height: 220, marginVertical: 20 },
+  btn: { alignSelf: 'stretch', marginTop: 4 },
+  stage: { width: 280, height: 280, alignItems: 'center', justifyContent: 'center', marginVertical: 16 },
+  ring: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: c.brandSoft },
+  ringInner: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: '#D3E9DB' },
+  face: { width: 132, height: 132, borderRadius: 66, overflow: 'hidden', backgroundColor: c.white, borderWidth: 4, borderColor: c.white },
 });

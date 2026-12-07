@@ -128,17 +128,18 @@ import { isCrisis } from '../../features/coach/safety';
 import { demoReply } from '../../features/coach/demo';
 
 describe('coach', () => {
-  const ctx = { streak: 5, totalRestDays: 20, hangover: false, level: '회복 중' };
+  const ctx = { habits: ['술', '담배'], focus: '술', garlic: 20, streak: 5, comfort: false };
   it('위험 신호는 기기에서 먼저 잡는다', () => {
     expect(isCrisis('요즘 죽고 싶어')).toBe(true);
     expect(isCrisis('사라지고싶다')).toBe(true);
     expect(isCrisis('회식 너무 싫어')).toBe(false);
   });
   it('체험용 답은 상황에 맞게', () => {
-    expect(demoReply('지금 술 당겨', ctx, 0)).toContain('5일');
+    expect(demoReply('지금 너무 당겨', ctx, 0)).toContain('5일');
     expect(demoReply('내일 회식 있어', ctx, 0)).toContain('사이다');
-    expect(demoReply('어제 마셨어', ctx, 0)).toContain('괜찮아');
-    expect(demoReply('그냥', ctx, 1)).toContain('20일');
+    expect(demoReply('어제 못 참았어', ctx, 0)).toContain('괜찮아');
+    expect(demoReply('담배 생각나', ctx, 0)).toContain('1544-9030');
+    expect(demoReply('그냥', ctx, 1)).toContain('20알');
   });
 });
 

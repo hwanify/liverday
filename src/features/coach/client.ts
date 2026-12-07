@@ -2,8 +2,18 @@ import { CRISIS_REPLY, isCrisis } from './safety';
 import { demoReply } from './demo';
 
 export type ChatMsg = { role: 'user' | 'assistant'; text: string; at: string; demo?: boolean; crisis?: boolean };
-/** 서버로 보내는 건 이 숫자들뿐 (이름·메모 같은 개인 정보 없음) */
-export type CoachContext = { streak: number; totalRestDays: number; hangover: boolean; level: string };
+/** 서버로 보내는 상태: 습관 이름과 숫자뿐 (메모·기분·날짜 같은 기록은 보내지 않음) */
+export type CoachContext = {
+  /** 참고 있는 습관 이름들 */
+  habits: string[];
+  /** 지금 홈에서 보고 있는 습관 */
+  focus: string;
+  /** 모은 마늘(참은 날 합계) */
+  garlic: number;
+  streak: number;
+  /** 오늘이나 어제 '했어' */
+  comfort: boolean;
+};
 
 /** 공개 주소만 (키 아님). 비어 있으면 체험용 답 */
 const COACH_URL = process.env.EXPO_PUBLIC_COACH_URL ?? '';
@@ -34,7 +44,7 @@ export async function askCoach(history: ChatMsg[], ctx: CoachContext): Promise<C
     return { text: j.reply, demo: false, crisis: false };
   } catch {
     return {
-      text: '지금은 연결이 잘 안 돼. 잠깐 뒤에 다시 얘기하자. 그동안 ‘술 당길 때’ 탭에서 1분 숨 고르기 해볼까?',
+      text: '지금은 연결이 잘 안 돼. 잠깐 뒤에 다시 얘기하자. 그동안 ‘참기’ 탭에서 60초 숨 고르기 해 볼까?',
       demo: true,
       crisis: false,
     };

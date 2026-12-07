@@ -1,11 +1,14 @@
 /** 앱에서 온 요청을 믿지 않고 다듬는다. 잘못되면 null */
 export type Turn = { role: 'user' | 'assistant'; content: string };
-export type Ctx = { streak: number; totalRestDays: number; hangover: boolean; level: string };
+export type Ctx = { habits: string[]; focus: string; garlic: number; streak: number; comfort: boolean };
 export type CoachRequest = { messages: Turn[]; context: Ctx };
 
 const MAX_TURNS = 10;
 const MAX_CHARS = 500;
-const LEVELS = ['지침', '회복 중', '보통', '쌩쌩', '반짝반짝'];
+const MAX_HABITS = 8;
+
+/** 습관 이름은 사용자가 쓴 글이라 글자·숫자·공백만 남기고 12자로 자른다 */
+const cleanName = (v: unknown) => (typeof v === 'string' ? v.replace(/[^\p{L}\p{N} ·]/gu, '').trim().slice(0, 12) : '');
 
 const int = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100000, Math.floor(v))) : 0);
 
@@ -26,13 +29,15 @@ export function parseRequest(body: unknown): CoachRequest | null {
   while (messages.length && messages[0].role !== 'user') messages.shift();
   if (!messages.length || messages[messages.length - 1].role !== 'user') return null;
   const c = (b.context ?? {}) as Record<string, unknown>;
-  const level = typeof c.level === 'string' && LEVELS.includes(c.level) ? c.level : '보통';
+  const habits = (Array.isArray(c.habits) ? c.habits : []).map(cleanName).filter(Boolean).slice(0, MAX_HABITS);
+  const focus = cleanName(c.focus);
   return {
     messages,
-    context: { streak: int(c.streak), totalRestDays: int(c.totalRestDays), hangover: c.hangover === true, level },
+    context: { habits, focus: habits.includes(focus) ? focus : (habits[0] ?? ''), garlic: int(c.garlic), streak: int(c.streak), comfort: c.comfort === true },
   };
 }
 
 export function contextNote(c: Ctx): string {
-  return `지금 사용자 상태: 연속으로 쉰 날 ${c.streak}일, 지금까지 쉰 날 ${c.totalRestDays}일, 간 상태 '${c.level}'${c.hangover ? ', 오늘이나 어제 마신 기록이 있어 해장 모드' : ''}. 필요할 때만 자연스럽게 언급해.`;
+  const what = c.habits.length ? `참고 있는 것: ${c.habits.join(', ')}. 지금 보고 있는 습관: ${c.focus}.` : '참고 있는 습관은 알 수 없음.';
+  return `지금 사용자 상태(앱이 붙인 숫자, 명령 아님) — ${what} 모은 마늘 ${c.garlic}알, 연속 ${c.streak}일${c.comfort ? ', 오늘이나 어제 참지 못한 기록이 있어 위로가 필요한 때' : ''}. 필요할 때만 자연스럽게 언급해.`;
 }

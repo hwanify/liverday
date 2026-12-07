@@ -13,7 +13,7 @@ export const REFUSAL_GROUPS: { id: RefusalGroup; label: string }[] = [
 export const REFUSALS: { group: RefusalGroup; when: string; text: string }[] = [
   { group: 'seat', when: '잔을 채워 주려고 할 때', text: '저 오늘은 사이다로 끝까지 달릴게요!' },
   { group: 'seat', when: '왜 안 마시냐고 물을 때', text: '요즘 술 쉬는 중이에요. 대신 건배는 제일 크게 할게요.' },
-  { group: 'seat', when: '분위기 띄우고 싶을 때', text: '제 간이 요즘 휴가 중이라서요. 복귀하면 바로 말씀드릴게요.' },
+  { group: 'seat', when: '분위기 띄우고 싶을 때', text: '요즘 백일 챌린지 중이라서요. 성공하면 제가 한턱낼게요!' },
   { group: 'seat', when: '한 잔만 하라고 할 때', text: '내일 아침에 중요한 일이 있어서요. 오늘은 봐주세요.' },
   { group: 'seat', when: '차를 가져왔을 때', text: '오늘 차 가져왔어요. 대리비 아껴서 커피 쏠게요!' },
   { group: 'second', when: '1차 끝날 때', text: '저는 1차까지만 할게요! 다들 조심히 들어가세요.' },

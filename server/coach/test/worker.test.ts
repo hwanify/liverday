@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import worker from '../src/index.ts';
-import { parseRequest } from '../src/validate.ts';
+import { contextNote, parseRequest } from '../src/validate.ts';
 
 const env = { ANTHROPIC_API_KEY: 'test', ALLOWED_ORIGINS: 'https://hwanify.github.io' };
 const post = (body: unknown, origin = 'https://hwanify.github.io') =>
@@ -36,11 +36,19 @@ test('parseRequest는 길이·개수·상태를 다듬는다', () => {
   const long = 'a'.repeat(900);
   const p = parseRequest({
     messages: [{ role: 'assistant', content: '먼저 말함' }, ...Array.from({ length: 14 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: long })), { role: 'user', content: '마지막' }],
-    context: { streak: -5, totalRestDays: 12.7, hangover: 'yes', level: '<script>' },
+    context: { habits: ['술', '<b>담배</b>', 5, '아주아주아주아주긴이름입니다요'], focus: '<script>', garlic: 12.7, streak: -5, comfort: 'yes' },
   });
   assert.ok(p);
   assert.ok(p.messages.length <= 10);
   assert.equal(p.messages[0].role, 'user');
   assert.ok(p.messages.every((m) => m.content.length <= 500));
-  assert.deepEqual(p.context, { streak: 0, totalRestDays: 12, hangover: false, level: '보통' });
+  assert.deepEqual(p.context, { habits: ['술', 'b담배b', '아주아주아주아주긴이름입'], focus: '술', garlic: 12, streak: 0, comfort: false });
+});
+
+test('contextNote는 습관 이름과 숫자만 담는다', () => {
+  const p = parseRequest({ messages: [{ role: 'user', content: 'hi' }], context: { habits: ['야식'], focus: '야식', garlic: 3, streak: 2, comfort: true } });
+  assert.ok(p);
+  assert.match(contextNote(p.context), /야식/);
+  assert.match(contextNote(p.context), /마늘 3알/);
+  assert.match(contextNote(p.context), /위로/);
 });

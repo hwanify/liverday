@@ -9,16 +9,16 @@ export const FRIDAY = { weekday: 6, hour: 17, minute: 30 }; // weekday: 1=일요
 /** 앱을 안 열면 7일 뒤엔 조용해진다 (계속 조르지 않기) */
 export const EVENING_DAYS = 7;
 
-export const TITLE = '간쉬는날';
+export const TITLE = '백일곰';
 
 const EVENING_LINES = [
-  '오늘 하루 어땠어요? 10초만 기록하고 도장 받아요.',
-  '간이 오늘 이야기 기다리고 있어요. 한 줄만 남겨줄래요?',
-  '마신 날이어도 괜찮아요. 기록만 해도 잘한 거예요.',
-  '오늘도 수고했어요. 자기 전에 체크 하나만!',
+  '오늘도 참았다면 마늘 한 알 받으러 와요.',
+  '달곰이 오늘 이야기를 기다리고 있어요. 10초면 돼요.',
+  '했어도 괜찮아요. 기록만 해도 잘한 거예요.',
+  '오늘도 수고했어요. 자기 전에 오늘 칸 채워요!',
 ];
 
-export const FRIDAY_LINE = '금요일이에요! 약속 있으면 첫 잔은 사이다로 시작해봐요.';
+export const FRIDAY_LINE = '금요일이에요. 주말에 흔들리면 참기 탭에서 60초만 같이 숨 쉬어요.';
 
 export function eveningLine(i: number): string {
   return EVENING_LINES[((i % EVENING_LINES.length) + EVENING_LINES.length) % EVENING_LINES.length];

@@ -59,7 +59,7 @@ export async function syncEvening(doneToday: boolean) {
     times.map((date, i) =>
       Notifications.scheduleNotificationAsync({
         identifier: EVENING_ID(i),
-        content: { title: TITLE, body: eveningLine(date.getDate()), data: { url: '/checkin' } },
+        content: { title: TITLE, body: eveningLine(date.getDate()), data: { url: '/' } },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL },
       }),
     ),
@@ -70,7 +70,7 @@ async function scheduleFriday() {
   await Notifications.cancelScheduledNotificationAsync(FRIDAY_ID).catch(() => undefined);
   await Notifications.scheduleNotificationAsync({
     identifier: FRIDAY_ID,
-    content: { title: TITLE, body: FRIDAY_LINE, data: { url: '/guide' } },
+    content: { title: TITLE, body: FRIDAY_LINE, data: { url: '/sos' } },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
       weekday: FRIDAY.weekday,

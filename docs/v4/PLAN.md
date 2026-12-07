@@ -114,10 +114,11 @@
 | 6 | 스토어 대표 그림 | gpt_image_2_6 + 시트 참고 | 9:16 | 2 | V8 |
 | 7 | **달곰 새 시안 4종** (A 볼드 플랫 · B 미니멀 · C 손그림 선 · D 말랑 3D), 시안마다 6포즈 시트 | nano_banana_2_1 | 3:2, 2K | 2×4 = 8 | **완료 8 · 반려** — 곰 그림체만 바뀜. 사용자 뜻은 "캐릭터 자체를 바꾸기". 배운 점: 4개 중 A(볼드 플랫)가 가장 깔끔 → 새 캐릭터 그림체로 씀 |
 | 8 | ~~고른 시안 다듬기~~ | — | — | 0 | 9번으로 바뀜 |
-| 9 | **새 캐릭터 후보 4종을 한 장에** (호랑이 · 다람쥐 · 거북이 · 인절미떡, 같은 그림체) | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2** · 사용자 선택 기다림 (미리 보기 `docs/v4/char-candidates.jpg`) |
-| 10 | 고른 캐릭터의 6포즈 시트 | nano_banana_2_1 + 9번 참고 | 3:2, 2K | 2 | 사용자가 고른 뒤 |
+| 9 | **새 캐릭터 후보 4종을 한 장에** (호랑이 · 다람쥐 · 거북이 · 인절미떡, 같은 그림체) | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2 · 반려** — "한국 동화 느낌이라 싫다" (옛이야기 동물 + 순한 아기 얼굴 + 파스텔). 미리 보기 `docs/v4/char-candidates.jpg` |
+| 11 | **요즘 느낌 후보 4종을 한 장에** (카피바라 · 고양이 · 우파루파 · 외계인). 위 줄: 인사 / 아래 줄: 성격이 보이는 포즈 | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2** · 사용자 선택 기다림 (미리 보기 `docs/v4/char-candidates2.jpg`) |
+| 10 | 고른 캐릭터의 6포즈 시트 | nano_banana_2_1 + 고른 후보 참고 | 3:2, 2K | 2 | 사용자가 고른 뒤 |
 
-**지금까지 쓴 것: 13.5** (10번까지 하면 15.5). 4·5·6은 시트 그림을 코드로 먼저 써 보고, 꼭 필요할 때만 사용자에게 묻고 만들어요(상한 20).
+**지금까지 쓴 것: 15.5** (10번까지 하면 17.5). 4·5·6은 시트 그림을 코드로 먼저 써 보고, 꼭 필요할 때만 사용자에게 묻고 만들어요(상한 20).
 - 시안을 시트로 받는 이유: 고른 시안을 바로 잘라 쓸 수 있어서 다시 만들 필요가 없어요(크레딧 절약).
 
 ### 프롬프트 1·2 (포즈 시트)
@@ -164,6 +165,23 @@ Top left: a chubby tiger cub in warm orange (#F29A38) with a few bold dark-brown
 Top right: a chubby Korean chipmunk in warm chestnut brown (#B9763F) with three soft dark-brown stripes down its back, cream muzzle and belly, small round ears, a big fluffy curled tail drawn as one simple flat shape; waving hello with one paw and holding a glossy brown acorn with a textured cap in the other.
 Bottom left: a chubby baby turtle standing upright on two feet, soft sage-green skin (#86C38F), a rounded dome shell in warm olive-brown (#8C7A4B) with a simple hexagon pattern in a slightly darker tone, a cream belly plate; waving hello with one paw, gentle calm smile.
 Bottom right: a soft, round rice-cake (mochi) character dusted golden soybean-powder beige (#EBCB86), a slightly squished dome shape, tiny stubby arms and feet, a small face; waving hello with one tiny arm, happy smile.
+No text, no letters, no numbers, no watermark, no logos, no grid lines, no frames, no scenery, no ground shadows, no extra characters.
+```
+
+### 프롬프트 11 (요즘 느낌 후보) — 9번에서 바꾼 점
+- 옛이야기 동물(호랑이·거북이·떡) → 요즘 밈·유행 소재. 순한 아기 얼굴 → 표정에 성격(무심·능청·자신감). 파스텔 → 선명한 색 + 부드러운 음영(썬플라워 꿀벌처럼).
+- 후보와 이유
+  1. 카피바라: 무슨 일이 있어도 평온. "당겨도 무심하게 넘기기". 머리에 귤 올린 밈.
+  2. 고양이: 컵 밀고 싶은 걸 참는 고양이. 충동을 참는 모습이 그대로 웃김.
+  3. 우파루파: 잘려도 다시 자라는 동물. "했어도 다시 시작" 말투와 맞음.
+  4. 외계인: 지구에 와서 배달·숏폼에 빠진 외계인이 같이 끊는 중. 모든 습관을 한 이야기로 묶음.
+```
+Character lineup sheet: four different original mascot characters in a clean 4-column, 2-row grid on a plain pure white background (#FFFFFF). Each column is one character: the top cell shows it standing and waving hello, the bottom cell shows the same character in a pose that shows its personality. Every figure is centered in its cell with generous empty space, all at the same scale. All four share one consistent art style.
+Style: contemporary, trendy mobile-app mascot; chunky simple geometric shapes; bold saturated colors; smooth clean vector rendering with soft subtle gradient shading and a gentle rim light; no outlines; big glossy expressive eyes; personality-driven expressions; head and body about the same size; polished and modern. Not a children's picture-book style, not pastel, no folk or traditional elements, no cheek blush, no clothes.
+Column 1, capybara: a chubby capybara in warm caramel brown (#B5835A) with a slightly darker snout, tiny round ears, half-lidded relaxed eyes and a calm, unbothered little smile. Top: standing, giving a relaxed small wave. Bottom: sitting perfectly calm with eyes closed and a small mandarin orange balanced on its head.
+Column 2, cat: a chunky gray cat (#8C96A8) with a white muzzle and belly, big glossy green eyes and a cheeky confident smirk. Top: standing, waving with one paw. Bottom: sitting next to a small glass cup, one paw hovering just above it, eyes squeezed shut, resisting the urge to push it over.
+Column 3, axolotl: a chubby pink axolotl (#FF9BB3) with three rounded magenta gill fronds on each side of its head, big glossy black eyes and a wide happy smile, a short tail. Top: standing upright, waving. Bottom: flexing one arm with a proud grin and a tiny sparkle.
+Column 4, alien: a small round lavender alien (#A88BFF) with one bobbly antenna, big glossy black eyes and a mischievous grin, tiny arms and legs. Top: standing, waving. Bottom: firmly pushing a smartphone away with both hands while turning its face away with determination.
 No text, no letters, no numbers, no watermark, no logos, no grid lines, no frames, no scenery, no ground shadows, no extra characters.
 ```
 

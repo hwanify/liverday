@@ -112,8 +112,13 @@
 | 4 | 앱 아이콘 (시트 얼굴로 먼저 만들어 보고 부족할 때만) | gpt_image_2_6 + 시트 참고 | 1:1 | 2 | V8 |
 | 5 | 동굴 졸업 축하 그림 | gpt_image_2_6 + 시트 참고 | 4:5 | 2 | V5 |
 | 6 | 스토어 대표 그림 | gpt_image_2_6 + 시트 참고 | 9:16 | 2 | V8 |
+| 7 | **달곰 새 시안 4종** (A 볼드 플랫 · B 미니멀 · C 손그림 선 · D 말랑 3D), 시안마다 6포즈 시트 | nano_banana_2_1 | 3:2, 2K | 2×4 = 8 | **완료 8 · 반려** — 곰 그림체만 바뀜. 사용자 뜻은 "캐릭터 자체를 바꾸기". 배운 점: 4개 중 A(볼드 플랫)가 가장 깔끔 → 새 캐릭터 그림체로 씀 |
+| 8 | ~~고른 시안 다듬기~~ | — | — | 0 | 9번으로 바뀜 |
+| 9 | **새 캐릭터 후보 4종을 한 장에** (호랑이 · 다람쥐 · 거북이 · 인절미떡, 같은 그림체) | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2** · 사용자 선택 기다림 (미리 보기 `docs/v4/char-candidates.jpg`) |
+| 10 | 고른 캐릭터의 6포즈 시트 | nano_banana_2_1 + 9번 참고 | 3:2, 2K | 2 | 사용자가 고른 뒤 |
 
-예상 합계는 **11.5 크레딧 이하**예요(상한 20). **지금까지 쓴 것: 3.5** (남은 계획 4·5·6 최대 6).
+**지금까지 쓴 것: 13.5** (10번까지 하면 15.5). 4·5·6은 시트 그림을 코드로 먼저 써 보고, 꼭 필요할 때만 사용자에게 묻고 만들어요(상한 20).
+- 시안을 시트로 받는 이유: 고른 시안을 바로 잘라 쓸 수 있어서 다시 만들 필요가 없어요(크레딧 절약).
 
 ### 프롬프트 1·2 (포즈 시트)
 ```
@@ -128,6 +133,39 @@ Even flat lighting. No text, no letters, no numbers, no watermark, no logos, no 
 - 고른 시트: nano_banana_2_1 (평면·외곽선 고른 굵기·반달 무늬 또렷). 미리 보기 `docs/v4/dalgom-sheet.jpg`.
 - 잘라 둔 파일: `assets/dalgom/` hello·garlic·jump·mug·cheer·sleep(600×600) + face(256×256). 256색 PNG라 장당 20~28KB.
 - 흰 배경 지우기: 가장자리에서 이어진 흰색만 지움(마늘 속 흰색은 남김), 경계 3px은 섞인 비율만큼 반투명.
+
+### 프롬프트 7 (새 시안 4종) — 공통 부분 + 스타일 한 줄만 바꿈
+- 바꾸는 점: 외곽선 스티커 → 깔끔한 마스코트. 볼터치 없음. 반달 무늬를 **달빛 노랑**으로 크게(이름 '달곰'과 연결). 머리의 쑥은 **두 잎 새싹**(100일 동안 자라는 느낌).
+- 포즈 순서는 그대로(잘라 쓰는 코드 그대로): 인사 · 마늘 안기 · 점프 · 머그 · 응원 · 졸기.
+```
+[공통] Character pose sheet: the same character in six full-body poses arranged in a clean 3x2 grid, each pose centered in its own cell with generous empty space around it, all poses at the same scale, on a plain pure white background (#FFFFFF).
+The character is Dalgom, an original mascot: a chubby young Asiatic black bear with a soft charcoal body (#35302D), a large clean crescent-moon marking across the upper chest in soft moon-yellow (#F4DC9A), a small rounded cream muzzle (#F1E4CF) with a tiny dark nose, small round ears, and a tiny two-leaf green sprout (#3F9A5E) growing from the top of its head like a seedling. Head and body are about the same size; rounded pear-shaped body; short stubby arms and legs. No cheek blush, no clothes.
+{스타일}
+Poses, top row left to right, then bottom row left to right: 1) waving hello with one paw, friendly open smile; 2) hugging a big white garlic bulb with faint lilac stripes, proud closed-eye smile; 3) jumping for joy, both arms up, feet off the ground; 4) holding a small green mug with both paws, gentle comforting smile, head slightly tilted; 5) cheering with both fists raised, determined happy face; 6) sitting and sleeping peacefully, eyes closed.
+No text, no letters, no numbers, no watermark, no logos, no grid lines, no frames, no scenery, no ground shadows, no extra characters.
+
+A 볼드 플랫: Style: bold flat vector mascot illustration with no outlines at all; every shape is a flat color block with crisp clean edges, plus a single slightly darker shade tone for depth; simple geometric construction with smooth rounded curves; big round black eyes, each with one white highlight; confident and friendly; modern app mascot quality, readable even at small sizes.
+B 미니멀: Style: ultra-minimal flat illustration; the bear is reduced to a few soft geometric shapes; tiny black dot eyes; no outlines and no shading, solid flat colors only; calm, quiet and elegant, with lots of negative space, like a character from a modern minimalist wellness app.
+C 손그림 선: Style: clean, delicate hand-drawn line illustration; thin even dark-brown lines with a slight organic hand-drawn quality; flat soft color fills; small oval eyes; minimal detail; warm, gentle picture-book feel.
+D 말랑 3D: Style: soft matte 3D render of a rounded vinyl-toy figure; smooth matte surfaces with no fur texture and no gloss; simple chunky shapes; soft diffused studio light from the upper left with gentle form shading; big round eyes; clean, modern Korean app 3D icon look.
+```
+- 확인 방법: 흰 배경을 기기에서 지우고, 실제 홈 화면에 끼워 4장을 나란히 보여 드려요. 고르기 전에는 앱에 넣지 않아요.
+
+### 프롬프트 9 (새 캐릭터 후보 4종, 한 장) — 후보마다 따로 만들면 8, 한 장이면 2
+- 후보와 이유
+  1. 호랑이: 단군 신화에서 동굴을 뛰쳐나간 그 호랑이가 "이번엔 끝까지" 참아요. 마늘·쑥·동굴·100일을 그대로 써요.
+  2. 다람쥐: 지금 안 먹고 모아 두는 동물. 참은 날마다 도토리 하나(싸이월드 도토리 추억).
+  3. 거북이: "느려도 괜찮아, 꾸준히". 우리 앱 말투(비난 안 하기)와 맞아요.
+  4. 인절미떡: 쫀득한 '끈기'. 동글한 실루엣이라 가장 깔끔해요.
+```
+Character lineup sheet: four different original mascot characters arranged in a clean 2x2 grid, one character per cell, each centered with generous empty space around it, all at the same scale, on a plain pure white background (#FFFFFF). All four share one consistent art style.
+Style: bold flat vector mascot illustration with no outlines at all; every shape is a flat color block with crisp clean edges, plus a single slightly darker shade tone for depth; simple geometric construction with smooth rounded curves; big round black eyes, each with one white highlight; chubby proportions with head and body about the same size, short stubby limbs; friendly and confident; modern app mascot quality, readable even at small sizes. No cheek blush, no clothes, no accessories other than the items described.
+Top left: a chubby tiger cub in warm orange (#F29A38) with a few bold dark-brown stripes on the forehead, cheeks and back, cream muzzle and belly (#FBEBD3), small round ears, a short striped tail; waving hello with one paw and holding a small white garlic bulb with faint lilac stripes in the other.
+Top right: a chubby Korean chipmunk in warm chestnut brown (#B9763F) with three soft dark-brown stripes down its back, cream muzzle and belly, small round ears, a big fluffy curled tail drawn as one simple flat shape; waving hello with one paw and holding a glossy brown acorn with a textured cap in the other.
+Bottom left: a chubby baby turtle standing upright on two feet, soft sage-green skin (#86C38F), a rounded dome shell in warm olive-brown (#8C7A4B) with a simple hexagon pattern in a slightly darker tone, a cream belly plate; waving hello with one paw, gentle calm smile.
+Bottom right: a soft, round rice-cake (mochi) character dusted golden soybean-powder beige (#EBCB86), a slightly squished dome shape, tiny stubby arms and feet, a small face; waving hello with one tiny arm, happy smile.
+No text, no letters, no numbers, no watermark, no logos, no grid lines, no frames, no scenery, no ground shadows, no extra characters.
+```
 
 ### 쓰는 곳
 - 1 인사: 온보딩, 빈 화면

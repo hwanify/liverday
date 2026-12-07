@@ -116,9 +116,10 @@
 | 8 | ~~고른 시안 다듬기~~ | — | — | 0 | 9번으로 바뀜 |
 | 9 | **새 캐릭터 후보 4종을 한 장에** (호랑이 · 다람쥐 · 거북이 · 인절미떡, 같은 그림체) | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2 · 반려** — "한국 동화 느낌이라 싫다" (옛이야기 동물 + 순한 아기 얼굴 + 파스텔). 미리 보기 `docs/v4/char-candidates.jpg` |
 | 11 | **요즘 느낌 후보 4종을 한 장에** (카피바라 · 고양이 · 우파루파 · 외계인). 위 줄: 인사 / 아래 줄: 성격이 보이는 포즈 | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2 · 반려** — "다른 느낌". 다음은 크레딧 없이 7번 그림체 4종(볼드 플랫·미니멀·손그림 선·말랑 3D)으로 느낌부터 고르게 함. 미리 보기 `docs/v4/char-candidates2.jpg` |
+| 12 | **미니멀 후보 4종을 한 장에** (반려돌 · 카피바라 · 검은 고양이 · 몽글이). 사용자가 그림체 2번 "미니멀"을 고름 | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2** · 사용자 선택 기다림 (미리 보기 `docs/v4/char-candidates3.jpg`) |
 | 10 | 고른 캐릭터의 6포즈 시트 | nano_banana_2_1 + 고른 후보 참고 | 3:2, 2K | 2 | 사용자가 고른 뒤 |
 
-**지금까지 쓴 것: 15.5** (10번까지 하면 17.5). 4·5·6은 시트 그림을 코드로 먼저 써 보고, 꼭 필요할 때만 사용자에게 묻고 만들어요(상한 20).
+**지금까지 쓴 것: 17.5** (10번까지 하면 19.5, 상한 안). 4·5·6은 시트 그림을 코드로 먼저 써 보고, 꼭 필요할 때만 사용자에게 묻고 만들어요(상한 20).
 - 시안을 시트로 받는 이유: 고른 시안을 바로 잘라 쓸 수 있어서 다시 만들 필요가 없어요(크레딧 절약).
 
 ### 프롬프트 1·2 (포즈 시트)
@@ -182,6 +183,22 @@ Column 1, capybara: a chubby capybara in warm caramel brown (#B5835A) with a sli
 Column 2, cat: a chunky gray cat (#8C96A8) with a white muzzle and belly, big glossy green eyes and a cheeky confident smirk. Top: standing, waving with one paw. Bottom: sitting next to a small glass cup, one paw hovering just above it, eyes squeezed shut, resisting the urge to push it over.
 Column 3, axolotl: a chubby pink axolotl (#FF9BB3) with three rounded magenta gill fronds on each side of its head, big glossy black eyes and a wide happy smile, a short tail. Top: standing upright, waving. Bottom: flexing one arm with a proud grin and a tiny sparkle.
 Column 4, alien: a small round lavender alien (#A88BFF) with one bobbly antenna, big glossy black eyes and a mischievous grin, tiny arms and legs. Top: standing, waving. Bottom: firmly pushing a smartphone away with both hands while turning its face away with determination.
+No text, no letters, no numbers, no watermark, no logos, no grid lines, no frames, no scenery, no ground shadows, no extra characters.
+```
+
+### 프롬프트 12 (미니멀 후보) — 그림체는 7번 B(미니멀) 그대로
+- 후보와 이유
+  1. 반려돌: 꿈쩍 안 하는 돌처럼 버티기. 요즘 '반려돌' 유행.
+  2. 카피바라: 뭐가 와도 무심하고 평온하게 (2차에서 가장 앱 성격에 맞았던 것).
+  3. 검은 고양이: 충동의 아이콘(컵 밀기)인 고양이가 참는 연습. 검정이라 도형이 가장 또렷함.
+  4. 몽글이: 정해진 모양이 없는 '마음' 캐릭터. 가장 단순해서 앱 아이콘으로 쓰기 좋음.
+```
+Character lineup sheet: four different original mascot characters in a clean 4-column, 2-row grid on a plain pure white background (#FFFFFF). Each column is one character: the top cell shows it standing and waving hello, the bottom cell shows the same character in a pose that shows its personality. Every figure is centered in its cell with generous empty space, all at the same scale. All four share one consistent art style.
+Style: ultra-minimal flat illustration; each character is reduced to a few soft geometric shapes; tiny dot eyes and a tiny simple mouth; no outlines, no shading, no gradients, no texture, solid flat colors only; calm, quiet and elegant, with lots of negative space, like characters from a modern minimalist wellness app. No cheek blush, no clothes.
+Column 1, pet rock: a smooth rounded pebble in warm gray (#A6A29B) with tiny stub arms and feet. Top: standing, giving a small wave. Bottom: sitting perfectly still beside a small pink donut, calmly turning its face away from it, unshaken.
+Column 2, capybara: a capybara built from a soft rounded rectangle in caramel brown (#C28A5C), with a slightly darker snout, two tiny round ears and short legs. Top: standing, giving a relaxed small wave. Bottom: sitting calmly with eyes closed and a small mandarin orange balanced on its head.
+Column 3, black cat: a simple black cat (#2E2C2B) with two triangle ears, a long curved tail and tiny light-yellow dot eyes. Top: standing, waving with one paw. Bottom: sitting next to a small glass cup, one paw raised but holding back, eyes closed in restraint.
+Column 4, blob: a soft rounded gumdrop-shaped blob in coral (#FF8C73) with tiny stub arms. Top: standing, waving. Bottom: stretched tall into a happy, springy shape with a tiny sparkle.
 No text, no letters, no numbers, no watermark, no logos, no grid lines, no frames, no scenery, no ground shadows, no extra characters.
 ```
 

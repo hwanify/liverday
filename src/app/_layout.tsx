@@ -47,6 +47,7 @@ export default function RootLayout() {
               <Stack.Screen name="habits/[id]" />
               <Stack.Screen name="breathe" options={{ animation: 'fade' }} />
               <Stack.Screen name="milestone" options={{ animation: 'fade' }} />
+              <Stack.Screen name="album" />
               <Stack.Screen name="share" />
               <Stack.Screen name="guide/index" />
               <Stack.Screen name="guide/[id]" />

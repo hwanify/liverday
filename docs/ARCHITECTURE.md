@@ -17,6 +17,8 @@ src/
   lib/ · components/ · state/AppStore.tsx   옛 v1(간쉬는날) 조각. 자랑 카드·리포트·가이드가 새로 바뀔 때까지만
 server/coach/          코치 서버 (Cloudflare Worker, 앱과 따로 배포)
 assets/axo/            우파 그림 (친구마다 hello · pose 600px, face 256px)
+assets/axo/grow/       자라는 우파 층 그림 (scripts/axo-grow.py 가 hello 에서 자동으로 만듦: 몸·아가미 가닥·진주빛·빛)
+scripts/axo-grow.py    위 층 그림 + src/ui/growArt.ts 생성
 ```
 
 - 웹과 앱이 다른 부분은 파일 이름으로 나눈다: `x.web.ts(x)`는 웹, `x.native.ts`는 앱.
@@ -25,6 +27,7 @@ assets/axo/            우파 그림 (친구마다 hello · pose 600px, face 256
 ## 데이터 (v2, 2026-12-07~)
 - `liverday:data:v2` 한 키에 `{ habits, logs, active, seen, celebrated, urges }` JSON. 습관마다 `buddy`(우파) 하나.
 - 기록 없는 지난 날은 참은 날로 센다. '했어'는 그날 칸만 비우고, 참은 날 합계는 줄지 않는다.
+- 우파 성장(docs/v7/GROWTH.md)은 참은 날 합계만으로 그리는 순수 함수(`src/core/growth.ts`)라 저장하는 값이 없다. 그림은 `src/ui/GrowBuddy.tsx`.
 - 옛 `liverday:data:v1`은 처음 열 때 '술' 습관으로 옮기고 지우지 않는다. 아래는 옛 v1 설명.
 - `liverday:data:v1` 한 키에 `{ settings, checkins }` JSON.
 - 체크인은 날짜별로 남긴다. 다시 마신 날도 지우지 않는다.

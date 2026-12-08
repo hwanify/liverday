@@ -1,11 +1,12 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { upaSays } from '../../content/upa';
+import { growSays } from '../../content/upa';
 import { duration, wonShort } from '../../core/format';
 import { GOLD, isGold, pendingGold, WALL } from '../../core/garlic';
+import { GROW_DAYS, growthNote } from '../../core/growth';
 import type { Habit } from '../../core/model';
 import { formatKorean } from '../../lib/date';
 import { useStore } from '../../state/Store';
@@ -13,6 +14,7 @@ import { Btn } from '../../ui/Button';
 import { Buddy, buddyOf } from '../../ui/buddy';
 import { DayBoard } from '../../ui/DayBoard';
 import { Face } from '../../ui/Face';
+import { GrowBuddy } from '../../ui/GrowBuddy';
 import { HabitChips } from '../../ui/HabitChips';
 import { Icon } from '../../ui/Icon';
 import { Pearl } from '../../ui/Pearl';
@@ -42,6 +44,8 @@ export default function Home() {
   const [slipOpen, setSlipOpen] = useState(false);
   const [pearl, setPearl] = useState<{ n: number; keys: string[] } | null>(null);
   const plus = useRef(new Animated.Value(0)).current;
+  /** 성장 줄 글자: 오늘도 참았어 직후엔 우파가 다 자란 뒤에 새로 나타난다 */
+  const note = useRef(new Animated.Value(1)).current;
 
   const habit = active;
   const st = habit ? stats[habit.id] : null;
@@ -66,8 +70,9 @@ export default function Home() {
   const dark = phase === 'night';
   const fg = dark ? N.text : c.ink;
   const fg2 = dark ? N.text2 : c.ink2;
-  const { pose, line } = upaSays(st, habit.kind, phase);
+  const say = growSays(st, habit.kind, habit.buddy, phase);
   const seen = data.seen[habit.id] ?? st.garlic;
+  const album = () => router.navigate({ pathname: '/album', params: { id: habit.id } });
   const left = Math.max(0, WALL * st.season - st.garlic);
   const toPearl = st.nextGold - st.garlic;
 
@@ -76,9 +81,11 @@ export default function Home() {
     mark(habit.id, today, 'kept');
     plus.setValue(0);
     Animated.timing(plus, { toValue: 1, duration: 1100, useNativeDriver: native }).start();
+    if (n <= GROW_DAYS) note.setValue(0);
     if (isGold(n)) {
       const { keys } = pendingGold(habit.id, n, data.celebrated);
-      if (keys.length) setTimeout(() => setPearl({ n, keys }), 900);
+      // 우파가 다 자라는 걸 본 다음에 진주
+      if (keys.length) setTimeout(() => setPearl({ n, keys }), 1500);
     }
   };
   const closePearl = () => {
@@ -94,7 +101,22 @@ export default function Home() {
           <HabitChips habits={habits} activeId={habit.id} onPick={setActive} add />
 
           <View style={s.hero}>
-            <Pond buddy={b} width={cardW} height={cardH} phase={phase} image={pose === 'pose' ? b.pose : b.hello} line={line}>
+            <Pond
+              buddy={b}
+              width={cardW}
+              height={cardH}
+              phase={phase}
+              art={(F) => (
+                <GrowBuddy
+                  key={habit.id}
+                  buddy={habit.buddy}
+                  day={st.garlic}
+                  from={Math.min(seen, st.garlic)}
+                  size={F}
+                  onGrown={() => Animated.timing(note, { toValue: 1, duration: 420, useNativeDriver: native }).start()}
+                />
+              )}
+            >
               <View style={s.heroTop}>
                 <T v="calloutStrong" color={dark ? N.text2 : b.ink}>
                   {habit.name} 참은 날
@@ -157,6 +179,29 @@ export default function Home() {
             </Animated.View>
           </View>
 
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${say.title}. ${say.sub}. 성장 앨범 보기`}
+            onPress={album}
+            style={({ pressed }) => [s.grow, { backgroundColor: pressed ? c.fill : c.bg }]}
+          >
+            <View style={[s.growIcon, { backgroundColor: b.tint }]}>
+              <Icon name="sparkle" size={18} color={b.ink} stroke={2} />
+            </View>
+            <Animated.View style={{ flex: 1, opacity: note.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1] }), transform: [{ translateY: note.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }}>
+              <T v="calloutStrong" numberOfLines={1}>
+                {say.title}
+              </T>
+              <T v="caption" color={c.ink2} style={{ marginTop: 1 }} numberOfLines={1}>
+                {say.sub}
+              </T>
+            </Animated.View>
+            <T v="captionStrong" color={b.ink}>
+              성장 앨범
+            </T>
+            <Icon name="chevronRight" size={16} color={b.ink} stroke={2.2} />
+          </Pressable>
+
           <View style={s.stats}>
             <Stat label="연속" value={`${st.streak}일`} />
             <View style={s.vline} />
@@ -215,13 +260,13 @@ export default function Home() {
       <Sheet open={slipOpen} onClose={() => setSlipOpen(false)}>
         <View style={{ alignItems: 'center' }}>
           <View style={[s.sheetArt, { backgroundColor: b.tint }]}>
-            <Image source={b.hello} style={{ width: 128, height: 128 }} accessibilityIgnoresInvertColors />
+            <GrowBuddy buddy={habit.buddy} day={st.garlic} size={148} />
           </View>
           <T v="title2" align="center" style={{ marginTop: 16 }}>
             괜찮아요, 그럴 수 있어요
           </T>
           <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
-            오늘 칸만 비워 둘게요.{'\n'}지금까지 참은 {st.garlic}일은 그대로예요.
+            오늘 칸만 비워 둘게요.{'\n'}참은 {st.garlic}일도, 자란 모습도 그대로예요.
           </T>
         </View>
         <View style={[s.actions, { marginTop: 24 }]}>
@@ -242,7 +287,8 @@ export default function Home() {
         {pearl ? (
           <View style={{ alignItems: 'center' }}>
             <View style={[s.sheetArt, { backgroundColor: b.tint }]}>
-              <Image source={b.pose} style={{ width: 128, height: 128 }} accessibilityIgnoresInvertColors />
+              {/* 시트에서 한 번 더 크게: 어제 모습에서 오늘 모습으로 */}
+              <GrowBuddy buddy={habit.buddy} day={pearl.n} from={pearl.n - 1} size={148} duration={1300} />
               <View style={s.bigPearl}>
                 <Pearl size={44} />
               </View>
@@ -256,7 +302,25 @@ export default function Home() {
             <T v="callout" color={c.ink2} align="center" style={{ marginTop: 6 }}>
               {PEARL_LINE[((pearl.n - 1) % WALL) + 1] ?? '오늘도 한 칸 채웠어요.'}
             </T>
+            {pearl.n <= GROW_DAYS ? (
+              <View style={[s.growPill, { backgroundColor: b.tint }]}>
+                <Icon name="sparkle" size={15} color={b.ink} stroke={2} />
+                <T v="captionStrong" color={b.ink}>
+                  {growthNote(pearl.n, habit.buddy)}
+                </T>
+              </View>
+            ) : null}
             <Btn title="고마워" onPress={closePearl} style={{ marginTop: 24, alignSelf: 'stretch' }} />
+            <Btn
+              title="성장 앨범 보기"
+              kind="text"
+              size="md"
+              onPress={() => {
+                closePearl();
+                album();
+              }}
+              style={{ marginTop: 4 }}
+            />
           </View>
         ) : null}
       </Sheet>
@@ -335,6 +399,9 @@ const s = StyleSheet.create({
   },
   doneBox: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: r.lg, paddingHorizontal: 16, paddingVertical: 14, minHeight: 56 },
   doneIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  grow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, paddingLeft: 12, paddingRight: 14, paddingVertical: 12, borderRadius: r.lg, borderWidth: 1, borderColor: c.line },
+  growIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  growPill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, paddingHorizontal: 12, paddingVertical: 7, borderRadius: r.pill },
   stats: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginTop: 12, paddingVertical: 16, borderRadius: r.lg, backgroundColor: c.fill },
   vline: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: '#D9D9E0' },
   section: { paddingHorizontal: 20, paddingTop: 30 },

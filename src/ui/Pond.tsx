@@ -98,6 +98,7 @@ function blade(x: number, base: number, h: number, lean: number, w: number): str
 /**
  * 홈 물속 카드: 친구 색 물 · 올라가는 물방울 · 수초 · 모래, 오른쪽 아래에 우파.
  * figure 를 주면 우파 대신 그것을 그린다 (처음 화면의 네 친구처럼).
+ * art 를 주면 우파 자리(크기 F)에 그림 대신 그것을 그린다 (자라는 우파).
  * children 은 카드 위에 겹쳐 그린다 (숫자·막대).
  */
 export function Pond({
@@ -108,6 +109,7 @@ export function Pond({
   image,
   line,
   figure,
+  art,
   radius = 28,
   children,
 }: {
@@ -120,6 +122,8 @@ export function Pond({
   /** 우파 말풍선 */
   line?: string;
   figure?: ReactNode;
+  /** 우파 자리에 그릴 것. 정사각형 한 변 길이를 받는다 */
+  art?: (size: number) => ReactNode;
   radius?: number;
   children?: ReactNode;
 }) {
@@ -187,7 +191,7 @@ export function Pond({
         <>
           <View style={{ position: 'absolute', right, top: figTop, width: F, height: F }} pointerEvents="none">
             <Bob>
-              <Image source={image ?? buddy.hello} style={{ width: F, height: F }} resizeMode="contain" accessibilityIgnoresInvertColors />
+              {art ? art(F) : <Image source={image ?? buddy.hello} style={{ width: F, height: F }} resizeMode="contain" accessibilityIgnoresInvertColors />}
             </Bob>
           </View>
           {line ? (

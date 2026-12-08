@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="many.js"></script><style>
+@font-face{font-family:P;src:url(Pretendard-Regular.otf);font-weight:400}
+@font-face{font-family:P;src:url(Pretendard-SemiBold.otf);font-weight:500 600}
+@font-face{font-family:P;src:url(Pretendard-Bold.otf);font-weight:700}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.otf);font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:P;background:#ECECF1;color:#18181B;-webkit-font-smoothing:antialiased}
+.board{padding:56px;display:inline-block}
+.h1{font:800 44px/54px P;letter-spacing:-1px}
+.h2{font:500 22px/32px P;color:#52525B;margin-top:10px}
+.row{display:flex;gap:36px;margin-top:36px}
+.ph{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;position:relative}
+.cap{margin-top:16px;text-align:center;font:800 24px P}
+.cap span{display:block;font:500 17px/24px P;color:#6B6B74;margin-top:4px}
+.chips{display:flex;gap:8px;padding:58px 20px 0}
+.chip{display:flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 5px;border-radius:999px;background:#F2F2F5;font:600 14px P}
+.chip img{width:26px;height:26px;border-radius:13px}
+.chip.on{background:#18181B;color:#fff}.chip.on img{background:#fff}
+.head{padding:22px 20px 0}
+.lab{font:600 15px P;color:#6B6B74}
+.num{display:flex;align-items:baseline;gap:4px;margin-top:2px}
+.num b{font:800 72px/76px P;letter-spacing:-3px}.num i{font:700 24px P;font-style:normal}
+.sub{display:flex;align-items:center;gap:10px;margin-top:10px;font:500 14px P;color:#6B6B74}
+.track{flex:1;height:4px;border-radius:2px;background:#EDEDF2;overflow:hidden}.track div{height:4px;background:#18181B}
+.art{margin:18px 20px 0}
+.status{margin:12px 24px 0;font:500 14px P;color:#6B6B74;display:flex;justify-content:space-between}
+.status b{color:#18181B;font-weight:700}
+.btns{display:flex;gap:8px;padding:16px 20px 0}
+.btn{height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 17px P}
+.stats{margin:12px 20px 0;padding:16px 0;display:flex;background:#F6F6F8;border-radius:20px}
+.stats div{flex:1;text-align:center;font:500 13px P;color:#6B6B74}.stats b{display:block;font:700 19px P;color:#18181B;margin-top:4px}
+.tab{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:1px solid #F0F0F3;background:#fff;display:flex;padding-top:12px}
+.tab div{flex:1;display:flex;flex-direction:column;align-items:center;font:600 11px P;color:#A1A1AA;gap:4px}
+.dim{position:absolute;inset:0;background:rgba(24,24,27,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:14px 22px 34px}
+.grab{width:40px;height:5px;border-radius:3px;background:#E4E4EA;margin:0 auto 20px}
+.stg{display:flex;align-items:flex-end;justify-content:space-between;gap:0;margin-top:40px}
+.stg .c{width:290px;text-align:center}
+.stg .d{font:800 30px P;letter-spacing:-.5px}
+.stg .n{font:700 19px P;margin-top:6px}
+.stg .t{font:500 16px/22px P;color:#6B6B74;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(3,390px);gap:44px 36px;margin-top:36px}
+.cap .k{display:inline-flex;width:30px;height:30px;border-radius:15px;background:#18181B;color:#fff;font:800 16px/30px P;justify-content:center;margin-right:8px;vertical-align:3px}
+.prog{display:grid;grid-template-columns:230px repeat(3,300px);gap:20px 26px;margin-top:36px;align-items:center}
+.prog .lb{font:800 22px P}.prog .lb span{display:block;font:500 15px/21px P;color:#6B6B74;margin-top:6px}
+.prog .d{font:700 18px P;text-align:center;color:#52525B}
+.cell{display:flex;justify-content:center}
+</style></head><body><div id="root"></div><script>
+const TABS = [['홈','<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'],['기록','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'],['우파','<path d="M5 12a7 7 0 0 1 14 0v1a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z"/><path d="M9.5 12h.01M14.5 12h.01"/>'],['참기','<path d="M4 9h10a3 3 0 1 0-3-3M4 14h14a3 3 0 1 1-3 3M4 19h6"/>'],['나','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>']];
+const tab = () => `<div class="tab">${TABS.map(([t, d], i) => `<div style="color:${i ? '#A1A1AA' : '#18181B'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>${t}</div>`).join('')}</div>`;
+const chips = `<div class="chips"><div class="chip on"><img src="../../../assets/axo/pink-face.png">술</div><div class="chip"><img src="../../../assets/axo/lavender-face.png">담배</div><div class="chip" style="padding:0 13px">+</div></div>`;
+const head = (n) => `<div class="head"><div class="lab">술 참은 날</div><div class="num"><b>${n}</b><i>일</i></div><div class="sub"><span>${n >= 100 ? '100일 졸업' : `100일까지 ${100 - n}일`}</span><div class="track"><div style="width:${n}%"></div></div></div></div>`;
+const btns = `<div class="btns"><div class="btn" style="flex:0 0 34%;background:#F2F2F5">했어</div><div class="btn" style="flex:1;background:#18181B;color:#fff">오늘도 참았어</div></div>`;
+const stats = `<div class="stats"><div>연속<b>6일</b></div><div>아낀 돈<b>12.6만원</b></div><div>최고 기록<b>11일</b></div></div>`;
+const phone = ([k, t, d, f, st], n) => `<div><div class="ph">${chips}${head(n)}<div class="art">${f(n)}</div><div class="status"><span>${st(n)}</span><span>진주 ${pearlsGot(n)}/7</span></div>${btns}${stats}${tab()}</div><div class="cap"><span class="k">${k}</span>${t}<span>${d}</span></div></div>`;
+const which = new URLSearchParams(location.search).get('p');
+let html;
+if (which === 'time') {
+  const D = [3, 30, 100];
+  html = `<div class="board"><div class="h1">시간이 지나면 · 3일 → 30일 → 100일</div><div class="h2">여섯 가지 모두 참은 날 수로만 바뀌어요. 했어도 뒤로 가지 않아요.</div><div class="prog"><div></div>${D.map((d) => `<div class="d">${d}일</div>`).join('')}` +
+    OPTS.map(([k, t, d, f]) => `<div class="lb">${k} · ${t}<span>${d}</span></div>` + D.map((n) => `<div class="cell"><div style="zoom:.86">${f(n)}</div></div>`).join('')).join('') + `</div></div>`;
+} else {
+  const N = 18;
+  html = `<div class="board"><div class="h1">우파가 자라는 방법 6가지</div><div class="h2">모두 18일째 화면. 그림체는 그대로, 크레딧 0. 고르면 그걸로 다듬어요.</div><div class="grid">${OPTS.map((o) => phone(o, N)).join('')}</div></div>`;
+}
+document.getElementById('root').innerHTML = html;
+Promise.all([...document.images].map((i) => i.decode().catch(() => {}))).then(() => document.fonts.ready).then(() => setTimeout(() => (document.body.dataset.ready = '1'), 300));
+</script></body></html>

@@ -1,0 +1,125 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(Pretendard-Regular.otf);font-weight:400}
+@font-face{font-family:P;src:url(Pretendard-SemiBold.otf);font-weight:500 600}
+@font-face{font-family:P;src:url(Pretendard-Bold.otf);font-weight:700}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.otf);font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:P;background:#ECECF1;color:#18181B;-webkit-font-smoothing:antialiased}
+.board{padding:56px;display:inline-block}
+.h1{font:800 44px/54px P;letter-spacing:-1px}
+.h2{font:500 22px/32px P;color:#52525B;margin-top:10px}
+.row{display:flex;gap:36px;margin-top:36px}
+.ph{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;position:relative}
+.cap{margin-top:16px;text-align:center;font:800 24px P}
+.cap span{display:block;font:500 17px/24px P;color:#6B6B74;margin-top:4px}
+.chips{display:flex;gap:8px;padding:58px 20px 0}
+.chip{display:flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 5px;border-radius:999px;background:#F2F2F5;font:600 14px P}
+.chip img{width:26px;height:26px;border-radius:13px}
+.chip.on{background:#18181B;color:#fff}.chip.on img{background:#fff}
+.head{padding:22px 20px 0}
+.lab{font:600 15px P;color:#6B6B74}
+.num{display:flex;align-items:baseline;gap:4px;margin-top:2px}
+.num b{font:800 72px/76px P;letter-spacing:-3px}.num i{font:700 24px P;font-style:normal}
+.sub{display:flex;align-items:center;gap:10px;margin-top:10px;font:500 14px P;color:#6B6B74}
+.track{flex:1;height:4px;border-radius:2px;background:#EDEDF2;overflow:hidden}.track div{height:4px;background:#18181B}
+.art{margin:18px 20px 0}
+.status{margin:12px 24px 0;font:500 14px P;color:#6B6B74;display:flex;justify-content:space-between}
+.status b{color:#18181B;font-weight:700}
+.btns{display:flex;gap:8px;padding:16px 20px 0}
+.btn{height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 17px P}
+.stats{margin:12px 20px 0;padding:16px 0;display:flex;background:#F6F6F8;border-radius:20px}
+.stats div{flex:1;text-align:center;font:500 13px P;color:#6B6B74}.stats b{display:block;font:700 19px P;color:#18181B;margin-top:4px}
+.tab{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:1px solid #F0F0F3;background:#fff;display:flex;padding-top:12px}
+.tab div{flex:1;display:flex;flex-direction:column;align-items:center;font:600 11px P;color:#A1A1AA;gap:4px}
+.dim{position:absolute;inset:0;background:rgba(24,24,27,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:14px 22px 34px}
+.grab{width:40px;height:5px;border-radius:3px;background:#E4E4EA;margin:0 auto 20px}
+.stg{display:flex;align-items:flex-end;justify-content:space-between;gap:0;margin-top:40px}
+.stg .c{width:290px;text-align:center}
+.stg .d{font:800 30px P;letter-spacing:-.5px}
+.stg .n{font:700 19px P;margin-top:6px}
+.stg .t{font:500 16px/22px P;color:#6B6B74;margin-top:4px}
+</style></head><body><div id="root"></div><script>
+const B = { body: '#FBAABB', deep: '#EB727E', tint: '#FFF0F3', ink: '#B23A57' };
+// 성장 5단계: 진주 날(0·7·30·50·100)에 모습이 바뀌고, 그 사이에도 매일 조금씩 커져요.
+const ST = [
+  { from: 0, name: '아기 우파', note: '작고 졸린 얼굴' },
+  { from: 7, name: '꼬마 우파', note: '아가미가 돋아요' },
+  { from: 30, name: '우파', note: '지금 앱의 그 모습' },
+  { from: 50, name: '빛나는 우파', note: '아가미에 빛이 돌아요' },
+  { from: 100, name: '진주 우파', note: '진주를 꼭 안아요' },
+];
+const FIG_H = [345, 491, 623, 732, 819]; // 800×920 캔버스 안의 몸 높이(같은 바닥선 875)
+const stageOf = (n) => ST.reduce((k, s, i) => (n >= s.from ? i : k), 0);
+const grow = (n) => {
+  const k = stageOf(n);
+  if (k === ST.length - 1) return 1;
+  const t = (n - ST[k].from) / (ST[k + 1].from - ST[k].from);
+  return (FIG_H[k] + (FIG_H[k + 1] - FIG_H[k]) * 0.6 * t) / FIG_H[k];
+};
+/** 바닥선 (cx, floorY)에 우파를 세움. u = 캔버스 1px 당 화면 px */
+function buddy(n, cx, floorY, u, k = stageOf(n), s = grow(n)) {
+  const w = 800 * u * s, h = 920 * u * s;
+  return `<img src="../growth/pink-${k + 1}.png" style="position:absolute;left:${cx - w / 2}px;top:${floorY - 875 * u * s}px;width:${w}px;height:${h}px">`;
+}
+function card(n, w = 350, h = 300) {
+  const u = 0.31, floor = h - 28;
+  return `<div style="position:relative;width:${w}px;height:${h}px;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#FFF7F9 0%,${B.tint} 60%,#FFE6EC 100%)">
+    <div style="position:absolute;left:${w / 2 - 150}px;top:${floor - 250}px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 68%)"></div>
+    ${buddy(n, w / 2, floor, u)}
+  </div>`;
+}
+const TABS = [['홈','<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'],['기록','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'],['우파','<path d="M5 12a7 7 0 0 1 14 0v1a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z"/><path d="M9.5 12h.01M14.5 12h.01"/>'],['참기','<path d="M4 9h10a3 3 0 1 0-3-3M4 14h14a3 3 0 1 1-3 3M4 19h6"/>'],['나','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>']];
+const tab = () => `<div class="tab">${TABS.map(([t, d], i) => `<div style="color:${i ? '#A1A1AA' : '#18181B'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>${t}</div>`).join('')}</div>`;
+const chips = `<div class="chips"><div class="chip on"><img src="../../../assets/axo/pink-face.png">술</div><div class="chip"><img src="../../../assets/axo/lavender-face.png">담배</div><div class="chip" style="padding:0 13px">+</div></div>`;
+const head = (n) => `<div class="head"><div class="lab">술 참은 날</div><div class="num"><b>${n}</b><i>일</i></div><div class="sub"><span>${n >= 100 ? '100일 졸업' : `100일까지 ${100 - n}일`}</span><div class="track"><div style="width:${n}%"></div></div></div></div>`;
+const btns = `<div class="btns"><div class="btn" style="flex:0 0 34%;background:#F2F2F5">했어</div><div class="btn" style="flex:1;background:#18181B;color:#fff">오늘도 참았어</div></div>`;
+const won = (n) => (n * 7000 >= 10000 ? `${(n * 7000 / 10000).toFixed(1).replace('.0', '')}만원` : `${n * 7000}원`);
+const stats = (n, run, best) => `<div class="stats"><div>연속<b>${run}일</b></div><div>아낀 돈<b>${won(n)}</b></div><div>최고 기록<b>${best}일</b></div></div>`;
+const left = (n) => { const k = stageOf(n); return `<span><b>${ST[k].name}</b> · ${ST[k + 1] ? `${ST[k + 1].from - n}일 더 참으면 자라요` : '다 자랐어요'}</span>`; };
+const home = (n, run, best) => `${chips}${head(n)}<div class="art">${card(n)}</div><div class="status">${left(n)}<span>진주 ${[1, 3, 7, 14, 30, 50, 100].filter((d) => n >= d).length}/7</span></div>${btns}${stats(n, run, best)}${tab()}`;
+function grewSheet(n) {
+  const k = stageOf(n);
+  const W = 346, H = 220, u = 0.25, fl = H - 26;
+  return `${home(n, n, n)}<div class="dim"></div><div class="sheet"><div class="grab"></div>
+    <div style="font:600 14px P;color:${B.ink}">${n}일째 · 진주를 받았어요</div>
+    <div style="font:800 26px/34px P;letter-spacing:-.6px;margin-top:6px">${ST[k].name}로 자랐어요</div>
+    <div style="font:500 15px/22px P;color:#6B6B74;margin-top:6px">${ST[k].note}. 다음은 ${ST[k + 1].from}일이에요.</div>
+    <div style="position:relative;width:${W}px;height:${H}px;margin-top:18px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#FFF7F9,${B.tint})">
+      ${buddy(n - 1, W * 0.27, fl, u, k - 1, grow(n - 1))}
+      <svg width="28" height="28" viewBox="0 0 24 24" style="position:absolute;left:${W * 0.47 - 14}px;top:${fl - 70}px" fill="none" stroke="#C4B5BA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      ${buddy(n, W * 0.72, fl, u, k, 1)}
+    </div>
+    <div class="btn" style="margin-top:18px;background:#18181B;color:#fff">좋아요</div></div>`;
+}
+const which = new URLSearchParams(location.search).get('p');
+let html;
+if (which === 'stages') {
+  const u = 0.34, CW = 290, floor = 330;
+  html = `<div class="board"><div class="h1">우파가 100일 동안 자라요</div><div class="h2">그림체는 그대로. 진주 날에 모습이 바뀌고, 그 사이에도 매일 조금씩 커져요. 했어도 작아지지 않아요.</div>
+    <div style="margin-top:36px;background:#fff;border-radius:32px;padding:28px 34px 34px">
+    <div style="position:relative;height:${floor + 16}px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#FFF8FA,${B.tint})">
+      <div style="position:absolute;left:0;right:0;top:${floor}px;height:1px;background:rgba(235,114,126,.18)"></div>
+      ${ST.map((s, i) => buddy(s.from, 34 + CW / 2 + i * CW - 34, floor, u, i, 1)).join('')}
+    </div>
+    <div class="stg" style="margin-top:20px">${ST.map((s, i) => `<div class="c"><div class="d">${s.from}일${i < 4 ? `<span style="font:600 16px P;color:#A1A1AA"> ~ ${ST[i + 1].from - 1}</span>` : ''}</div><div class="n">${s.name}</div><div class="t">${s.note}</div></div>`).join('')}</div></div>
+    <div style="margin-top:26px;background:#fff;border-radius:32px;padding:26px 34px 30px">
+      <div style="font:800 22px P">하루하루 조금씩 · 꼬마 우파(7~29일)</div>
+      <div style="position:relative;height:250px;margin-top:16px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#FFF8FA,${B.tint})">
+        ${[7, 12, 18, 24, 29].map((d, i) => buddy(d, 34 + CW / 2 + i * CW - 34, 232, 0.3)).join('')}
+      </div>
+      <div class="stg" style="margin-top:12px">${[7, 12, 18, 24, 29].map((d) => `<div class="c"><div class="n" style="margin:0">${d}일</div></div>`).join('')}</div>
+    </div></div>`;
+} else {
+  const phones = [
+    [home(3, 3, 3), '3일 · 아기 우파', '처음엔 작고 졸려요'],
+    [grewSheet(7), '7일 · 자라는 날', '진주 날마다 모습이 바뀌어요'],
+    [home(62, 9, 21), '62일 · 빛나는 우파', '연속이 끊겨도 그대로'],
+    [home(100, 18, 31), '100일 · 진주 우파', '다 자란 모습'],
+  ];
+  html = `<div class="board"><div class="h1">홈에서는 이렇게</div><div class="h2">말풍선 없이 우파만 크게. 참은 날 수로만 자라요.</div><div class="row">` +
+    phones.map(([inner, a, b]) => `<div><div class="ph">${inner}</div><div class="cap">${a}<span>${b}</span></div></div>`).join('') + `</div></div>`;
+}
+document.getElementById('root').innerHTML = html;
+Promise.all([...document.images].map((i) => i.decode().catch(() => {}))).then(() => document.fonts.ready).then(() => setTimeout(() => (document.body.dataset.ready = '1'), 250));
+</script></body></html>

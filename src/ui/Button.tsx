@@ -8,7 +8,7 @@ type Size = 'lg' | 'md' | 'sm';
 
 const H: Record<Size, number> = { lg: 56, md: 48, sm: 36 };
 
-/** 버튼: primary(쑥색) · secondary(회색) · dark(검정) · text(글자만) */
+/** 버튼: primary(먹색) · secondary(회색) · dark(검정) · text(글자만) */
 export function Btn({
   title,
   onPress,
@@ -32,7 +32,7 @@ export function Btn({
   label?: string;
 }) {
   const bg = kind === 'primary' ? c.brand : kind === 'secondary' ? c.fill : kind === 'dark' ? c.ink : 'transparent';
-  const pressedBg = kind === 'primary' ? c.brandPress : kind === 'secondary' ? '#E6E9E4' : kind === 'dark' ? '#000000' : c.fill;
+  const pressedBg = kind === 'primary' ? c.brandPress : kind === 'secondary' ? '#E6E6EB' : kind === 'dark' ? '#000000' : c.fill;
   const fg = kind === 'primary' || kind === 'dark' ? c.white : kind === 'secondary' ? c.ink : c.ink2;
   const off = disabled || busy;
   return (

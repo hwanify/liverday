@@ -1,17 +1,20 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import type { BuddyId } from '../../core/buddy';
 import { NAME_MAX } from '../../core/habits';
 import { addDays, DateKey, formatKorean } from '../../lib/date';
 import { AmountField } from '../../features/habits/AmountField';
 import { useStore } from '../../state/Store';
+import { BUDDY_LIST } from '../../ui/buddy';
 import { Btn } from '../../ui/Button';
+import { Face } from '../../ui/Face';
 import { Page } from '../../ui/Page';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
 import { c, f, r } from '../../ui/tokens';
 
-/** 습관 고치기: 이름 · 하루 비용 · 시작한 날 · 보관 */
+/** 습관 고치기: 이름 · 같이 하는 우파 · 하루 비용 · 시작한 날 · 보관 */
 export default function EditHabit() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { loaded, data, today, stats, updateHabit, setArchived } = useStore();
@@ -20,6 +23,7 @@ export default function EditHabit() {
   const [perDay, setPerDay] = useState(habit?.perDay ?? 0);
   const [minutes, setMinutes] = useState(habit?.minutes ?? 0);
   const [start, setStart] = useState<DateKey>(habit?.startDate ?? today);
+  const [buddy, setBuddy] = useState<BuddyId>(habit?.buddy ?? 'pink');
   const [ask, setAsk] = useState(false);
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
@@ -36,7 +40,7 @@ export default function EditHabit() {
   ].filter((o, i, all) => all.findIndex((x) => x.key === o.key) === i);
 
   async function save() {
-    await updateHabit(habit!.id, { name, perDay: unit === 'money' ? perDay : 0, minutes: unit === 'time' ? minutes : 0, startDate: start });
+    await updateHabit(habit!.id, { name, buddy, perDay: unit === 'money' ? perDay : 0, minutes: unit === 'time' ? minutes : 0, startDate: start });
     back();
   }
 
@@ -55,6 +59,30 @@ export default function EditHabit() {
           placeholderTextColor={c.mute}
         />
 
+        <T v="captionStrong" color={c.ink3} style={{ marginTop: 24 }}>
+          같이 하는 우파
+        </T>
+        <View style={s.buddies} accessibilityRole="radiogroup">
+          {BUDDY_LIST.map((b) => {
+            const on = b.id === buddy;
+            return (
+              <Pressable
+                key={b.id}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={b.name}
+                onPress={() => setBuddy(b.id)}
+                style={[s.buddy, on && { borderColor: b.deep, backgroundColor: b.tint }]}
+              >
+                <Face buddy={b} size={48} />
+                <T v="captionStrong" color={on ? b.ink : c.ink3} style={{ marginTop: 6 }}>
+                  {b.name.split(' ')[0]}
+                </T>
+              </Pressable>
+            );
+          })}
+        </View>
+
         <View style={{ marginTop: 24 }}>
           <AmountField
             kind={habit.kind}
@@ -62,6 +90,7 @@ export default function EditHabit() {
             unit={unit}
             value={unit === 'time' ? minutes : perDay}
             onChange={(n) => (unit === 'time' ? setMinutes(n) : setPerDay(n))}
+            buddy={BUDDY_LIST.find((b) => b.id === buddy)}
           />
         </View>
 
@@ -106,7 +135,7 @@ export default function EditHabit() {
       <Sheet open={ask} onClose={() => setAsk(false)}>
         <T v="title2">{habit.name}, 보관할까요?</T>
         <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-          모은 마늘 {stats[habit.id]?.garlic ?? 0}알과 기록은 그대로 남아요.
+          참은 {stats[habit.id]?.garlic ?? 0}일과 기록은 그대로 남아요.
         </T>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 22 }}>
           <Btn title="취소" kind="secondary" onPress={() => setAsk(false)} style={{ flex: 1 }} />
@@ -138,6 +167,8 @@ const s = StyleSheet.create({
     outlineStyle: 'none',
   } as object,
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
+  buddies: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  buddy: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: r.lg, borderWidth: 1.5, borderColor: c.line },
   chip: { height: 34, paddingHorizontal: 14, borderRadius: r.pill, backgroundColor: c.fill, justifyContent: 'center' },
-  archive: { marginTop: 32, padding: 18, borderRadius: r.lg, backgroundColor: c.band },
+  archive: { marginTop: 32, padding: 18, borderRadius: r.lg, backgroundColor: c.fill },
 });

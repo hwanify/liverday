@@ -4,7 +4,7 @@ import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-nativ
 import { useStore } from '../state/Store';
 import { Btn } from '../ui/Button';
 import { Page } from '../ui/Page';
-import { FACE, POSES } from '../ui/Scene';
+import { BUDDY } from '../ui/buddy';
 import { T } from '../ui/T';
 import { c } from '../ui/tokens';
 
@@ -15,6 +15,9 @@ const CYCLE = IN + OUT;
 const TOTAL = 60000;
 
 type Phase = 'ready' | 'run' | 'done';
+
+/** 숨 고르기는 차분한 보라 우파가 같이 한다 */
+const CALM = BUDDY.lavender;
 
 export default function Breathe() {
   const { logUrge } = useStore();
@@ -84,7 +87,7 @@ export default function Breathe() {
             <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
               원이 커지면 코로 들이쉬고,{'\n'}작아지면 입으로 천천히 내쉬어요.
             </T>
-            <Image source={POSES.cheer} style={s.bear} />
+            <Image source={CALM.pose} style={s.art} accessibilityIgnoresInvertColors />
             <Btn title="시작하기" onPress={start} style={s.btn} />
           </>
         ) : null}
@@ -101,7 +104,7 @@ export default function Breathe() {
               <Animated.View style={[s.ring, { transform: [{ scale: ring }] }]} />
               <Animated.View style={[s.ringInner, { transform: [{ scale: ring }] }]} />
               <Animated.View style={[s.face, { transform: [{ scale: face }] }]}>
-                <Image source={FACE} style={{ width: '100%', height: '100%' }} />
+                <Image source={CALM.face} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
               </Animated.View>
             </View>
             <Btn
@@ -127,7 +130,7 @@ export default function Breathe() {
             <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
               당기는 마음도 파도처럼 왔다가 가요.{'\n'}그 한 번을 넘긴 거, 진짜 대단한 거예요.
             </T>
-            <Image source={POSES.jump} style={s.bear} />
+            <Image source={CALM.hello} style={s.art} accessibilityIgnoresInvertColors />
             <Btn title="홈으로" onPress={() => router.dismissTo('/')} style={s.btn} />
             <Btn title="한 번 더" kind="secondary" onPress={start} style={[s.btn, { marginTop: 8 }]} />
           </>
@@ -139,10 +142,10 @@ export default function Breathe() {
 
 const s = StyleSheet.create({
   wrap: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 12 },
-  bear: { width: 220, height: 220, marginVertical: 20 },
+  art: { width: 220, height: 220, marginVertical: 20 },
   btn: { alignSelf: 'stretch', marginTop: 4 },
   stage: { width: 280, height: 280, alignItems: 'center', justifyContent: 'center', marginVertical: 16 },
-  ring: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: c.brandSoft },
-  ringInner: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: '#D3E9DB' },
-  face: { width: 132, height: 132, borderRadius: 66, overflow: 'hidden', backgroundColor: c.white, borderWidth: 4, borderColor: c.white },
+  ring: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: CALM.tint },
+  ringInner: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: '#E4DCFB' },
+  face: { width: 132, height: 132, borderRadius: 66, overflow: 'hidden', backgroundColor: CALM.tint, borderWidth: 4, borderColor: c.white },
 });

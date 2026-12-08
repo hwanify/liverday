@@ -2,6 +2,7 @@
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { pickBuddies } from '../buddy';
 import { dayState, goldKeysUpTo, habitStats, isGold, nextGoldAfter, pendingGold, seasonOf } from '../garlic';
 import { migrateV1, v1PerDay } from '../migrate';
 import type { DayLog, Habit } from '../model';
@@ -14,6 +15,7 @@ const habit = (p: Partial<Habit> = {}): Habit => ({
   startDate: '2026-11-01',
   perDay: 4500,
   minutes: 0,
+  buddy: 'lavender',
   archived: false,
   createdAt: '',
   ...p,
@@ -156,5 +158,22 @@ describe('저장 형식 다듬기·백업', () => {
     expect(fromBackup(old)?.habits[0].id).toBe('alcohol');
     expect(fromBackup('{"app":"other","data":{}}')).toBeNull();
     expect(fromBackup('not json')).toBeNull();
+  });
+});
+
+describe('우파 친구 붙이기', () => {
+  it('안 쓰는 친구부터, 다 쓰면 덜 쓴 친구부터 순서대로', () => {
+    expect(pickBuddies([], 2)).toEqual(['pink', 'lavender']);
+    expect(pickBuddies(['pink', 'gold'], 3)).toEqual(['lavender', 'mint', 'pink']);
+    expect(pickBuddies(['pink', 'lavender', 'gold', 'mint', 'pink'], 2)).toEqual(['lavender', 'gold']);
+  });
+  it('친구가 없던 옛 기록은 만든 순서대로 붙이고, 있던 친구는 그대로', () => {
+    const raw = [habit({ id: 'a' }), habit({ id: 'b', kind: 'game' }), habit({ id: 'c', kind: 'sugar', buddy: 'mint' })].map((h, i) => {
+      if (i === 2) return h;
+      const { buddy: _drop, ...rest } = h;
+      return rest as never;
+    });
+    expect(normalize({ habits: raw }).habits.map((h) => h.buddy)).toEqual(['pink', 'lavender', 'mint']);
+    expect(normalize({ habits: [habit({ buddy: 'nope' as never })] }).habits[0].buddy).toBe('pink');
   });
 });

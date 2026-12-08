@@ -1,40 +1,53 @@
 /**
- * 백일곰 디자인 v4 — 깔끔하게.
- * 흰 바탕 + 회색 구역 + 쑥색 한 가지 강조. 그림자·그라데이션은 홈 풍경에만.
- * 글자색 대비: ink 17:1, ink2 6.9:1, ink3 4.8:1 (흰 바탕 기준)
+ * 디자인 v5 — 우파 친구 4마리.
+ * 흰 바탕 + 먹색 버튼 + 습관마다 친구 색 하나(분홍·보라·노랑·민트, ui/buddy.ts).
+ * 그림자·그라데이션은 홈의 물속 카드에만.
+ * 글자색 대비(흰 바탕): ink 17.7:1, ink2 7.7:1, ink3 5.3:1
  */
 export const c = {
   bg: '#FFFFFF',
-  /** 구역 사이 띠, 리스트 화면 바탕 */
-  band: '#F3F5F1',
-  /** 칩·입력칸·빈 칸 */
-  fill: '#F1F3EF',
-  line: '#E8EBE6',
-  ink: '#1B1D1A',
-  ink2: '#565C57',
-  ink3: '#6E746F',
+  /** 목록 화면 바탕 */
+  band: '#F5F5F8',
+  /** 칩·입력칸·빈 칸·부드러운 카드 */
+  fill: '#F2F2F5',
+  line: '#E8E8EE',
+  ink: '#18181B',
+  ink2: '#52525B',
+  ink3: '#6B6B74',
   /** 꺼진 아이콘·자리 표시 (글자에는 쓰지 않음) */
-  mute: '#B4BAB5',
+  mute: '#A1A1AA',
   white: '#FFFFFF',
 
-  /** 쑥색: 주요 버튼·채운 마늘. 흰 글자 4.9:1 */
-  brand: '#2A8050',
-  brandPress: '#236B43',
-  brandSoft: '#E8F3EC',
-  brandInk: '#1E6B42',
+  /** 주요 버튼: 먹색. 흰 글자 17:1 */
+  brand: '#18181B',
+  brandPress: '#000000',
+  /** 앱 공통 부드러운 강조 = 보라 우파 (차분함) */
+  brandSoft: '#F3F0FE',
+  brandInk: '#6A48C7',
 
-  /** 황금 마늘 */
-  gold: '#F2B33D',
-  goldSoft: '#FFF3D6',
-  goldInk: '#8A5A00',
+  /** 진주 (1·3·7·14·30·50·100일) */
+  pearl: '#F7F2FD',
+  pearlShade: '#DACCEF',
+  pearlLine: '#B7A4DA',
 
-  /** 위로(했어) — 꾸짖지 않는 따뜻한 색 */
-  warm: '#E9785F',
-  warmSoft: '#FDEEEA',
-  warmInk: '#A8442E',
+  /** Pro · 잠금 */
+  gold: '#FCD06C',
+  goldSoft: '#FFF5DA',
+  goldInk: '#8F5400',
 
-  garlic: '#FBF7EF',
-  garlicLine: '#C9B6DA',
+  /** 지우기처럼 되돌리기 어려운 것만 */
+  warm: '#E5484D',
+  warmSoft: '#FDECEC',
+  warmInk: '#B4232A',
+};
+
+/** 밤(20시~6시) 물속 카드 */
+export const night = {
+  top: '#1C1F3D',
+  bottom: '#2E3266',
+  text: '#FFFFFF',
+  text2: 'rgba(255,255,255,0.74)',
+  track: 'rgba(255,255,255,0.16)',
 };
 
 /** 커스텀 폰트는 굵기마다 이름이 따로 있다 (fontWeight 대신 family) */
@@ -46,9 +59,10 @@ export const f = {
 
 /** 글자 크기 체계. letterSpacing 은 한글이 너무 벌어져 보이지 않게 살짝 좁힌다 */
 export const type = {
-  display: { fontFamily: f.bold, fontSize: 48, lineHeight: 56, letterSpacing: -1.2 },
-  title1: { fontFamily: f.bold, fontSize: 26, lineHeight: 35, letterSpacing: -0.6 },
-  title2: { fontFamily: f.bold, fontSize: 20, lineHeight: 28, letterSpacing: -0.4 },
+  hero: { fontFamily: f.bold, fontSize: 64, lineHeight: 68, letterSpacing: -2.4 },
+  display: { fontFamily: f.bold, fontSize: 44, lineHeight: 52, letterSpacing: -1.4 },
+  title1: { fontFamily: f.bold, fontSize: 26, lineHeight: 35, letterSpacing: -0.7 },
+  title2: { fontFamily: f.bold, fontSize: 20, lineHeight: 28, letterSpacing: -0.5 },
   title3: { fontFamily: f.semibold, fontSize: 17, lineHeight: 24, letterSpacing: -0.3 },
   body: { fontFamily: f.regular, fontSize: 16, lineHeight: 24, letterSpacing: -0.2 },
   bodyStrong: { fontFamily: f.semibold, fontSize: 16, lineHeight: 24, letterSpacing: -0.2 },

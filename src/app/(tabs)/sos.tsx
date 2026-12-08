@@ -1,14 +1,15 @@
 import * as Clipboard from 'expo-clipboard';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { TIPS } from '../../content/tips';
 import { REFUSALS } from '../../lib/refusals';
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
-import { POSES } from '../../ui/Scene';
+import { BUDDY } from '../../ui/buddy';
+import { HabitChips } from '../../ui/HabitChips';
 import { T } from '../../ui/T';
 import { c, r } from '../../ui/tokens';
 
@@ -36,13 +37,13 @@ export default function Sos() {
       <View style={s.top}>
         <T v="title1">참기 힘들 때</T>
         <T v="callout" color={c.ink2} style={{ marginTop: 4 }}>
-          지금 이 순간만 넘기면 돼요. 달곰이 같이 있을게요.
+          지금 이 순간만 넘기면 돼요. 우파가 같이 있을게요.
         </T>
       </View>
 
-      <View style={s.card}>
+      <View style={[s.card, { backgroundColor: BUDDY.lavender.tint }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Image source={POSES.cheer} style={{ width: 96, height: 96 }} />
+          <Image source={BUDDY.lavender.pose} style={{ width: 100, height: 100 }} accessibilityIgnoresInvertColors />
           <View style={{ flex: 1 }}>
             <T v="title2">60초 숨 고르기</T>
             <T v="callout" color={c.ink2} style={{ marginTop: 2 }}>
@@ -61,24 +62,9 @@ export default function Sos() {
       <View style={s.card}>
         <T v="title3">바로 해 볼 수 있는 것</T>
         {habits.length > 1 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 12 }}>
-            {habits.map((h) => {
-              const on = h.id === habit.id;
-              return (
-                <Pressable
-                  key={h.id}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: on }}
-                  onPress={() => setPick(h.id)}
-                  style={[s.chip, on ? { backgroundColor: c.ink } : { backgroundColor: c.fill }]}
-                >
-                  <T v="captionStrong" color={on ? c.white : c.ink2}>
-                    {h.name}
-                  </T>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+          <View style={{ marginTop: 12, marginHorizontal: -20 }}>
+            <HabitChips habits={habits} activeId={habit.id} onPick={setPick} padding={20} />
+          </View>
         ) : null}
         <View style={{ marginTop: 12, gap: 2 }}>
           {TIPS[habit.kind].map((t, i) => (
@@ -113,7 +99,7 @@ export default function Sos() {
                   setCopied(l.text);
                   setTimeout(() => setCopied((x) => (x === l.text ? null : x)), 1500);
                 }}
-                style={({ pressed }) => [s.refusal, pressed && { backgroundColor: '#E9ECE7' }]}
+                style={({ pressed }) => [s.refusal, pressed && { backgroundColor: '#E6E6EB' }]}
               >
                 <T v="caption" color={c.ink3}>
                   {l.when}
@@ -162,7 +148,7 @@ export default function Sos() {
         </View>
       </View>
       <T v="caption" color={c.ink3} align="center" style={{ marginTop: 8, marginBottom: 8 }}>
-        백일곰은 진단이나 치료를 대신하지 않아요.
+        이 앱은 진단이나 치료를 대신하지 않아요.
       </T>
     </Page>
   );
@@ -171,7 +157,6 @@ export default function Sos() {
 const s = StyleSheet.create({
   top: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16 },
   card: { backgroundColor: c.bg, borderRadius: r.lg, marginHorizontal: 16, marginBottom: 12, padding: 20 },
-  chip: { height: 32, paddingHorizontal: 12, borderRadius: r.pill, justifyContent: 'center' },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 8 },
   num: { width: 24, height: 24, borderRadius: 12, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center', marginTop: 0 },
   refusal: { backgroundColor: c.fill, borderRadius: r.md, paddingHorizontal: 14, paddingVertical: 12 },

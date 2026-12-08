@@ -10,7 +10,8 @@ import { NotifySettings } from '../../features/notify/NotifySettings';
 import { usePro } from '../../features/pro/ProProvider';
 import { useInstall } from '../../lib/pwa';
 import { useStore } from '../../state/Store';
-import { Garlic } from '../../ui/Garlic';
+import { BUDDY_LIST, buddyOf } from '../../ui/buddy';
+import { Face } from '../../ui/Face';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { IconTile, Row } from '../../ui/Row';
@@ -51,48 +52,47 @@ export default function Me() {
     <Page tab header={false} bg={c.band}>
       <View style={s.top}>
         <T v="title1">나</T>
-        <View style={s.total}>
-          <Garlic size={18} tone="solid" color={c.brand} line={c.band} />
-          <T v="calloutStrong" color={c.ink2}>
-            지금까지 모은 마늘 {total}알
-          </T>
-        </View>
+        <T v="calloutStrong" color={c.ink2} style={{ marginTop: 4 }}>
+          지금까지 참은 날, 모두 합쳐 {total}일
+        </T>
       </View>
 
       <Pressable accessibilityRole="button" onPress={() => router.push('/paywall?from=me')} style={({ pressed }) => [s.pro, pressed && { opacity: 0.92 }]}>
         <View style={{ flex: 1 }}>
           <T v="captionStrong" color={c.gold}>
-            백일곰 Pro{preview ? ' · 미리보기(개발용)' : ''}
+            Pro{preview ? ' · 미리보기(개발용)' : ''}
           </T>
           <T v="title3" color={c.white} style={{ marginTop: 4 }}>
-            {isPro ? 'Pro를 쓰고 있어요' : '습관 무제한 · 달곰과 무제한 대화'}
+            {isPro ? 'Pro를 쓰고 있어요' : '습관도 대화도 무제한'}
           </T>
           <T v="caption" color="rgba(255,255,255,0.72)" style={{ marginTop: 2 }}>
             {isPro ? '고마워요. 백일까지 같이 가요' : '7일 무료 체험 · 언제든 해지'}
           </T>
         </View>
-        <Icon name="chevronRight" size={20} color="rgba(255,255,255,0.7)" />
+        <View style={s.proFaces}>
+          {BUDDY_LIST.map((b, i) => (
+            <View key={b.id} style={{ marginLeft: i ? -12 : 0 }}>
+              <Face buddy={b} size={34} ring={c.ink} />
+            </View>
+          ))}
+        </View>
       </Pressable>
 
       <Group title="내 습관">
         {habits.map((h) => (
           <Row
             key={h.id}
-            left={
-              <IconTile>
-                <Icon name={h.kind} size={22} color={c.ink} />
-              </IconTile>
-            }
+            left={<Face buddy={buddyOf(h)} size={40} />}
             title={h.name}
             sub={sub(h)}
-            right={`${stats[h.id]?.garlic ?? 0}알`}
+            right={`${stats[h.id]?.garlic ?? 0}일`}
             onPress={() => router.push(`/habits/${h.id}`)}
           />
         ))}
         <Row
           left={
-            <IconTile bg={c.brandSoft}>
-              <Icon name="plus" size={22} color={c.brandInk} />
+            <IconTile bg={c.fill} size={40}>
+              <Icon name="plus" size={22} color={c.ink} />
             </IconTile>
           }
           title="습관 더하기"
@@ -107,12 +107,12 @@ export default function Me() {
             <Row
               key={h.id}
               left={
-                <IconTile>
-                  <Icon name={h.kind} size={22} color={c.ink3} />
-                </IconTile>
+                <View style={{ opacity: 0.45 }}>
+                  <Face buddy={buddyOf(h)} size={40} />
+                </View>
               }
               title={h.name}
-              sub={`마늘 ${stats[h.id]?.garlic ?? 0}알에서 멈춤`}
+              sub={`${stats[h.id]?.garlic ?? 0}일에서 멈춤`}
               right={
                 <Pressable
                   accessibilityRole="button"
@@ -144,7 +144,7 @@ export default function Me() {
 
       <Pressable accessibilityLabel="앱 버전" onPress={tapVersion} style={s.version}>
         <T v="caption" color={c.ink3} align="center">
-          백일곰 {Constants.expoConfig?.version ?? ''}
+          버전 {Constants.expoConfig?.version ?? ''}
         </T>
       </Pressable>
       {devMsg ? (
@@ -169,9 +169,9 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 const s = StyleSheet.create({
   top: { paddingHorizontal: 20, paddingTop: 20 },
-  total: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   pro: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 18, padding: 20, borderRadius: r.lg, backgroundColor: c.ink },
   card: { marginHorizontal: 16, borderRadius: r.lg, backgroundColor: c.bg, overflow: 'hidden', paddingVertical: 4 },
+  proFaces: { flexDirection: 'row', alignItems: 'center' },
   smallBtn: { height: 32, paddingHorizontal: 12, borderRadius: r.pill, backgroundColor: c.fill, justifyContent: 'center' },
   version: { alignSelf: 'center', paddingVertical: 16, paddingHorizontal: 24, marginTop: 8 },
 });

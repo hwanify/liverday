@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isValidKey } from '../lib/date';
+import { BUDDY_IDS, isBuddyId } from './buddy';
 import { KINDS, NAME_MAX } from './habits';
 import { migrateV1, V1 } from './migrate';
 import type { Data, DayLog, Habit } from './model';
@@ -50,6 +51,8 @@ export function normalize(raw: Partial<Data>): Data {
       startDate: h.startDate,
       perDay: Math.max(0, Math.round(h.perDay)),
       minutes: Math.max(0, Math.round(h.minutes)),
+      // 친구가 없던 옛 기록은 만든 순서대로 분홍 → 보라 → 노랑 → 민트
+      buddy: isBuddyId(h.buddy) ? h.buddy : BUDDY_IDS[habits.length % BUDDY_IDS.length],
       archived: h.archived === true,
       createdAt: typeof h.createdAt === 'string' ? h.createdAt : new Date(0).toISOString(),
     });

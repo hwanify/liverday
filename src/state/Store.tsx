@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import { BuddyId, pickBuddies } from '../core/buddy';
 import { habitStats, HabitStats } from '../core/garlic';
 import type { HabitKind } from '../core/habits';
 import { NAME_MAX } from '../core/habits';
@@ -8,7 +9,7 @@ import { EMPTY } from '../core/model';
 import { clearData, loadData, saveData } from '../core/storage';
 import { DateKey, todayKey } from '../lib/date';
 
-export type NewHabit = { kind: HabitKind; name: string; perDay: number; minutes: number; startDate: DateKey };
+export type NewHabit = { kind: HabitKind; name: string; perDay: number; minutes: number; startDate: DateKey; buddy?: BuddyId };
 
 type Store = {
   loaded: boolean;
@@ -20,7 +21,7 @@ type Store = {
   active: Habit | null;
   stats: Record<string, HabitStats>;
   addHabits: (list: NewHabit[]) => Promise<string[]>;
-  updateHabit: (id: string, patch: Partial<Pick<Habit, 'name' | 'perDay' | 'minutes' | 'startDate'>>) => Promise<void>;
+  updateHabit: (id: string, patch: Partial<Pick<Habit, 'name' | 'perDay' | 'minutes' | 'startDate' | 'buddy'>>) => Promise<void>;
   setArchived: (id: string, archived: boolean) => Promise<void>;
   setActive: (id: string) => Promise<void>;
   /** 그날 참았어/했어. null 이면 기록을 지운다 (지난 날은 다시 참은 날로 센다) */
@@ -89,7 +90,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       await commit((d) => {
         const taken = new Set(d.habits.map((h) => h.id));
         const now = new Date().toISOString();
-        const added: Habit[] = list.map((n) => {
+        // 고른 화면에서 정한 친구가 없으면, 지금 함께하는 습관들이 덜 쓰는 친구부터
+        const auto = pickBuddies(
+          d.habits.filter((h) => !h.archived).map((h) => h.buddy),
+          list.length,
+        );
+        const added: Habit[] = list.map((n, i) => {
           const id = uniqueId(n.kind, taken);
           taken.add(id);
           ids.push(id);
@@ -100,6 +106,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             startDate: n.startDate,
             perDay: Math.max(0, Math.round(n.perDay)),
             minutes: Math.max(0, Math.round(n.minutes)),
+            buddy: n.buddy ?? auto[i],
             archived: false,
             createdAt: now,
           };

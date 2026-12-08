@@ -8,7 +8,7 @@ export type CoachContext = {
   habits: string[];
   /** 지금 홈에서 보고 있는 습관 */
   focus: string;
-  /** 모은 마늘(참은 날 합계) */
+  /** 참은 날 합계 (옛 이름 garlic) */
   garlic: number;
   streak: number;
   /** 오늘이나 어제 '했어' */

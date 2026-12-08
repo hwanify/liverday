@@ -47,7 +47,7 @@ export function Row({
   );
   if (!onPress) return body;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={sub ? `${title}, ${sub}` : title} onPress={onPress} style={({ pressed }) => [pressed && { backgroundColor: c.fill }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={sub ? `${title}, ${sub}` : title} onPress={onPress} style={({ pressed }) => [pressed && { backgroundColor: 'rgba(24, 24, 27, 0.05)' }]}>
       {body}
     </Pressable>
   );

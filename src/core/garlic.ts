@@ -1,17 +1,17 @@
 import { addDays, DateKey, diffDays, todayKey } from '../lib/date';
 import type { DayLog, Habit, Mark } from './model';
 
-/** 벽 하나의 칸 수. 100알을 모으면 동굴 졸업, 다음 벽(시즌)으로 넘어간다 */
+/** 판 하나의 칸 수. 100칸을 채우면 졸업, 다음 판(시즌)으로 넘어간다 */
 export const WALL = 100;
 
-/** 벽마다 황금 마늘이 놓이는 칸 (1부터 셈) */
+/** 판마다 진주가 놓이는 칸 (1부터 셈). 예전 이름: 황금 마늘(GOLD) */
 export const GOLD = [1, 3, 7, 14, 30, 50, 100] as const;
 
 export type HabitStats = {
   today: DateKey;
   /** 시작일이 오늘이거나 지났는지 */
   started: boolean;
-  /** 모은 마늘 = 참은 날 합계. '했어'가 있어도 줄지 않는다 */
+  /** 참은 날 합계 (예전 이름 garlic). '했어'가 있어도 줄지 않는다 */
   garlic: number;
   /** 지금 이어지는 참은 날 (오늘 아직 안 눌렀으면 어제까지) */
   streak: number;
@@ -23,11 +23,11 @@ export type HabitStats = {
   pending: boolean;
   savedMoney: number;
   savedMinutes: number;
-  /** 몇 번째 벽인지 (1부터) */
+  /** 몇 번째 판인지 (1부터) */
   season: number;
-  /** 이번 벽에 찬 칸 (0~100) */
+  /** 이번 판에 찬 칸 (0~100) */
   filled: number;
-  /** 다음 황금 마늘이 되는 마늘 수 */
+  /** 다음 진주를 받는 참은 날 수 */
   nextGold: number;
   lastSlip: DateKey | null;
   /** 오늘이나 어제 '했어' → 위로 모드 (술이면 해장 모드) */
@@ -109,7 +109,7 @@ export function habitStats(h: Habit, logs: Record<DateKey, DayLog> | undefined, 
   };
 }
 
-/** 아직 축하하지 않은 황금 마늘. 여러 개가 한꺼번에 쌓였으면 가장 큰 것만 보여 주고 나머지는 같이 넘긴다 */
+/** 아직 축하하지 않은 진주. 여러 개가 한꺼번에 쌓였으면 가장 큰 것만 보여 주고 나머지는 같이 넘긴다 */
 export function pendingGold(habitId: string, garlic: number, celebrated: string[]) {
   const keys: string[] = [];
   let top: number | null = null;
@@ -127,7 +127,7 @@ export function pendingGold(habitId: string, garlic: number, celebrated: string[
   return { keys, top };
 }
 
-/** 이 마늘 수까지의 황금 마늘 키 전부 (옮겨 온 기록을 한꺼번에 축하하지 않게) */
+/** 이 참은 날 수까지의 진주 키 전부 (옮겨 온 기록을 한꺼번에 축하하지 않게) */
 export function goldKeysUpTo(habitId: string, garlic: number): string[] {
   return pendingGold(habitId, garlic, []).keys;
 }

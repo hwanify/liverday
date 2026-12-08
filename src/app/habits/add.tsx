@@ -11,6 +11,7 @@ export default function AddHabit() {
       withPlan={false}
       existing={habits.map((h) => h.kind)}
       activeCount={habits.length}
+      taken={habits.map((h) => h.buddy)}
       onBackFirst={back}
       onDone={async (list) => {
         const ids = await addHabits(list);

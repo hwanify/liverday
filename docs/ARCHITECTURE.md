@@ -2,21 +2,30 @@
 
 ```
 src/
-  app/                 Expo Router 화면 (파일 = 화면)
-  components/          Liver(SVG 캐릭터), UI 조각
-  lib/                 날짜, 통계(연속/누적/아낀 돈), 대사, 저장소
-  state/AppStore.tsx   설정 + 체크인 (AsyncStorage)
+  app/                 Expo Router 화면 (파일 = 화면). (tabs)/ = 홈·기록·우파(대화)·참기·나
+  core/                데이터 v2: model(습관·기록) · garlic(참은 날 계산, 진주 날) · buddy(우파 고르기)
+                       storage(저장·백업·다듬기) · migrate(옛 간쉬는날 → 술 습관)
+  state/Store.tsx      습관·기록 상태 (AsyncStorage 한 키)
+  ui/                  디자인 v5: tokens(색·글자) · buddy(우파 4마리 그림·색) · Pond(물속 카드)
+                       DayBoard(100칸) · Pearl · Face · HabitChips · TabBar · Page · Sheet · Row · Button · T · Icon
+  content/             우파 한마디(upa.ts) · 습관별 팁 · 약관 글
   features/pro/        isPro 플래그 + 결제 어댑터 (adapter.native.ts = RevenueCat)
-  features/coach/      간 대리 코치 (클라이언트·데모 답·위기 단어)
+  features/coach/      우파 대화 (클라이언트·체험 답·위기 단어)
+  features/habits/     습관 고르기 흐름(HabitSetup) · 칸 · 금액 입력
   features/notify/     알림 (notify.native.ts = 로컬 예약 알림, 웹은 숨김)
-  features/share/      자랑 카드 (ShareStage.web.tsx = canvas, ShareStage.tsx = view-shot)
+  features/share/      자랑 카드 (옛 디자인, 아직 v1 데이터)
+  lib/ · components/ · state/AppStore.tsx   옛 v1(간쉬는날) 조각. 자랑 카드·리포트·가이드가 새로 바뀔 때까지만
 server/coach/          코치 서버 (Cloudflare Worker, 앱과 따로 배포)
+assets/axo/            우파 그림 (친구마다 hello · pose 600px, face 256px)
 ```
 
 - 웹과 앱이 다른 부분은 파일 이름으로 나눈다: `x.web.ts(x)`는 웹, `x.native.ts`는 앱.
   네이티브 전용 라이브러리(RevenueCat·알림·view-shot)는 웹 번들에 안 들어간다.
 
-## 데이터
+## 데이터 (v2, 2026-12-07~)
+- `liverday:data:v2` 한 키에 `{ habits, logs, active, seen, celebrated, urges }` JSON. 습관마다 `buddy`(우파) 하나.
+- 기록 없는 지난 날은 참은 날로 센다. '했어'는 그날 칸만 비우고, 참은 날 합계는 줄지 않는다.
+- 옛 `liverday:data:v1`은 처음 열 때 '술' 습관으로 옮기고 지우지 않는다. 아래는 옛 v1 설명.
 - `liverday:data:v1` 한 키에 `{ settings, checkins }` JSON.
 - 체크인은 날짜별로 남긴다. 다시 마신 날도 지우지 않는다.
 - 체크인이 없는 날은 '간 쉬는 날'로 본다. 마신 날만 연속 기록을 끊는다.

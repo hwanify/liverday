@@ -57,7 +57,7 @@ export default function DataScreen() {
 
       <View style={s.card}>
         <T v="title3">
-          습관 {data.habits.length}개 · 마늘 {garlic}알
+          습관 {data.habits.length}개 · 참은 날 {garlic}일
         </T>
         <Btn title="백업 파일로 저장" kind="dark" onPress={save} style={{ marginTop: 16 }} />
         {canPickBackup ? <Btn title="백업 불러오기" kind="secondary" onPress={pick} style={{ marginTop: 8 }} /> : null}

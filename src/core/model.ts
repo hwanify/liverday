@@ -1,4 +1,5 @@
 import type { DateKey } from '../lib/date';
+import type { BuddyId } from './buddy';
 import type { HabitKind } from './habits';
 
 export type Mood = 'great' | 'good' | 'meh' | 'low' | 'bad';
@@ -14,6 +15,8 @@ export type Habit = {
   perDay: number;
   /** 하루에 아끼는 시간(분) */
   minutes: number;
+  /** 같이 하는 우파 친구 (색·그림). 옛 기록은 불러올 때 순서대로 붙인다 */
+  buddy: BuddyId;
   /** 보관하면 홈·목록에서 빠지고 기록은 남는다 */
   archived: boolean;
   createdAt: string;
@@ -38,9 +41,9 @@ export type Data = {
   logs: Record<string, Record<DateKey, DayLog>>;
   /** 홈에서 보고 있는 습관 */
   active: string | null;
-  /** 습관 id → 홈에서 마지막으로 보여 준 마늘 수 (새로 들어온 마늘만 움직이게) */
+  /** 습관 id → 홈에서 마지막으로 보여 준 참은 날 수 (새로 채운 칸만 움직이게) */
   seen: Record<string, number>;
-  /** 이미 축하한 마일스톤 '습관id#마늘수' */
+  /** 이미 축하한 진주 '습관id#참은날수' */
   celebrated: string[];
   /** 참기(SOS) 숨 고르기를 끝까지 한 시각(ISO) */
   urges: string[];

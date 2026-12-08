@@ -49,6 +49,6 @@ test('contextNote는 습관 이름과 숫자만 담는다', () => {
   const p = parseRequest({ messages: [{ role: 'user', content: 'hi' }], context: { habits: ['야식'], focus: '야식', garlic: 3, streak: 2, comfort: true } });
   assert.ok(p);
   assert.match(contextNote(p.context), /야식/);
-  assert.match(contextNote(p.context), /마늘 3알/);
+  assert.match(contextNote(p.context), /참은 날 3일/);
   assert.match(contextNote(p.context), /위로/);
 });

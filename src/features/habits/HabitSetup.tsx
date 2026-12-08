@@ -2,13 +2,16 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { duration, won } from '../../core/format';
+import { BuddyId, pickBuddies } from '../../core/buddy';
 import { CUSTOM_PRESET, FREE_HABITS, HabitKind, NAME_MAX, presetOf, PRESETS } from '../../core/habits';
 import { addDays, todayKey } from '../../lib/date';
 import type { NewHabit } from '../../state/Store';
 import { Btn } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
-import { POSES } from '../../ui/Scene';
+import { BUDDY, Buddy, WATER } from '../../ui/buddy';
+import { Face } from '../../ui/Face';
+import { Pearl } from '../../ui/Pearl';
 import { T } from '../../ui/T';
 import { c, f, r } from '../../ui/tokens';
 import { usePro } from '../pro/ProProvider';
@@ -18,25 +21,28 @@ import { HabitTile } from './HabitTile';
 type Draft = { kind: HabitKind; name: string; perDay: number; minutes: number };
 
 const STARTS = [
-  { label: '오늘부터', sub: '오늘 밤 첫 마늘을 받아요', days: 0 },
-  { label: '어제부터', sub: '어제 몫 1알을 먼저 받아요', days: -1 },
-  { label: '일주일 전부터', sub: '이미 참고 있었다면, 7알을 먼저 받아요', days: -7 },
-  { label: '한 달 전부터', sub: '30알을 먼저 받아요', days: -30 },
+  { label: '오늘부터', sub: '오늘 밤 첫 칸을 채워요', days: 0 },
+  { label: '어제부터', sub: '어제 몫 1칸을 먼저 채워요', days: -1 },
+  { label: '일주일 전부터', sub: '이미 참고 있었다면, 7칸을 먼저 채워요', days: -7 },
+  { label: '한 달 전부터', sub: '30칸을 먼저 채워요', days: -30 },
 ];
 
 /**
  * 습관 고르기 → 하루 비용 → 시작일 → (처음이면) 100일 계획.
- * existing: 이미 하고 있는 습관 종류 (다시 고를 수 없음), activeCount: 지금 진행 중인 습관 수
+ * existing: 이미 하고 있는 습관 종류 (다시 고를 수 없음), activeCount: 지금 진행 중인 습관 수,
+ * taken: 지금 함께하는 우파들 (새 습관에는 덜 쓰는 친구부터 붙인다)
  */
 export function HabitSetup({
   existing = [],
   activeCount = 0,
+  taken = [],
   withPlan,
   onBackFirst,
   onDone,
 }: {
   existing?: HabitKind[];
   activeCount?: number;
+  taken?: BuddyId[];
   withPlan: boolean;
   onBackFirst?: () => void;
   onDone: (list: NewHabit[]) => Promise<void> | void;
@@ -79,6 +85,9 @@ export function HabitSetup({
     [picked, drafts, customName],
   );
   const setDraft = (k: HabitKind, patch: Partial<Draft>) => setDrafts({ ...drafts, [k]: { ...drafts[k], ...patch } });
+  // 고른 순서대로 친구를 붙여서 보여 주고, 그대로 저장한다
+  const buddies = useMemo(() => pickBuddies(taken, picked.length), [taken, picked.length]);
+  const buddyFor = (k: HabitKind): Buddy => BUDDY[buddies[picked.indexOf(k)] ?? 'pink'];
 
   const pickValid = picked.length > 0 && (!picked.includes('custom') || customName.trim().length > 0);
   const per100 = list.reduce((sum, d) => sum + d.perDay * 100, 0);
@@ -90,7 +99,7 @@ export function HabitSetup({
     if (saving) return;
     setSaving(true);
     const startDate = addDays(todayKey(), startDays);
-    await onDone(list.map((d) => ({ ...d, startDate })));
+    await onDone(list.map((d, i) => ({ ...d, startDate, buddy: buddies[i] })));
     setSaving(false);
   }
 
@@ -110,7 +119,7 @@ export function HabitSetup({
         <View style={s.pad}>
           <T v="title1">무엇을 참아 볼까요?</T>
           <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-            {isPro ? '여러 개를 골라도 돼요.' : `여러 개를 골라도 돼요. 무료는 ${FREE_HABITS}개까지 함께할 수 있어요.`}
+            {isPro ? '고를 때마다 우파 한 마리가 같이해요.' : `고를 때마다 우파 한 마리가 같이해요. 무료는 ${FREE_HABITS}개까지예요.`}
           </T>
           <View style={s.grid}>
             {[...PRESETS, CUSTOM_PRESET].map((p) => (
@@ -120,6 +129,7 @@ export function HabitSetup({
                 name={p.kind === 'custom' ? '직접 만들기' : p.name}
                 hint={p.hint}
                 on={picked.includes(p.kind)}
+                buddy={picked.includes(p.kind) ? buddyFor(p.kind) : undefined}
                 locked={p.kind !== 'custom' && existing.includes(p.kind)}
                 onPress={() => toggle(p.kind)}
               />
@@ -175,6 +185,7 @@ export function HabitSetup({
                   unit={unit}
                   value={unit === 'time' ? d.minutes : d.perDay}
                   onChange={(n) => setDraft(d.kind, unit === 'time' ? { minutes: n } : { perDay: n })}
+                  buddy={buddyFor(d.kind)}
                 />
               );
             })}
@@ -195,7 +206,7 @@ export function HabitSetup({
         <View style={s.pad}>
           <T v="title1">언제부터 셀까요?</T>
           <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-            이미 참고 있었다면 그날부터 세요. 그동안 몫은 마늘로 바로 채워 드려요.
+            이미 참고 있었다면 그날부터 세요. 그동안 몫은 칸으로 바로 채워 드려요.
           </T>
           <View style={{ gap: 10, marginTop: 24 }} accessibilityRole="radiogroup">
             {STARTS.map((o) => {
@@ -229,12 +240,12 @@ export function HabitSetup({
     <Page onBack={back} bottom={<Btn title="좋아요, 시작할게요" busy={saving} onPress={finish} />}>
       {progress}
       <View style={[s.pad, { alignItems: 'center' }]}>
-        <Image source={POSES.jump} style={{ width: 180, height: 180, marginTop: 8 }} accessibilityIgnoresInvertColors />
+        <PlanArt list={picked.map(buddyFor)} />
         <T v="title3" color={c.ink2} align="center" style={{ marginTop: 12 }}>
           {list.map((d) => d.name).join(' · ')}, 100일 참으면
         </T>
-        <T v="display" align="center" color={c.brandInk} style={{ marginTop: 6, fontVariant: ['tabular-nums'] }}>
-          {per100 > 0 ? won(per100) : min100 > 0 ? duration(min100) : '마늘 100알'}
+        <T v="display" align="center" style={{ marginTop: 6, fontVariant: ['tabular-nums'] }}>
+          {per100 > 0 ? won(per100) : min100 > 0 ? duration(min100) : '100칸'}
         </T>
         {per100 > 0 && min100 > 0 ? (
           <T v="title2" align="center" color={c.ink2} style={{ marginTop: 2 }}>
@@ -242,16 +253,17 @@ export function HabitSetup({
           </T>
         ) : null}
         <T v="title3" color={c.ink2} align="center" style={{ marginTop: 6 }}>
-          {per100 > 0 || min100 > 0 ? '아낄 수 있어요' : '달곰과 함께 모아요'}
+          {per100 > 0 || min100 > 0 ? '아낄 수 있어요' : '우파랑 같이 채워요'}
         </T>
         <View style={s.planBox}>
           {[
-            ['참은 날마다', '마늘 한 알씩 모여요'],
+            ['참은 날마다', '한 칸씩 채워져요'],
             ['했어도 괜찮아요', '그날 칸만 비어요'],
-            ['100알이 모이면', '동굴 졸업!'],
-          ].map(([a, b]) => (
+            ['1·3·7·14·30·50·100일엔', '진주를 받아요'],
+            ['100칸을 채우면', '졸업!'],
+          ].map(([a, b], i) => (
             <View key={a} style={s.planRow}>
-              <View style={s.planDot} />
+              {i === 2 ? <Pearl size={16} /> : <View style={[s.planDot, { backgroundColor: buddyFor(picked[0]).deep }]} />}
               <T v="calloutStrong">{a}</T>
               <T v="callout" color={c.ink2} style={{ flex: 1 }}>
                 {b}
@@ -282,11 +294,42 @@ const s = StyleSheet.create({
   } as object,
   limit: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, padding: 14, borderRadius: r.md, backgroundColor: c.goldSoft },
   option: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: r.lg, borderWidth: 1.5, borderColor: c.line, paddingHorizontal: 18, paddingVertical: 16 },
-  optionOn: { borderColor: c.brand, backgroundColor: '#F4FAF6' },
+  optionOn: { borderColor: c.ink, backgroundColor: c.bg },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: c.mute, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: c.brand },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.brand },
+  planArt: { width: 176, height: 176, borderRadius: 88, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  planRowArt: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', alignSelf: 'stretch', borderRadius: 28, paddingTop: 18, paddingBottom: 10, marginTop: 8 },
   planBox: { alignSelf: 'stretch', marginTop: 28, borderRadius: r.lg, backgroundColor: c.band, padding: 18, gap: 12 },
-  planRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  planDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.brand },
+  planRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 22 },
+  planDot: { width: 10, height: 10, borderRadius: 5, marginHorizontal: 3 },
 });
+
+/** 100일 계획 화면 위쪽: 고른 습관의 우파들 (넷까지 그림, 더 있으면 얼굴) */
+function PlanArt({ list }: { list: Buddy[] }) {
+  if (list.length <= 1) {
+    const b = list[0] ?? BUDDY.pink;
+    return (
+      <View style={[s.planArt, { backgroundColor: b.tint }]}>
+        <Image source={b.pose} style={{ width: 150, height: 150 }} accessibilityIgnoresInvertColors />
+      </View>
+    );
+  }
+  if (list.length <= 4) {
+    const size = list.length === 2 ? 132 : list.length === 3 ? 108 : 92;
+    return (
+      <View style={[s.planRowArt, { backgroundColor: WATER.tint }]}>
+        {list.map((b, i) => (
+          <Image key={i} source={b.hello} style={{ width: size, height: size, marginLeft: i ? -size * 0.18 : 0 }} accessibilityIgnoresInvertColors />
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+      {list.map((b, i) => (
+        <Face key={i} buddy={b} size={48} />
+      ))}
+    </View>
+  );
+}

@@ -32,6 +32,7 @@ export function migrateV1(v1: V1, now = new Date().toISOString(), today = todayK
     startDate: start,
     perDay: Number.isFinite(weekly) && Number.isFinite(cost) ? v1PerDay(weekly, cost) : 7000,
     minutes: 0,
+    buddy: 'pink',
     archived: false,
     createdAt: now,
   };

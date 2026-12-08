@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { askCoach, ChatMsg, COACH_LIVE, CoachContext } from '../../features/coach/client';
 import { FREE_PER_DAY, useCoachStore } from '../../features/coach/store';
 import { usePro } from '../../features/pro/ProProvider';
@@ -8,12 +8,13 @@ import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
-import { FACE } from '../../ui/Scene';
+import { Buddy, buddyOf } from '../../ui/buddy';
+import { Face } from '../../ui/Face';
 import { T } from '../../ui/T';
 import { c, f, r } from '../../ui/tokens';
 
-/** 달곰과 대화: 무료 하루 3번, Pro 무제한. 서버 주소가 없으면 체험용 답 */
-export default function Dalgom() {
+/** 우파와 대화: 무료 하루 3번, Pro 무제한. 서버 주소가 없으면 체험용 답 */
+export default function Upa() {
   const { loaded, habits, active, stats } = useStore();
   const { isPro } = usePro();
   const { log, used, append, countUse, clear } = useCoachStore();
@@ -30,12 +31,13 @@ export default function Dalgom() {
   if (!active) return <Redirect href="/onboarding" />;
 
   const st = stats[active.id];
+  const b = buddyOf(active);
   const left = Math.max(0, FREE_PER_DAY - used);
   const locked = !isPro && left === 0;
   const ctx: CoachContext = { habits: habits.map((h) => h.name), focus: active.name, garlic: st.garlic, streak: st.streak, comfort: st.comfort };
   const hello = st.comfort
-    ? '어제오늘 좀 힘들었지? 괜찮아, 모은 마늘은 그대로야. 털어놓고 싶은 거 있으면 말해 줘.'
-    : `안녕, 나 달곰이야. 우리 마늘 ${st.garlic}알 모았어. 참기 힘들 때나 그냥 얘기하고 싶을 때 언제든 말해 줘.`;
+    ? '어제오늘 좀 힘들었지? 괜찮아, 참은 날은 그대로야. 털어놓고 싶은 거 있으면 말해 줘.'
+    : `안녕, 나 우파야. 우리 ${active.name} 벌써 ${st.garlic}일 참았어. 참기 힘들 때나 그냥 얘기하고 싶을 때 언제든 말해 줘.`;
   const starters = [
     '지금 너무 당겨',
     '오늘 참았어, 칭찬해 줘',
@@ -79,14 +81,14 @@ export default function Dalgom() {
             <TextInput
               value={text}
               onChangeText={setText}
-              placeholder="달곰에게 말하기"
+              placeholder="우파에게 말하기"
               placeholderTextColor={c.ink3}
               style={s.input}
               maxLength={300}
               multiline
               onSubmitEditing={() => send(text)}
               blurOnSubmit
-              accessibilityLabel="달곰에게 보낼 말"
+              accessibilityLabel="우파에게 보낼 말"
             />
             <Pressable
               accessibilityRole="button"
@@ -102,11 +104,9 @@ export default function Dalgom() {
       }
     >
       <View style={s.head}>
-        <View style={s.avatarLg}>
-          <Image source={FACE} style={{ width: '100%', height: '100%' }} />
-        </View>
+        <Face buddy={b} size={42} />
         <View style={{ flex: 1 }}>
-          <T v="title3">달곰</T>
+          <T v="title3">우파</T>
           <T v="caption" color={c.ink3}>
             {isPro ? '언제든 이야기해요' : `오늘 무료 대화 ${left}번 남았어요`}
             {COACH_LIVE ? '' : ' · 체험판'}
@@ -120,19 +120,19 @@ export default function Dalgom() {
       </View>
 
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={s.list} keyboardShouldPersistTaps="handled">
-        <Bubble role="assistant" text={hello} first />
+        <Bubble buddy={b} role="assistant" text={hello} first />
         {log.map((m, i) => (
           <View key={i} style={{ gap: 8 }}>
-            <Bubble role={m.role} text={m.text} first={m.role === 'assistant' && log[i - 1]?.role !== 'assistant'} demo={m.demo} />
+            <Bubble buddy={b} role={m.role} text={m.text} first={m.role === 'assistant' && log[i - 1]?.role !== 'assistant'} demo={m.demo} />
             {m.crisis ? <Crisis /> : null}
           </View>
         ))}
-        {busy ? <Bubble role="assistant" text="···" first /> : null}
+        {busy ? <Bubble buddy={b} role="assistant" text="···" first /> : null}
         {!startedChat && !locked ? (
           <View style={s.starters}>
             {starters.map((q) => (
-              <Pressable key={q} accessibilityRole="button" onPress={() => send(q)} style={s.starter}>
-                <T v="calloutStrong" color={c.brandInk}>
+              <Pressable key={q} accessibilityRole="button" onPress={() => send(q)} style={[s.starter, { borderColor: b.body }]}>
+                <T v="calloutStrong" color={b.ink}>
                   {q}
                 </T>
               </Pressable>
@@ -144,13 +144,13 @@ export default function Dalgom() {
   );
 }
 
-function Bubble({ role, text, first, demo }: { role: ChatMsg['role']; text: string; first?: boolean; demo?: boolean }) {
+function Bubble({ buddy, role, text, first, demo }: { buddy: Buddy; role: ChatMsg['role']; text: string; first?: boolean; demo?: boolean }) {
   const me = role === 'user';
   return (
     <View style={[s.bubbleRow, me && { justifyContent: 'flex-end' }]}>
-      {!me ? <View style={s.avatarSm}>{first ? <Image source={FACE} style={{ width: '100%', height: '100%' }} /> : null}</View> : null}
+      {!me ? <View style={s.avatarSm}>{first ? <Face buddy={buddy} size={30} /> : null}</View> : null}
       <View style={{ maxWidth: '78%' }}>
-        <View style={[s.bubble, me ? s.mine : s.theirs]}>
+        <View style={[s.bubble, me ? s.mine : [s.theirs, { backgroundColor: buddy.tint }]]}>
           <T v="body" color={me ? c.white : c.ink}>
             {text}
           </T>
@@ -189,16 +189,15 @@ function Crisis() {
 
 const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
-  avatarLg: { width: 40, height: 40, borderRadius: 20, overflow: 'hidden', backgroundColor: '#EAF2EC' },
   clear: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   list: { paddingHorizontal: 16, paddingVertical: 16, gap: 10 },
   bubbleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  avatarSm: { width: 30, height: 30, borderRadius: 15, overflow: 'hidden', backgroundColor: 'transparent' },
+  avatarSm: { width: 30, height: 30 },
   bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
-  theirs: { backgroundColor: c.band, borderTopLeftRadius: 6 },
+  theirs: { borderTopLeftRadius: 6 },
   mine: { backgroundColor: c.brand, borderTopRightRadius: 6 },
   starters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6, paddingLeft: 38 },
-  starter: { paddingHorizontal: 14, height: 38, borderRadius: r.pill, borderWidth: 1.5, borderColor: '#CFE3D6', justifyContent: 'center', backgroundColor: c.bg },
+  starter: { paddingHorizontal: 14, height: 38, borderRadius: r.pill, borderWidth: 1.5, justifyContent: 'center', backgroundColor: c.bg },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   input: {
     flex: 1,

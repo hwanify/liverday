@@ -1,12 +1,13 @@
 import { Redirect } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { dayState, DayState } from '../../core/garlic';
 import type { Mark } from '../../core/model';
 import { DateKey, formatKorean } from '../../lib/date';
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
-import { Garlic } from '../../ui/Garlic';
+import { Buddy, buddyOf } from '../../ui/buddy';
+import { HabitChips } from '../../ui/HabitChips';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { Sheet } from '../../ui/Sheet';
@@ -43,6 +44,7 @@ export default function Records() {
   if (!habit) return <Redirect href="/onboarding" />;
 
   const st = stats[habit.id];
+  const b = buddyOf(habit);
   const monthKept = cells.filter((x) => x && (x.state === 'kept' || x.state === 'auto')).length;
   const monthSlip = cells.filter((x) => x && x.state === 'slip').length;
   const thisMonth = ym.y === Number(today.slice(0, 4)) && ym.m === Number(today.slice(5, 7));
@@ -71,31 +73,15 @@ export default function Records() {
     <Page tab header={false}>
       <View style={s.top}>
         <T v="title1">기록</T>
-        {habits.length > 1 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 14 }}>
-            {habits.map((h) => {
-              const on = h.id === habit.id;
-              return (
-                <Pressable
-                  key={h.id}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: on }}
-                  onPress={() => setPick(h.id)}
-                  style={[s.chip, on ? { backgroundColor: c.ink } : { backgroundColor: c.fill }]}
-                >
-                  <Icon name={h.kind} size={16} color={on ? c.white : c.ink2} stroke={2} />
-                  <T v="calloutStrong" color={on ? c.white : c.ink2}>
-                    {h.name}
-                  </T>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        ) : null}
       </View>
+      {habits.length > 1 ? (
+        <View style={{ marginTop: 14 }}>
+          <HabitChips habits={habits} activeId={habit.id} onPick={setPick} padding={20} />
+        </View>
+      ) : null}
 
-      <View style={s.summary}>
-        <Sum label="모은 마늘" value={`${st.garlic}알`} />
+      <View style={[s.summary, { backgroundColor: b.tint }]}>
+        <Sum label="참은 날" value={`${st.garlic}일`} />
         <Sum label="최고 연속" value={`${st.best}일`} />
         <Sum label="했어" value={`${st.slips}일`} />
       </View>
@@ -123,16 +109,32 @@ export default function Records() {
         <View style={s.days}>
           {cells.map((x, i) =>
             x ? (
-              <Day key={x.key} day={x.day} state={x.state} memo={!!logs?.[x.key]?.memo} onPress={() => open(x.key)} />
+              <Day key={x.key} buddy={b} day={x.day} state={x.state} memo={!!logs?.[x.key]?.memo} onPress={() => open(x.key)} />
             ) : (
               <View key={`e${i}`} style={s.cell} />
             ),
           )}
         </View>
-        <T v="callout" color={c.ink2} align="center" style={{ marginTop: 14 }}>
-          이번 달 참은 날 <T v="calloutStrong">{monthKept}일</T>
-          {monthSlip ? ` · 했어 ${monthSlip}일` : ''}
-        </T>
+        <View style={s.legend}>
+          <View style={s.legendItem}>
+            <View style={[s.legendDot, { backgroundColor: b.body }]} />
+            <T v="caption" color={c.ink3}>
+              참은 날 {monthKept}
+            </T>
+          </View>
+          <View style={s.legendItem}>
+            <View style={[s.legendDot, { backgroundColor: c.fill, borderWidth: 1, borderColor: '#D9D9E0' }]} />
+            <T v="caption" color={c.ink3}>
+              했어 {monthSlip}
+            </T>
+          </View>
+          <View style={s.legendItem}>
+            <View style={[s.legendDot, { borderWidth: 1.5, borderColor: b.deep, borderStyle: 'dashed' }]} />
+            <T v="caption" color={c.ink3}>
+              오늘
+            </T>
+          </View>
+        </View>
       </View>
 
       {memos.length ? (
@@ -196,7 +198,7 @@ export default function Records() {
   );
 }
 
-function Day({ day, state, memo, onPress }: { day: number; state: DayState; memo: boolean; onPress: () => void }) {
+function Day({ buddy, day, state, memo, onPress }: { buddy: Buddy; day: number; state: DayState; memo: boolean; onPress: () => void }) {
   const kept = state === 'kept' || state === 'auto';
   const off = state === 'before' || state === 'future';
   return (
@@ -204,22 +206,15 @@ function Day({ day, state, memo, onPress }: { day: number; state: DayState; memo
       <View
         style={[
           s.dot,
-          kept && { backgroundColor: c.brandSoft },
-          state === 'slip' && { backgroundColor: c.warmSoft },
-          state === 'today' && { borderWidth: 1.5, borderColor: c.brand, borderStyle: 'dashed' },
+          kept && { backgroundColor: buddy.body },
+          state === 'slip' && { backgroundColor: c.fill },
+          state === 'today' && { borderWidth: 1.5, borderColor: buddy.deep, borderStyle: 'dashed' },
         ]}
       >
-        {kept ? (
-          <Garlic size={22} tone="solid" color={c.brand} line={c.brandSoft} />
-        ) : (
-          <T v="calloutStrong" color={off ? c.mute : state === 'slip' ? c.warmInk : c.ink} style={{ fontVariant: ['tabular-nums'] }}>
-            {day}
-          </T>
-        )}
+        <T v="calloutStrong" color={off ? c.mute : state === 'slip' ? c.ink3 : c.ink} style={{ fontVariant: ['tabular-nums'] }}>
+          {day}
+        </T>
       </View>
-      <T v="micro" color={kept ? c.brandInk : c.ink3} style={{ marginTop: 2, opacity: kept ? 1 : 0 }}>
-        {day}
-      </T>
       {memo ? <View style={s.memoDot} /> : null}
     </Pressable>
   );
@@ -249,17 +244,19 @@ function Sum({ label, value }: { label: string; value: string }) {
 
 const s = StyleSheet.create({
   top: { paddingHorizontal: 20, paddingTop: 20 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: r.pill },
-  summary: { flexDirection: 'row', marginHorizontal: 20, marginTop: 18, padding: 18, borderRadius: r.lg, backgroundColor: c.band },
+  summary: { flexDirection: 'row', marginHorizontal: 16, marginTop: 18, padding: 18, borderRadius: r.lg },
   monthHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, marginTop: 22 },
   arrow: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   cal: { paddingHorizontal: 14, marginTop: 8 },
   week: { flexDirection: 'row', marginBottom: 6 },
   days: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 4 },
-  dot: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  memoDot: { position: 'absolute', top: 4, right: '22%', width: 5, height: 5, borderRadius: 3, backgroundColor: c.gold },
-  memoBox: { marginHorizontal: 20, marginTop: 22, padding: 18, borderRadius: r.lg, backgroundColor: c.band, gap: 4 },
+  cell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 5 },
+  dot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  memoDot: { position: 'absolute', top: 5, right: '18%', width: 7, height: 7, borderRadius: 4, backgroundColor: c.ink, borderWidth: 1.5, borderColor: c.white },
+  legend: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginTop: 14 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendDot: { width: 12, height: 12, borderRadius: 6 },
+  memoBox: { marginHorizontal: 16, marginTop: 22, padding: 18, borderRadius: r.lg, backgroundColor: c.fill, gap: 4 },
   memoRow: { flexDirection: 'row', gap: 8, paddingVertical: 8 },
   actions: { flexDirection: 'row', gap: 8 },
   memoInput: {

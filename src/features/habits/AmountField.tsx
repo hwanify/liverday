@@ -2,6 +2,8 @@ import { ComponentRef, useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { digits, duration } from '../../core/format';
 import type { HabitKind } from '../../core/habits';
+import type { Buddy } from '../../ui/buddy';
+import { Face } from '../../ui/Face';
 import { Icon } from '../../ui/Icon';
 import { T } from '../../ui/T';
 import { c, f, r } from '../../ui/tokens';
@@ -27,21 +29,24 @@ export function AmountField({
   unit,
   value,
   onChange,
+  buddy,
 }: {
   kind: HabitKind;
   name: string;
   unit: 'money' | 'time';
   value: number;
   onChange: (n: number) => void;
+  /** 같이 하는 우파 (있으면 얼굴과 그 친구 바탕색) */
+  buddy?: Buddy;
 }) {
   const max = unit === 'money' ? MAX_MONEY : MAX_MINUTES;
   const shown = value ? value.toLocaleString('ko-KR') : '';
   const presets = unit === 'money' ? MONEY : MINUTES;
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   return (
-    <View style={s.box}>
+    <View style={[s.box, buddy ? { backgroundColor: buddy.tint } : null]}>
       <View style={s.head}>
-        <Icon name={kind} size={20} color={c.ink2} />
+        {buddy ? <Face buddy={buddy} size={26} /> : <Icon name={kind} size={20} color={c.ink2} />}
         <T v="calloutStrong" color={c.ink2}>
           {name} · 하루에 {unit === 'money' ? '쓰던 돈' : '쓰던 시간'}
         </T>

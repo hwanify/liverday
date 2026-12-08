@@ -139,7 +139,7 @@ describe('coach', () => {
     expect(demoReply('내일 회식 있어', ctx, 0)).toContain('사이다');
     expect(demoReply('어제 못 참았어', ctx, 0)).toContain('괜찮아');
     expect(demoReply('담배 생각나', ctx, 0)).toContain('1544-9030');
-    expect(demoReply('그냥', ctx, 1)).toContain('20알');
+    expect(demoReply('그냥', ctx, 1)).toContain('20일');
   });
 });
 

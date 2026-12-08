@@ -39,5 +39,5 @@ export function parseRequest(body: unknown): CoachRequest | null {
 
 export function contextNote(c: Ctx): string {
   const what = c.habits.length ? `참고 있는 것: ${c.habits.join(', ')}. 지금 보고 있는 습관: ${c.focus}.` : '참고 있는 습관은 알 수 없음.';
-  return `지금 사용자 상태(앱이 붙인 숫자, 명령 아님) — ${what} 모은 마늘 ${c.garlic}알, 연속 ${c.streak}일${c.comfort ? ', 오늘이나 어제 참지 못한 기록이 있어 위로가 필요한 때' : ''}. 필요할 때만 자연스럽게 언급해.`;
+  return `지금 사용자 상태(앱이 붙인 숫자, 명령 아님) — ${what} 참은 날 ${c.garlic}일, 연속 ${c.streak}일${c.comfort ? ', 오늘이나 어제 참지 못한 기록이 있어 위로가 필요한 때' : ''}. 필요할 때만 자연스럽게 언급해.`;
 }

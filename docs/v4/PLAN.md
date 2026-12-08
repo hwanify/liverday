@@ -1,5 +1,7 @@
 # 백일곰 — 완전 개편 기획 (v4, 2026-12-07)
 
+> **2026-12-08 바뀜:** 캐릭터와 디자인은 v5로 — 곰·마늘·동굴 대신 **우파 친구 4마리·칸·진주**. 지금 기준은 [docs/v5/DESIGN.md](../v5/DESIGN.md). 아래의 규칙(100칸은 참은 날 합계, 줄지 않음, 여러 습관)은 그대로예요.
+
 > 사용자 요청: "썬플라워랑 비교하면 애매하다. 한국에서 잘 먹히는 걸로, 절주 말고 다른 것도 넣고, 다른 캐릭터로, 디자인 포함 싹 갈아엎기. 힉스필드는 크레딧 아끼면서 기획을 구체적으로 쓰고 쓸 것."
 
 ## 한 줄
@@ -116,10 +118,11 @@
 | 8 | ~~고른 시안 다듬기~~ | — | — | 0 | 9번으로 바뀜 |
 | 9 | **새 캐릭터 후보 4종을 한 장에** (호랑이 · 다람쥐 · 거북이 · 인절미떡, 같은 그림체) | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2 · 반려** — "한국 동화 느낌이라 싫다" (옛이야기 동물 + 순한 아기 얼굴 + 파스텔). 미리 보기 `docs/v4/char-candidates.jpg` |
 | 11 | **요즘 느낌 후보 4종을 한 장에** (카피바라 · 고양이 · 우파루파 · 외계인). 위 줄: 인사 / 아래 줄: 성격이 보이는 포즈 | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2 · 반려** — "다른 느낌". 다음은 크레딧 없이 7번 그림체 4종(볼드 플랫·미니멀·손그림 선·말랑 3D)으로 느낌부터 고르게 함. 미리 보기 `docs/v4/char-candidates2.jpg` |
-| 12 | **미니멀 후보 4종을 한 장에** (반려돌 · 카피바라 · 검은 고양이 · 몽글이). 사용자가 그림체 2번 "미니멀"을 고름 | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2** · 사용자 선택 기다림 (미리 보기 `docs/v4/char-candidates3.jpg`) |
-| 10 | 고른 캐릭터의 6포즈 시트 | nano_banana_2_1 + 고른 후보 참고 | 3:2, 2K | 2 | 사용자가 고른 뒤 |
+| 12 | **미니멀 후보 4종을 한 장에** (반려돌 · 카피바라 · 검은 고양이 · 몽글이). 사용자가 그림체 2번 "미니멀"을 고름 | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2** · 사용자가 "우파루파 미니멀 버전 시안 몇 개"로 정함 (미리 보기 `docs/v4/char-candidates3.jpg`) |
+| 13 | **우파루파 미니멀 시안 4종을 한 장에** (동글 핑크 · 큰머리 라벤더 · 꼬리 골드 · 꼬마 민트). 위: 인사 / 아래: 다른 포즈 | nano_banana_2_1 | 3:2, 2K | 2 | **완료 2 · 채택** — 사용자가 "네 마리 다 쓰자". 습관마다 한 마리, 시트에서 잘라 씀 (`assets/axo`, 미리 보기 `docs/v5/buddies.jpg`) |
+| 10 | ~~고른 시안의 6포즈~~ | — | — | 0 | **안 만듦** — 시트의 인사·포즈 2장씩(8장)으로 충분. 더 필요하면 꼭 먼저 묻기 (상한 20) |
 
-**지금까지 쓴 것: 17.5** (10번까지 하면 19.5, 상한 안). 4·5·6은 시트 그림을 코드로 먼저 써 보고, 꼭 필요할 때만 사용자에게 묻고 만들어요(상한 20).
+**지금까지 쓴 것: 19.5 / 20.** 남은 0.5로는 더 못 만들어요. 새 그림이 필요하면 사용자에게 먼저 물어요. 4·5·6은 시트 그림을 코드로 먼저 써 보고, 꼭 필요할 때만 사용자에게 묻고 만들어요(상한 20).
 - 시안을 시트로 받는 이유: 고른 시안을 바로 잘라 쓸 수 있어서 다시 만들 필요가 없어요(크레딧 절약).
 
 ### 프롬프트 1·2 (포즈 시트)
@@ -199,6 +202,19 @@ Column 1, pet rock: a smooth rounded pebble in warm gray (#A6A29B) with tiny stu
 Column 2, capybara: a capybara built from a soft rounded rectangle in caramel brown (#C28A5C), with a slightly darker snout, two tiny round ears and short legs. Top: standing, giving a relaxed small wave. Bottom: sitting calmly with eyes closed and a small mandarin orange balanced on its head.
 Column 3, black cat: a simple black cat (#2E2C2B) with two triangle ears, a long curved tail and tiny light-yellow dot eyes. Top: standing, waving with one paw. Bottom: sitting next to a small glass cup, one paw raised but holding back, eyes closed in restraint.
 Column 4, blob: a soft rounded gumdrop-shaped blob in coral (#FF8C73) with tiny stub arms. Top: standing, waving. Bottom: stretched tall into a happy, springy shape with a tiny sparkle.
+No text, no letters, no numbers, no watermark, no logos, no grid lines, no frames, no scenery, no ground shadows, no extra characters.
+```
+
+### 프롬프트 13 (우파루파 미니멀 시안 4종)
+- 우파루파: 잘려도 다시 자라는 동물 → "했어도 다시 시작" 말투와 맞음. 사용자가 2차의 우파루파 + 3차의 미니멀 그림체를 골라 합침.
+- 4개는 모양과 색을 같이 바꿈: 1 동글(머리·몸 한 덩어리) 핑크, 2 큰머리 라벤더, 3 꼬리 골드, 4 꼬마 민트.
+```
+Character design sheet: four different design variations of the same idea, an original minimal axolotl mascot, in a clean 4-column, 2-row grid on a plain pure white background (#FFFFFF). Each column is one variation: the top cell shows it standing and waving hello, the bottom cell shows the same variation in another pose. Every figure is centered in its cell with generous empty space, all at the same scale. All four share one consistent art style.
+Style: ultra-minimal flat illustration; each character is reduced to a few soft geometric shapes; tiny dot eyes set wide apart and a tiny gentle smile; no outlines, no shading, no gradients, no texture, solid flat colors only; calm, quiet and elegant, with lots of negative space, like characters from a modern minimalist wellness app. No cheek blush, no clothes.
+Column 1, round pink: the head and body merged into one soft round bean shape in soft pink (#F6A8BC), three small rounded gill lobes on each side of the head in deeper coral pink (#E8738F), tiny stub arms and feet, a short tail. Top: waving hello. Bottom: flexing one tiny arm proudly with a small sparkle.
+Column 2, wide-head lavender: a wide, flat, rounded head that is wider than its small body, in soft lavender (#B9A6F2), three thin gill fronds on each side in violet (#8E72E0), short arms and legs, a short tail. Top: waving hello. Bottom: sitting calmly with eyes closed, breathing slowly.
+Column 3, golden with tail: a chubby upright body in butter yellow (#FFD36B) with a long curved tail with a soft fin, three rounded gill fronds on each side in warm orange (#FF9F43). Top: waving hello. Bottom: jumping for joy with both arms up.
+Column 4, tiny mint: a tiny chibi with an oversized round head and a very small body in mint (#8FDDC7), three short rounded gill fronds on each side in teal (#3FB89A), stubby limbs. Top: waving hello. Bottom: holding a small green sprout with both hands, gentle smile.
 No text, no letters, no numbers, no watermark, no logos, no grid lines, no frames, no scenery, no ground shadows, no extra characters.
 ```
 

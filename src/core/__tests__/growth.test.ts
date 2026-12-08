@@ -5,7 +5,7 @@ import { GROW_DAYS, GROW_KEYS, Growth, growthAt, growthNote, isGrowKey, KEY_PREV
 import type { DayLog, Habit } from '../model';
 
 /** 자라면서 커지기만 하는 값 (꼬리 말림은 줄어드는 쪽이라 따로) */
-const UP: (keyof Growth)[] = ['size', 'stretchY', 'gillLen', 'gillWidth', 'gillLift', 'gillSpread', 'gillExtra', 'gillExtra2', 'tail', 'pearlGill', 'pearlBody', 'glow'];
+const UP: (keyof Growth)[] = ['size', 'stretchY', 'gillLen', 'gillWidth', 'gillLift', 'gillSpread', 'gillExtra', 'gillExtra2', 'tail', 'pearlTip', 'pearlGill', 'pearlBody', 'glow'];
 
 describe('growthAt', () => {
   it('매일 줄지 않고, 날마다 무언가는 조금씩 자란다', () => {
@@ -15,6 +15,8 @@ describe('growthAt', () => {
         const g = growthAt(n, b);
         for (const k of UP) expect(g[k]).toBeGreaterThanOrEqual(a[k] as number);
         expect(g.tailCurl).toBeLessThanOrEqual(a.tailCurl);
+        // 아기 때 연한 아가미 색은 걷히기만 한다
+        expect(g.gillPale).toBeLessThanOrEqual(a.gillPale);
         // 아가미 길이와 몸 크기는 하루도 빠짐없이 자란다
         expect(g.gillLen).toBeGreaterThan(a.gillLen);
         expect(g.size).toBeGreaterThan(a.size);
@@ -26,7 +28,7 @@ describe('growthAt', () => {
     const step = (n: number) => {
       const a = growthAt(n - 1, 'pink');
       const g = growthAt(n, 'pink');
-      return UP.reduce((s, k) => s + Math.abs((g[k] as number) - (a[k] as number)), 0) + Math.abs(g.tailCurl - a.tailCurl) / 30;
+      return UP.reduce((s, k) => s + Math.abs((g[k] as number) - (a[k] as number)), 0) + Math.abs(g.tailCurl - a.tailCurl) / 30 + Math.abs(g.gillPale - a.gillPale);
     };
     for (const k of GROW_KEYS) {
       if (k > 1) expect(step(k)).toBeGreaterThan(step(k - 1));
@@ -37,6 +39,8 @@ describe('growthAt', () => {
   it('특별한 날마다 약속한 것이 나타난다', () => {
     expect(growthAt(6, 'pink').pearlGill).toBe(0);
     expect(growthAt(7, 'pink').pearlGill).toBeGreaterThan(0);
+    expect(growthAt(6, 'pink').pearlTip).toBe(0);
+    expect(growthAt(7, 'pink').pearlTip).toBeGreaterThan(0.5);
     expect(growthAt(13, 'pink').tail).toBeLessThan(growthAt(14, 'pink').tail - 0.15);
     expect(growthAt(29, 'pink').gillExtra).toBe(0);
     expect(growthAt(30, 'pink').gillExtra).toBeGreaterThan(0);
@@ -49,20 +53,20 @@ describe('growthAt', () => {
     for (const b of BUDDY_IDS) {
       for (let n = 0; n <= GROW_DAYS; n++) {
         const g = growthAt(n, b);
-        expect(g.size).toBeGreaterThan(0.8);
+        expect(g.size).toBeGreaterThanOrEqual(0.8);
         expect(g.size).toBeLessThanOrEqual(1);
-        expect(g.gillLen).toBeGreaterThan(0.7);
-        expect(g.gillLen).toBeLessThan(1.4);
+        expect(g.gillLen).toBeGreaterThanOrEqual(0.55);
+        expect(g.gillLen).toBeLessThan(1.45);
         expect(g.gillWidth).toBeLessThan(1.15);
         expect(Math.abs(g.gillLift)).toBeLessThan(30);
         expect(Math.abs(g.gillSpread)).toBeLessThan(30);
-        for (const k of ['gillExtra', 'gillExtra2', 'tail', 'pearlGill', 'pearlBody', 'glow'] as const) {
+        for (const k of ['gillExtra', 'gillExtra2', 'tail', 'gillPale', 'pearlTip', 'pearlGill', 'pearlBody', 'glow'] as const) {
           expect(g[k]).toBeGreaterThanOrEqual(0);
           expect(g[k]).toBeLessThanOrEqual(1);
         }
         // 진주빛은 은은하게 (원래 색이 보이게)
-        expect(g.pearlGill).toBeLessThan(0.4);
-        expect(g.pearlBody).toBeLessThan(0.25);
+        expect(g.pearlGill).toBeLessThan(0.25);
+        expect(g.pearlBody).toBeLessThan(0.22);
       }
     }
   });
@@ -74,11 +78,20 @@ describe('growthAt', () => {
     expect(growthAt(100, 'mint').day).toBe(100);
   });
 
+  it('첫 30일에 아가미 길이 변화의 절반 넘게 (쓰기 시작하자마자 보이게)', () => {
+    const at = (n: number) => growthAt(n, 'pink').gillLen;
+    expect((at(30) - at(0)) / (at(100) - at(0))).toBeGreaterThan(0.5);
+    expect(at(7) / at(0)).toBeGreaterThan(1.15);
+  });
+
   it('1일과 100일은 한눈에 다르다', () => {
     const a = growthAt(1, 'pink');
     const z = growthAt(100, 'pink');
-    expect(z.gillLen / a.gillLen).toBeGreaterThan(1.5);
-    expect(z.size - a.size).toBeGreaterThan(0.1);
+    expect(z.gillLen / a.gillLen).toBeGreaterThan(2);
+    expect(z.size - a.size).toBeGreaterThan(0.15);
+    expect(a.gillPale).toBeGreaterThan(0.6);
+    expect(z.gillPale).toBe(0);
+    expect(z.pearlTip).toBe(1);
     expect(z.gillLift - a.gillLift).toBeGreaterThan(8);
     expect(z.glow).toBeGreaterThan(0.2);
   });

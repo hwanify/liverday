@@ -17,7 +17,7 @@ export type Growth = {
   /** 몸 비율: 세로로 조금 길어지고 가로는 조금 날씬해짐 */
   stretchY: number;
   stretchX: number;
-  /** 아가미 길이·굵기 (1 = 원래 그림) */
+  /** 아가미 길이·굵기 (1 = 원래 그림). 아기 때는 짧은 싹, 다 자라면 원래보다 길고 풍성하게 */
   gillLen: number;
   gillWidth: number;
   /** 아가미가 위로 서는 정도(도). 어릴 땐 살짝 처지고, 자라면 위로 선다 */
@@ -31,6 +31,10 @@ export type Growth = {
   tail: number;
   /** 꼬리 끝이 말려 올라가는 정도(도) */
   tailCurl: number;
+  /** 아기 때 아가미의 연한 색 (덮는 정도 0~1). 참을수록 원래 진한 색이 채워진다 */
+  gillPale: number;
+  /** 아가미 끝 작은 진주 (7일부터, 0~1) */
+  pearlTip: number;
   /** 진주빛 (불투명도) */
   pearlGill: number;
   pearlBody: number;
@@ -43,7 +47,7 @@ const TRAIT: Record<BuddyId, { len: number; width: number; lift: number; spread:
   /** 분홍: 아가미가 가장 풍성하게 */
   pink: { len: 1, width: 1.18, lift: 1, spread: 1, tail: 1, pearl: 1, glow: 1 },
   /** 보라: 길고 가늘게, 위로 곧게 */
-  lavender: { len: 1.22, width: 0.92, lift: 1.25, spread: 0.85, tail: 1.1, pearl: 1.05, glow: 1 },
+  lavender: { len: 1.12, width: 0.92, lift: 1.25, spread: 0.85, tail: 1.1, pearl: 1.05, glow: 1 },
   /** 노랑: 아가미가 넓게 퍼지고 빛이 따뜻하게 */
   gold: { len: 0.95, width: 1.05, lift: 0.9, spread: 1.35, tail: 0, pearl: 1, glow: 1.25 },
   /** 민트: 위로 쓸어 올린 아가미, 진주빛이 맑게 */
@@ -51,8 +55,8 @@ const TRAIT: Record<BuddyId, { len: number; width: number; lift: number; spread:
 };
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-/** 처음엔 조금 빠르게, 나중엔 천천히 (매일 변화가 보이게) */
-const ease = (p: number) => 1 - Math.pow(1 - p, 1.6);
+/** 처음에 많이, 나중엔 천천히: 첫 30일에 변화의 절반 넘게 (쓰기 시작하자마자 자라는 게 보이게) */
+const ease = (p: number) => 1 - Math.pow(1 - p, 2.2);
 /** 이 진주 날을 지났으면 1 */
 const past = (n: number, k: number) => (n >= k ? 1 : 0);
 /** from 부터 to 까지 0→1 로 천천히 */
@@ -64,24 +68,28 @@ export function growthAt(kept: number, buddy: BuddyId): Growth {
   const e = ease(n / GROW_DAYS);
 
   // 진주 날마다 한 걸음 더 (1: 첫 성장, 3: 아가미, 7: 첫 진주빛, 14: 꼬리, 30: 아가미 완성도, 50: 온몸 진주빛, 100: 완성)
-  const lenGrow = 0.4 * e + 0.03 * past(n, 3) + 0.05 * past(n, 30) + 0.03 * past(n, 100);
-  const widGrow = 0.16 * e + 0.04 * past(n, 30) + 0.02 * past(n, 100);
+  const lenGrow = 0.62 * e + 0.04 * past(n, 3) + 0.06 * past(n, 30) + 0.05 * past(n, 100);
+  const widGrow = 0.22 * e + 0.05 * past(n, 30) + 0.03 * past(n, 100);
+  const tail = n < 5 ? 0 : Math.min(1, 0.1 + 0.2 * ramp(n, 5, 14) + 0.28 * past(n, 14) + 0.34 * ramp(n, 14, 100) + 0.08 * past(n, 100));
 
   return {
     day: n,
-    size: 0.84 + 0.14 * e + 0.01 * past(n, 1) + 0.01 * past(n, 50),
-    stretchY: 0.97 + 0.04 * e + 0.01 * past(n, 14),
-    stretchX: 1.02 - 0.03 * e,
-    gillLen: 0.72 + lenGrow * t.len,
-    gillWidth: 0.86 + widGrow * t.width,
-    gillLift: -7 + (11 * e + 2 * past(n, 1) + 3 * past(n, 3)) * t.lift,
-    gillSpread: -5 + (13 * e + 2 * past(n, 3) + 2 * past(n, 30)) * t.spread,
-    gillExtra: n >= 30 ? 0.35 + 0.65 * ramp(n, 30, 70) : 0,
-    gillExtra2: n >= 50 ? 0.3 + 0.7 * ramp(n, 50, 100) : 0,
-    tail: t.tail ? (0.12 + 0.5 * e + 0.22 * past(n, 14) + 0.06 * past(n, 100)) * Math.min(1, t.tail) : 0,
+    size: 0.8 + 0.17 * e + 0.015 * past(n, 1) + 0.015 * past(n, 50),
+    stretchY: 0.94 + 0.06 * e + 0.01 * past(n, 14),
+    stretchX: 1.03 - 0.04 * e,
+    gillLen: 0.55 + lenGrow * t.len,
+    gillWidth: 0.78 + widGrow * t.width,
+    gillLift: -9 + (13 * e + 2 * past(n, 1) + 3 * past(n, 3)) * t.lift,
+    gillSpread: -6 + (14 * e + 2 * past(n, 3) + 2 * past(n, 30)) * t.spread,
+    gillExtra: n >= 30 ? 0.45 + 0.55 * ramp(n, 30, 70) : 0,
+    gillExtra2: n >= 50 ? 0.4 + 0.6 * ramp(n, 50, 100) : 0,
+    tail: t.tail ? tail * Math.min(1, t.tail) : 0,
     tailCurl: 16 - 30 * e - 6 * past(n, 14),
-    pearlGill: n < 7 ? 0 : (0.08 + 0.17 * ramp(n, 7, 100) + 0.03 * past(n, 30) + 0.03 * past(n, 100)) * t.pearl,
-    pearlBody: n < 50 ? 0 : (0.07 + 0.09 * ramp(n, 50, 100) + 0.03 * past(n, 100)) * t.pearl,
+    gillPale: Math.max(0, 0.9 * Math.pow(1 - ramp(n, 0, 75), 1.5) - 0.05 * past(n, 3) - 0.05 * past(n, 7)),
+    pearlTip: n < 7 ? 0 : Math.min(1, 0.55 + 0.35 * ramp(n, 7, 100) + 0.1 * past(n, 100)),
+    // 진주빛은 색을 옅게 만들기도 해서 조금만 (자라며 진해진 아가미 색이 다시 바래 보이지 않게)
+    pearlGill: n < 7 ? 0 : (0.06 + 0.1 * ramp(n, 7, 100) + 0.02 * past(n, 30) + 0.02 * past(n, 100)) * t.pearl,
+    pearlBody: n < 50 ? 0 : (0.08 + 0.07 * ramp(n, 50, 100) + 0.03 * past(n, 100)) * t.pearl,
     glow: n < 50 ? 0 : (0.08 + 0.16 * ramp(n, 50, 100) + 0.08 * past(n, 100)) * t.glow,
   };
 }
@@ -112,6 +120,7 @@ export function growthNote(kept: number, buddy: BuddyId): string {
   if (n === 14 && buddy === 'gold') return '몸이 한층 단단해졌어요';
   if (KEY_NOTE[n]) return KEY_NOTE[n];
   const pool = [...DAILY_NOTE];
+  if (growthAt(n, buddy).gillPale > 0) pool.push('아가미 색이 조금 진해졌어요');
   if (n > 14 && buddy !== 'gold') pool.push('꼬리가 조금 자랐어요');
   if (n > 7) pool.push('진주빛이 조금 진해졌어요');
   return pool[n % pool.length];

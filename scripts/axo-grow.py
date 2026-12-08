@@ -154,6 +154,7 @@ for b, cfg in BUDDY.items():
     head_edge = nd.binary_dilation(Hc, iterations=4)
     pf = pearl_field((H, W), cfg['pearl'], box)
 
+    soft = body * 0.58 + np.median(rgb[core], axis=0) * 0.42
     # 3) 가닥마다: 뿌리(머리에 닿는 곳)·끝, 뿌리를 머리 안쪽으로 이어 둔 그림
     # 아가미 둘레(흰 테두리 포함)는 가장 가까운 가닥 몫으로 나눔 → 가닥과 머리 사이에 빈 줄이 안 남음
     L = np.zeros((H, W), np.int32)
@@ -195,13 +196,20 @@ for b, cfg in BUDDY.items():
         inner = nd.binary_erosion(f, iterations=2)  # 가장자리(테두리 선·반투명)는 빼고 속 색만
         keep = nd.binary_erosion(f, iterations=2) & ~nd.binary_dilation(Hc, iterations=4)  # 머리와 맞닿은 쪽 밝은 테두리도 부드러운 색으로
         col = np.where(keep[..., None], rgb, smooth_fill(rgb, inner if inner.sum() > 50 else f))
-        rows.append(dict(alpha=alpha, col=col, root=root, tip=tip, side='l' if root[0] < fx else 'r'))
+        # 어제 모습 윤곽(자라는 동안 잠깐): 머리 밖 가장자리만 얇은 흰 선
+        sil = alpha > 0.5
+        ring = sil & ~nd.binary_erosion(sil, iterations=3) & ~nd.binary_dilation(Hc, iterations=2)
+        line = np.clip(nd.gaussian_filter(ring.astype(np.float32), 0.7) * 1.6, 0, 1)
+        rows.append(dict(alpha=alpha, col=col, line=line, root=root, tip=tip, side='l' if root[0] < fx else 'r'))
 
     # 위에서 아래로, 왼쪽 먼저
     rows.sort(key=lambda r: (r['side'] != 'l', r['root'][1]))
     out = []
     for k, r in enumerate(rows):
         save(r['col'], r['alpha'], f'{b}-g{k}.png')
+        # 아기 때 아가미 색(몸 색과 아가미 색 사이의 연한 색). 앱에서 처음엔 진하게 덮었다가 자라며 걷어냄
+        save(np.broadcast_to(soft, (H, W, 3)), r['alpha'], f'{b}-g{k}s.png')
+        save(np.full((H, W, 3), 255.0), r['line'], f'{b}-g{k}o.png')
         save(pf, r['alpha'], f'{b}-g{k}p.png')
         same = [q for q in rows if q['side'] == r['side']]
         order = next(i for i, q in enumerate(same) if q is r)
@@ -238,7 +246,7 @@ L = ['// 자동 생성: python3 scripts/axo-grow.py — 손으로 고치지 마�
      "import type { BuddyId } from '../core/buddy';",
      '',
      '/** 600×600 캔버스 좌표. 아가미 가닥은 몸 뒤에, 뿌리(root)를 기준으로 키워요 */',
-     'export type Frond = { side: "l" | "r"; order: number; of: number; root: [number, number]; tip: [number, number]; img: ImageSourcePropType; pearl: ImageSourcePropType };',
+     'export type Frond = { side: "l" | "r"; order: number; of: number; root: [number, number]; tip: [number, number]; img: ImageSourcePropType; soft: ImageSourcePropType; line: ImageSourcePropType; pearl: ImageSourcePropType };',
      'export type GrowArt = { body: ImageSourcePropType; bodyPearl: ImageSourcePropType; halo: ImageSourcePropType; fronds: Frond[]; tail: [number, number] | null; feet: [number, number]; face: [number, number]; top: number; bodyColor: string; deepColor: string };',
      '',
      'export const GROW_ART: Record<BuddyId, GrowArt> = {']
@@ -250,7 +258,7 @@ for b, m in meta.items():
     L.append('    fronds: [')
     for k, o in enumerate(m['fronds']):
         L.append(f"      {{ side: '{o['side']}', order: {o['order']}, of: {o['of']}, root: [{o['root'][0]}, {o['root'][1]}], tip: [{o['tip'][0]}, {o['tip'][1]}], "
-                 f"img: require('../../assets/axo/grow/{b}-g{k}.png'), pearl: require('../../assets/axo/grow/{b}-g{k}p.png') }},")
+                 f"img: require('../../assets/axo/grow/{b}-g{k}.png'), soft: require('../../assets/axo/grow/{b}-g{k}s.png'), line: require('../../assets/axo/grow/{b}-g{k}o.png'), pearl: require('../../assets/axo/grow/{b}-g{k}p.png') }},")
     L.append('    ],')
     L.append(f"    tail: {'null' if m['tail'] is None else '[' + str(m['tail'][0]) + ', ' + str(m['tail'][1]) + ']'},")
     L.append(f"    feet: [{m['feet'][0]}, {m['feet'][1]}],")

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import type { BuddyId } from '../core/buddy';
 import { Growth, growthAt } from '../core/growth';
 import { BUDDY } from './buddy';
@@ -38,6 +38,8 @@ export function GrowBuddy({
   const art = GROW_ART[buddy] ?? GROW_ART.pink;
   const k = size / C;
   const t = useRef(new Animated.Value(1)).current;
+  /** 어제 모습 윤곽: 자라는 동안 보였다가 다 자란 뒤 천천히 사라짐 */
+  const ghost = useRef(new Animated.Value(1)).current;
   const shown = useRef(from ?? day);
   const [pair, setPair] = useState<[Growth, Growth]>(() => [growthAt(from ?? day, buddy), growthAt(day, buddy)]);
   const animating = pair[0] !== pair[1];
@@ -56,12 +58,20 @@ export function GrowBuddy({
     }
     setPair([a, b]);
     t.setValue(0);
+    ghost.setValue(0);
     const anim = Animated.timing(t, { toValue: 1, duration, easing: Easing.inOut(Easing.cubic), useNativeDriver: native });
+    const fade = Animated.timing(ghost, { toValue: 1, duration: duration * 1.8, easing: Easing.linear, useNativeDriver: native });
     anim.start(({ finished }) => {
       if (finished) done.current?.();
     });
-    return () => anim.stop();
-  }, [day, buddy, duration, t]);
+    // 앞으로 넘길 때만 (어제보다 자란 만큼 보이게)
+    if (b.day > a.day) fade.start();
+    else ghost.setValue(1);
+    return () => {
+      anim.stop();
+      fade.stop();
+    };
+  }, [day, buddy, duration, t, ghost]);
 
   const [A, B] = pair;
   const num = (f: (g: Growth) => number): Num => (animating ? t.interpolate({ inputRange: [0, 1], outputRange: [f(A), f(B)] }) : f(B));
@@ -69,6 +79,8 @@ export function GrowBuddy({
   // 자라는 동안 아가미에 잠깐 번지는 옅은 빛, 몸은 살짝 '쑥'
   const shimmer = animating ? t.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0, 0.32, 0] }) : 0;
   const bump = animating ? t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 1.035, 1] }) : 1;
+  // 아가미가 '쭉' 펴졌다가 제자리로 (하루치 차이가 작아도 자라는 게 느껴지게)
+  const stretch = animating ? t.interpolate({ inputRange: [0, 0.55, 1], outputRange: [1, 1.07, 1] }) : 1;
 
   /** 캔버스 좌표 p 를 기준점으로 ops 를 적용하는 transform (RN 기본 기준점은 가운데) */
   const about = (p: [number, number], ops: object[]) => {
@@ -79,7 +91,7 @@ export function GrowBuddy({
 
   const layer = { position: 'absolute' as const, left: 0, top: 0, width: size, height: size };
 
-  const frondStyle = (f: Frond, extra?: { between: number; grow: (g: Growth) => number }) => {
+  const frondStyle = (f: Frond, extra?: { between: number; grow: (g: Growth) => number }, at?: Growth) => {
     const axis = (Math.atan2(f.tip[1] - f.root[1], f.tip[0] - f.root[0]) * 180) / Math.PI;
     const side = f.side === 'l' ? 1 : -1;
     const mid = (f.of - 1) / 2 || 1;
@@ -87,7 +99,34 @@ export function GrowBuddy({
     const rot = (g: Growth) => side * (g.gillLift - g.gillSpread * s) + axis + (extra ? side * 4 : 0);
     const len = (g: Growth) => g.gillLen * (extra ? 0.78 * extra.grow(g) : 1);
     const wid = (g: Growth) => g.gillWidth * (extra ? 0.82 : 1);
-    return about(f.root, [{ rotate: deg(rot) }, { scaleX: num(len) }, { scaleY: num(wid) }, { rotate: `${-axis}deg` }]);
+    if (at) return about(f.root, [{ rotate: `${rot(at)}deg` }, { scaleX: len(at) }, { scaleY: wid(at) }, { rotate: `${-axis}deg` }]);
+    const sx = animating ? Animated.multiply(num(len) as Animated.AnimatedInterpolation<number>, stretch as Animated.AnimatedInterpolation<number>) : num(len);
+    return about(f.root, [{ rotate: deg(rot) }, { scaleX: sx }, { scaleY: num(wid) }, { rotate: `${-axis}deg` }]);
+  };
+
+  /** 가닥 하나: 그림 + 아기 때 연한 색 + 진주빛 + 끝의 작은 진주 */
+  const frondLayers = (f: Frond, extra = false) => {
+    const u = [f.tip[0] - f.root[0], f.tip[1] - f.root[1]];
+    const L = Math.hypot(u[0], u[1]) || 1;
+    // 진주는 끝에서 조금 안쪽 (가닥 굵기 안)
+    const cx = f.tip[0] - (u[0] / L) * 13;
+    const cy = f.tip[1] - (u[1] / L) * 13;
+    const R = extra ? 6 : 7.5;
+    const pearlOpacity = animating ? Animated.add(num((g) => g.pearlGill) as Animated.AnimatedInterpolation<number>, shimmer as Animated.AnimatedInterpolation<number>) : B.pearlGill;
+    return (
+      <>
+        <Image source={f.img} style={layer} resizeMode="contain" />
+        <Animated.Image source={f.soft} style={[layer, { opacity: num((g) => g.gillPale) }]} resizeMode="contain" />
+        <Animated.Image source={f.pearl} style={[layer, { opacity: pearlOpacity }]} resizeMode="contain" />
+        <Animated.View style={[layer, { opacity: num((g) => g.pearlTip) }]}>
+          <Svg width={size} height={size} viewBox={`0 0 ${C} ${C}`}>
+            <Circle cx={cx} cy={cy} r={R} fill="#FFFFFF" opacity={0.92} />
+            <Circle cx={cx} cy={cy} r={R} fill="none" stroke="#D9CCF0" strokeWidth={1.6} />
+            <Circle cx={cx - R * 0.32} cy={cy - R * 0.32} r={R * 0.3} fill="#FFFFFF" />
+          </Svg>
+        </Animated.View>
+      </>
+    );
   };
 
   const fronds = art.fronds;
@@ -105,6 +144,8 @@ export function GrowBuddy({
   }, [fronds]);
 
   const figure = about(art.feet, [{ scale: bump }, { scaleX: num((g) => g.size * g.stretchX) }, { scaleY: num((g) => g.size * g.stretchY) }]);
+  const showGhost = animating && B.day > A.day;
+  const ghostFigure = about(art.feet, [{ scaleX: A.size * A.stretchX }, { scaleY: A.size * A.stretchY }]);
   const b = BUDDY[buddy] ?? BUDDY.pink;
 
   return (
@@ -121,19 +162,35 @@ export function GrowBuddy({
         ) : null}
         {extras.map((x) => (
           <Animated.View key={x.key} style={[layer, { opacity: num((g) => (x.grow(g) > 0 ? 1 : 0)), transform: frondStyle(x.f, x) as never }]}>
-            <Image source={x.f.img} style={layer} resizeMode="contain" />
-            <Animated.Image source={x.f.pearl} style={[layer, { opacity: num((g) => g.pearlGill) }]} resizeMode="contain" />
+            {frondLayers(x.f, true)}
           </Animated.View>
         ))}
         {fronds.map((f, i) => (
           <Animated.View key={i} style={[layer, { transform: frondStyle(f) as never }]}>
-            <Image source={f.img} style={layer} resizeMode="contain" />
-            <Animated.Image source={f.pearl} style={[layer, { opacity: animating ? Animated.add(num((g) => g.pearlGill) as Animated.AnimatedInterpolation<number>, shimmer as Animated.AnimatedInterpolation<number>) : B.pearlGill }]} resizeMode="contain" />
+            {frondLayers(f)}
           </Animated.View>
         ))}
         <Image source={art.body} style={layer} resizeMode="contain" />
         <Animated.Image source={art.bodyPearl} style={[layer, { opacity: num((g) => g.pearlBody) }]} resizeMode="contain" />
       </Animated.View>
+      {showGhost ? (
+        <Animated.View
+          style={[layer, { opacity: ghost.interpolate({ inputRange: [0, 0.08, 0.62, 1], outputRange: [0, 0.95, 0.95, 0] }), transform: ghostFigure as never }]}
+        >
+          {extras
+            .filter((x) => x.grow(A) > 0)
+            .map((x) => (
+              <View key={x.key} style={[layer, { transform: frondStyle(x.f, x, A) as never }]}>
+                <Image source={x.f.line} style={layer} resizeMode="contain" />
+              </View>
+            ))}
+          {fronds.map((f, i) => (
+            <View key={i} style={[layer, { transform: frondStyle(f, undefined, A) as never }]}>
+              <Image source={f.line} style={layer} resizeMode="contain" />
+            </View>
+          ))}
+        </Animated.View>
+      ) : null}
     </View>
   );
 }

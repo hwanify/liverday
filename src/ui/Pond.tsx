@@ -112,7 +112,6 @@ export function Pond({
   figure,
   art,
   scene,
-  water,
   radius = 28,
   children,
 }: {
@@ -129,8 +128,6 @@ export function Pond({
   art?: (size: number) => ReactNode;
   /** 물속 물건 층 (수조). 물방울 위, 우파 뒤에 그린다 */
   scene?: ReactNode;
-  /** 물 색을 직접 줄 때 (다크 모드 시안 등). 없으면 낮은 친구 색, 밤은 남색 */
-  water?: { top: string; bottom: string; weed: string; sand: string };
   radius?: number;
   children?: ReactNode;
 }) {
@@ -138,10 +135,10 @@ export function Pond({
   const dark = phase === 'night';
   const W = width;
   const H = height;
-  const top = water?.top ?? (dark ? N.top : buddy.tint);
-  const bottom = water?.bottom ?? (dark ? N.bottom : mix(buddy.tint, buddy.body, 0.42));
-  const weed = water?.weed ?? (dark ? '#4A4F96' : mix(buddy.body, buddy.deep, 0.3));
-  const sand = water?.sand ?? (dark ? '#262A58' : mix(buddy.tint, buddy.body, 0.55));
+  const top = dark ? N.top : buddy.tint;
+  const bottom = dark ? N.bottom : mix(buddy.tint, buddy.body, 0.42);
+  const weed = dark ? '#4A4F96' : mix(buddy.body, buddy.deep, 0.3);
+  const sand = dark ? '#262A58' : mix(buddy.tint, buddy.body, 0.55);
 
   const F = Math.round(Math.min(W * 0.56, H * 0.72));
   const right = Math.round(W * 0.03);

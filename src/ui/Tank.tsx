@@ -13,8 +13,8 @@ const native = Platform.OS !== 'web';
  * 색은 친구 색과 섞어서 수조마다 조금씩 다르고, 밤에는 물빛으로 가라앉는다.
  */
 type Pal = ReturnType<typeof palette>;
-function palette(b: Buddy, dark: boolean, shade: string = N.bottom) {
-  const t = (col: string, k = 0.42) => (dark ? mix(col, shade, k) : col);
+function palette(b: Buddy, dark: boolean) {
+  const t = (col: string, k = 0.42) => (dark ? mix(col, N.bottom, k) : col);
   const rock = mix(b.tint, '#8E8AA4', 0.46);
   return {
     rock: t(rock),
@@ -124,11 +124,11 @@ function ItemArt({ id, p }: { id: Exclude<TankId, 'fish'>; p: Pal }) {
 }
 
 /** 물건을 SVG 하나로 (크기 k배) */
-export function TankItemArt({ id, buddy, k = 1, dark = false, shade }: { id: Exclude<TankId, 'fish'>; buddy: Buddy; k?: number; dark?: boolean; shade?: string }) {
+export function TankItemArt({ id, buddy, k = 1, dark = false }: { id: Exclude<TankId, 'fish'>; buddy: Buddy; k?: number; dark?: boolean }) {
   const [x, y, w, h] = BOX[id];
   return (
     <Svg width={w * k} height={h * k} viewBox={`${x} ${y} ${w} ${h}`}>
-      <ItemArt id={id} p={palette(buddy, dark, shade)} />
+      <ItemArt id={id} p={palette(buddy, dark)} />
     </Svg>
   );
 }
@@ -285,7 +285,6 @@ export function TankLayer({
   kept,
   from,
   delay = 1200,
-  shade,
 }: {
   buddy: Buddy;
   width: number;
@@ -294,11 +293,9 @@ export function TankLayer({
   kept: number;
   from?: number;
   delay?: number;
-  /** 밤에 물건이 가라앉는 물 색 (Pond 의 water.bottom 과 맞춤) */
-  shade?: string;
 }) {
   const dark = phase === 'night';
-  const p = palette(buddy, dark, shade);
+  const p = palette(buddy, dark);
   const k = width / 358;
   const have = new Set(tankAt(kept).map((t) => t.id));
   const fresh = new Set(tankAt(kept).filter((t) => from !== undefined && t.day > from).map((t) => t.id));
@@ -316,7 +313,7 @@ export function TankLayer({
         return (
           <View key={id} style={{ position: 'absolute', left: SPOT[id].x * W - w / 2, top: SPOT[id].y * H - h, width: w, height: h }}>
             <Pop fresh={fresh.has(id)} delay={delay} w={w} h={h}>
-              <TankItemArt id={id} buddy={buddy} k={ks} dark={dark} shade={shade} />
+              <TankItemArt id={id} buddy={buddy} k={ks} dark={dark} />
             </Pop>
           </View>
         );

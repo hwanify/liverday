@@ -15,7 +15,7 @@ import { T } from '../ui/T';
 import { TankGlyph, TankItemArt } from '../ui/Tank';
 import { c, r } from '../ui/tokens';
 
-/** 개발용 시안: 기록 탭 달력 대신 세 가지 (배포 빌드에서는 홈으로) */
+/** 개발용 시안: 기록 탭 '하루 일기'에서 최근 날짜를 눈에 띄게 하는 세 가지 (배포 빌드에서는 홈으로) */
 const b = BUDDY.pink;
 const W = 390;
 const CW = W - 32;
@@ -37,151 +37,31 @@ const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const dow = (d: DateKey) => DOW[fromKey(d).getDay()];
 const md = (d: DateKey) => `${Number(d.slice(5, 7))}.${Number(d.slice(8))}`;
 
-/* ---------- A 이어진 띠 달력 ---------- */
-function Ribbon() {
-  const y = 2026;
-  const m = 12;
-  const lead = new Date(y, m - 1, 1).getDay();
-  const days = new Date(y, m, 0).getDate();
-  const cells: (DateKey | null)[] = Array.from({ length: lead }, () => null);
-  for (let d = 1; d <= days; d++) cells.push(`${y}-${m}-${String(d).padStart(2, '0')}`);
-  while (cells.length % 7) cells.push(null);
-  const rows: (DateKey | null)[][] = [];
-  for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
-  const cw = CW / 7;
-  const monthKept = cells.filter((d) => d && isKept(state(d))).length;
-  const monthSlip = cells.filter((d) => d && state(d) === 'slip').length;
-  return (
-    <View style={{ paddingHorizontal: 16 }}>
-      <View style={st.monthHead}>
-        <View>
-          <T v="title1">12월</T>
-          <T v="callout" color={c.ink2} style={{ marginTop: 2 }}>
-            참은 날 <T v="calloutStrong" color={b.ink}>{monthKept}</T> · 했어 {monthSlip}
-          </T>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          <View style={st.arrowBtn}>
-            <Icon name="chevronLeft" size={20} color={c.ink} />
-          </View>
-          <View style={[st.arrowBtn, { opacity: 0.35 }]}>
-            <Icon name="chevronRight" size={20} color={c.ink} />
-          </View>
-        </View>
-      </View>
-      <View style={{ flexDirection: 'row', marginTop: 18, marginBottom: 4 }}>
-        {DOW.map((d, i) => (
-          <T key={d} v="captionStrong" color={i === 0 ? c.warmInk : c.ink3} align="center" style={{ width: cw }}>
-            {d}
-          </T>
-        ))}
-      </View>
-      {rows.map((row, ri) => {
-        // 한 주 안에서 이어 참은 날은 띠 하나로
-        const runs: [number, number][] = [];
-        let s = -1;
-        row.forEach((d, i) => {
-          const k = !!d && isKept(state(d));
-          if (k && s < 0) s = i;
-          if (!k && s >= 0) {
-            runs.push([s, i - 1]);
-            s = -1;
-          }
-        });
-        if (s >= 0) runs.push([s, 6]);
-        return (
-          <View key={ri} style={{ height: 52, flexDirection: 'row' }}>
-            {runs.map(([a, z]) => (
-              <View key={a} style={{ position: 'absolute', left: a * cw + 3, width: (z - a + 1) * cw - 6, top: 5, height: 42, borderRadius: 21, backgroundColor: b.body }} />
-            ))}
-            {row.map((d, i) => {
-              if (!d) return <View key={i} style={{ width: cw }} />;
-              const s2 = state(d);
-              const n = nth(d);
-              const gift = n ? tankItemOf(n) : undefined;
-              const off = s2 === 'future' || s2 === 'before';
-              return (
-                <View key={i} style={{ width: cw, alignItems: 'center', justifyContent: 'center' }}>
-                  <View
-                    style={[
-                      st.ribbonDay,
-                      s2 === 'slip' && { borderWidth: 1.5, borderColor: '#DADAE2' },
-                      s2 === 'today' && { borderWidth: 1.5, borderColor: b.deep, borderStyle: 'dashed', backgroundColor: c.white },
-                    ]}
-                  >
-                    <T v="calloutStrong" color={off ? c.mute : s2 === 'slip' ? c.ink3 : c.ink}>
-                      {Number(d.slice(8))}
-                    </T>
-                  </View>
-                  {gift ? (
-                    <View style={st.giftBadge}>
-                      <TankGlyph id={gift.id} size={13} color={b.ink} cut={c.white} />
-                    </View>
-                  ) : null}
-                  {LOGS[d]?.memo ? <View style={[st.memoMark, { backgroundColor: s2 === 'slip' ? c.ink3 : b.ink }]} /> : null}
-                </View>
-              );
-            })}
-          </View>
-        );
-      })}
-      <View style={st.legendRow}>
-        <View style={st.legendItem}>
-          <View style={{ width: 22, height: 12, borderRadius: 6, backgroundColor: b.body }} />
-          <T v="caption" color={c.ink3}>
-            이어 참은 날
-          </T>
-        </View>
-        <View style={st.legendItem}>
-          <View style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: '#DADAE2' }} />
-          <T v="caption" color={c.ink3}>
-            했어
-          </T>
-        </View>
-        <View style={st.legendItem}>
-          <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: b.ink }} />
-          <T v="caption" color={c.ink3}>
-            메모
-          </T>
-        </View>
-      </View>
-      <View style={st.memoCard}>
-        {[addDays(TODAY, -2), addDays(TODAY, -4)].map((d, i) => (
-          <View key={d} style={[st.memoLine, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }]}>
-            <View style={[st.memoDate, { backgroundColor: state(d) === 'slip' ? c.fill : b.tint }]}>
-              <T v="captionStrong" color={state(d) === 'slip' ? c.ink2 : b.ink}>
-                {md(d)}
-              </T>
-            </View>
-            <T v="callout" style={{ flex: 1 }}>
-              {LOGS[d]?.memo}
-            </T>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
+const rel = (d: DateKey) => {
+  const n = diffDays(d, TODAY);
+  return n === 0 ? '오늘' : n === 1 ? '어제' : n === 2 ? '그저께' : n < 7 ? `${n}일 전` : null;
+};
 
-/* ---------- B 하루 일기 ---------- */
-type Item = { kind: 'today' } | { kind: 'day'; d: DateKey } | { kind: 'run'; from: DateKey; to: DateKey } | { kind: 'month'; label: string };
-function diaryItems(): Item[] {
-  const out: Item[] = [{ kind: 'today' }];
+/** 오늘부터 (또는 from 부터) 거꾸로: 그냥 지나간 날은 묶는다 */
+type Item = { kind: 'day'; d: DateKey } | { kind: 'run'; from: DateKey; to: DateKey } | { kind: 'month'; label: string };
+function diaryItems(start: DateKey, keepRecent = 0): Item[] {
+  const out: Item[] = [];
   let run: DateKey[] = [];
-  let month = TODAY.slice(5, 7);
+  let month = start.slice(5, 7);
   const flush = () => {
     if (run.length === 1) out.push({ kind: 'day', d: run[0] });
     else if (run.length > 1) out.push({ kind: 'run', from: run[run.length - 1], to: run[0] });
     run = [];
   };
-  for (let d = addDays(TODAY, -1); diffDays(HABIT.startDate, d) >= 0; d = addDays(d, -1)) {
+  for (let d = start; diffDays(HABIT.startDate, d) >= 0; d = addDays(d, -1)) {
     if (d.slice(5, 7) !== month) {
       flush();
       month = d.slice(5, 7);
       out.push({ kind: 'month', label: `${Number(month)}월` });
     }
-    const s = state(d);
-    const plain = isKept(s) && !LOGS[d]?.memo && !tankItemOf(nth(d));
+    const st2 = state(d);
+    const recent = diffDays(d, TODAY) < keepRecent;
+    const plain = !recent && isKept(st2) && !LOGS[d]?.memo && !tankItemOf(nth(d));
     if (plain) run.push(d);
     else {
       flush();
@@ -192,11 +72,11 @@ function diaryItems(): Item[] {
   return out;
 }
 
-function Node({ kind }: { kind: 'kept' | 'slip' | 'today' }) {
+function Node({ kind, size = 14 }: { kind: 'kept' | 'slip' | 'today'; size?: number }) {
   return (
     <View
       style={[
-        st.node,
+        { width: size, height: size, borderRadius: size / 2 },
         kind === 'kept' && { backgroundColor: b.deep },
         kind === 'slip' && { backgroundColor: c.white, borderWidth: 2, borderColor: '#CFCFD8' },
         kind === 'today' && { backgroundColor: c.white, borderWidth: 2, borderColor: b.deep, borderStyle: 'dashed' },
@@ -205,87 +85,65 @@ function Node({ kind }: { kind: 'kept' | 'slip' | 'today' }) {
   );
 }
 
-function Diary() {
-  const items = diaryItems().slice(0, 9);
+/** 그날 내용: 상태 · 메모 · 선물 */
+function DayBody({ d, big }: { d: DateKey; big?: boolean }) {
+  const s = state(d);
+  const n = nth(d);
+  const gift = n ? tankItemOf(n) : undefined;
+  if (s === 'today')
+    return (
+      <>
+        <T v={big ? 'bodyStrong' : 'calloutStrong'}>아직 기록 전이에요</T>
+        <TodayButtons />
+      </>
+    );
   return (
-    <View style={{ paddingHorizontal: 16 }}>
-      <View style={st.monthHead}>
-        <View>
-          <T v="title1">12월</T>
-          <T v="callout" color={c.ink2} style={{ marginTop: 2 }}>
-            지금까지 이야기
-          </T>
+    <>
+      <T v={big ? 'bodyStrong' : 'calloutStrong'}>{isKept(s) ? `참았어 · ${n}일째` : '했어'}</T>
+      {s === 'slip' ? (
+        <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
+          괜찮아요. 이날 칸만 비었어요
+        </T>
+      ) : null}
+      {LOGS[d]?.memo ? (
+        <View style={st.bubble}>
+          <T v="callout">{LOGS[d]?.memo}</T>
         </View>
+      ) : null}
+      {gift ? (
+        <View style={[st.gift, { backgroundColor: b.tint }]}>
+          {gift.id === 'fish' ? <TankGlyph id="fish" size={26} color={b.deep} /> : <TankItemArt id={gift.id} buddy={b} k={0.9} />}
+          <T v="captionStrong" color={b.ink} style={{ flex: 1 }}>
+            {gift.head}
+          </T>
+          <GrowBuddy buddy="pink" day={n} size={40} />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+function TodayButtons({ wide }: { wide?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, marginTop: wide ? 14 : 8 }}>
+      <View style={[wide ? st.bigBtn : st.chipBtn, { backgroundColor: wide ? c.white : c.fill, flex: wide ? 1 : undefined }]}>
+        <T v={wide ? 'bodyStrong' : 'captionStrong'}>했어</T>
       </View>
-      <View style={{ marginTop: 14 }}>
-        <View style={st.rail} />
-        {items.map((it, i) => {
-          if (it.kind === 'month')
-            return (
-              <View key={i} style={{ paddingLeft: 64, paddingVertical: 8 }}>
-                <T v="captionStrong" color={c.ink3}>
-                  {it.label}
-                </T>
-              </View>
-            );
-          if (it.kind === 'today')
-            return (
-              <Line key={i} left={<DateCol d={TODAY} />} node={<Node kind="today" />}>
-                <T v="calloutStrong">오늘</T>
-                <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
-                  아직 기록 전이에요
-                </T>
-                <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-                  <View style={[st.chipBtn, { backgroundColor: c.fill }]}>
-                    <T v="captionStrong">했어</T>
-                  </View>
-                  <View style={[st.chipBtn, { backgroundColor: c.brand }]}>
-                    <T v="captionStrong" color={c.white}>
-                      참았어
-                    </T>
-                  </View>
-                </View>
-              </Line>
-            );
-          if (it.kind === 'run')
-            return (
-              <Line key={i} left={<DateCol d={it.to} to={it.from} />} node={<Node kind="kept" />}>
-                <T v="calloutStrong">{diffDays(it.from, it.to) + 1}일 내리 참았어요</T>
-                <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
-                  {nth(it.from)}~{nth(it.to)}일째
-                </T>
-              </Line>
-            );
-          const d = it.d;
-          const s = state(d);
-          const n = nth(d);
-          const gift = n ? tankItemOf(n) : undefined;
-          return (
-            <Line key={i} left={<DateCol d={d} />} node={<Node kind={isKept(s) ? 'kept' : 'slip'} />}>
-              <T v="calloutStrong">{isKept(s) ? `참았어 · ${n}일째` : '했어'}</T>
-              {s === 'slip' ? (
-                <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
-                  괜찮아요. 이날 칸만 비었어요
-                </T>
-              ) : null}
-              {LOGS[d]?.memo ? (
-                <View style={st.bubble}>
-                  <T v="callout">{LOGS[d]?.memo}</T>
-                </View>
-              ) : null}
-              {gift ? (
-                <View style={[st.gift, { backgroundColor: b.tint }]}>
-                  {gift.id === 'fish' ? <TankGlyph id="fish" size={26} color={b.deep} /> : <TankItemArt id={gift.id} buddy={b} k={0.9} />}
-                  <T v="captionStrong" color={b.ink} style={{ flex: 1 }}>
-                    {gift.head}
-                  </T>
-                  <GrowBuddy buddy="pink" day={n} size={40} />
-                </View>
-              ) : null}
-            </Line>
-          );
-        })}
+      <View style={[wide ? st.bigBtn : st.chipBtn, { backgroundColor: c.brand, flex: wide ? 2 : undefined }]}>
+        <T v={wide ? 'bodyStrong' : 'captionStrong'} color={c.white}>
+          {wide ? '오늘도 참았어' : '참았어'}
+        </T>
       </View>
+    </View>
+  );
+}
+
+function Line({ left, node, children, band }: { left: ReactNode; node: ReactNode; children: ReactNode; band?: string }) {
+  return (
+    <View style={[{ flexDirection: 'row', gap: 14, paddingVertical: 10 }, band ? { backgroundColor: band, borderRadius: 20, marginHorizontal: -10, paddingHorizontal: 10 } : null]}>
+      {left}
+      <View style={{ width: 18, alignItems: 'center', paddingTop: 4 }}>{node}</View>
+      <View style={{ flex: 1 }}>{children}</View>
     </View>
   );
 }
@@ -303,127 +161,188 @@ function DateCol({ d, to }: { d: DateKey; to?: DateKey }) {
   );
 }
 
-function Line({ left, node, children }: { left: ReactNode; node: ReactNode; children: ReactNode }) {
+function Timeline({ items, left = 48 }: { items: Item[]; left?: number }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 14, paddingVertical: 10 }}>
-      {left}
-      <View style={{ width: 16, alignItems: 'center', paddingTop: 4 }}>{node}</View>
-      <View style={{ flex: 1 }}>{children}</View>
+    <View>
+      <View style={[st.rail, { left: left + 14 + 8 }]} />
+      {items.map((it, i) => {
+        if (it.kind === 'month')
+          return (
+            <View key={i} style={{ paddingLeft: left + 18, paddingVertical: 8 }}>
+              <T v="captionStrong" color={c.ink3}>
+                {it.label}
+              </T>
+            </View>
+          );
+        if (it.kind === 'run')
+          return (
+            <Line key={i} left={<DateCol d={it.to} to={it.from} />} node={<Node kind="kept" />}>
+              <T v="calloutStrong">{diffDays(it.from, it.to) + 1}일 내리 참았어요</T>
+              <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
+                {nth(it.from)}~{nth(it.to)}일째
+              </T>
+            </Line>
+          );
+        return (
+          <Line key={i} left={<DateCol d={it.d} />} node={<Node kind={isKept(state(it.d)) ? 'kept' : state(it.d) === 'today' ? 'today' : 'slip'} />}>
+            <DayBody d={it.d} />
+          </Line>
+        );
+      })}
     </View>
   );
 }
 
-/* ---------- C 날짜 줄 + 그날 카드 ---------- */
-function Strip() {
-  const sel = addDays(TODAY, -2);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(TODAY, i - 6));
-  const n = nth(sel);
-  // 한 달 한눈에: 작은 점
-  const lead = new Date(2026, 11, 1).getDay();
-  const dots: (DateKey | null)[] = Array.from({ length: lead }, () => null);
-  for (let d = 1; d <= 31; d++) dots.push(`2026-12-${String(d).padStart(2, '0')}`);
+/* ---------- B1 오늘·어제는 큰 카드 ---------- */
+function Cards() {
+  const y = addDays(TODAY, -1);
   return (
     <View style={{ paddingHorizontal: 16 }}>
-      <View style={[st.monthHead, { alignItems: 'center' }]}>
-        <T v="title2">12월 2주</T>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          <View style={st.arrowBtn}>
-            <Icon name="chevronLeft" size={20} color={c.ink} />
-          </View>
-          <View style={[st.arrowBtn, { opacity: 0.35 }]}>
-            <Icon name="chevronRight" size={20} color={c.ink} />
-          </View>
-        </View>
-      </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
-        {days.map((d) => {
-          const s = state(d);
-          const on = d === sel;
-          return (
-            <View key={d} style={[st.pill, on && { backgroundColor: c.brand }]}>
-              <T v="caption" color={on ? 'rgba(255,255,255,0.7)' : c.ink3}>
-                {dow(d)}
-              </T>
-              <T v="bodyStrong" color={on ? c.white : c.ink} style={{ marginTop: 2 }}>
-                {Number(d.slice(8))}
-              </T>
-              <View
-                style={[
-                  st.pillDot,
-                  isKept(s) && { backgroundColor: on ? b.body : b.deep },
-                  s === 'slip' && { borderWidth: 1.5, borderColor: on ? 'rgba(255,255,255,0.6)' : '#CFCFD8' },
-                  s === 'today' && { borderWidth: 1.5, borderColor: b.deep, borderStyle: 'dashed' },
-                ]}
-              />
-            </View>
-          );
-        })}
-      </View>
-
-      <View style={st.dayCard}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={[st.dayArt, { backgroundColor: b.tint }]}>
-            <GrowBuddy buddy="pink" day={n} size={64} />
-          </View>
+      <View style={[st.todayCard, { backgroundColor: b.tint }]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
-            <T v="title3">12월 {Number(sel.slice(8))}일 {dow(sel)}요일</T>
-            <T v="caption" color={b.ink} style={{ marginTop: 2 }}>
-              {n}일째 참은 날
+            <T v="title1" color={b.ink}>
+              오늘
+            </T>
+            <T v="callout" color={c.ink2} style={{ marginTop: 2 }}>
+              12월 10일 목요일 · 아직 기록 전
             </T>
           </View>
-        </View>
-        <View style={st.segment}>
-          <View style={st.segItem}>
-            <T v="calloutStrong" color={c.ink2}>
-              했어
-            </T>
-          </View>
-          <View style={[st.segItem, { backgroundColor: c.white, boxShadow: '0 1px 4px rgba(24,24,40,0.12)' }]}>
-            <Icon name="check" size={16} color={b.ink} stroke={2.6} />
-            <T v="calloutStrong" color={b.ink}>
-              참았어
-            </T>
+          <View style={st.todayArt}>
+            <GrowBuddy buddy="pink" day={nth(y)} size={62} />
           </View>
         </View>
-        <View style={st.memoField}>
-          <Icon name="pencil" size={16} color={c.ink3} />
-          <T v="callout" style={{ flex: 1 }}>
-            {LOGS[sel]?.memo}
-          </T>
-        </View>
-        <View style={st.noteRow}>
-          <Icon name="sparkle" size={14} color={b.ink} stroke={2} />
-          <T v="caption" color={c.ink2}>
-            이날 우파: {growthNote(n, 'pink')}
-          </T>
-        </View>
+        <TodayButtons wide />
       </View>
-
-      <View style={st.mini}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <T v="calloutStrong">12월 한눈에</T>
-          <T v="caption" color={c.ink3}>
-            참은 날 8 · 했어 1
+      <View style={st.yCard}>
+        <View style={[st.check, { backgroundColor: b.deep }]}>
+          <Icon name="check" size={16} color={c.white} stroke={2.6} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <T v="title3">어제</T>
+          <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
+            12월 {Number(y.slice(8))}일 {dow(y)}요일 · 참았어 {nth(y)}일째
           </T>
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, gap: 6 }}>
-          {dots.map((d, i) => {
-            const s = d ? state(d) : null;
+        <T v="captionStrong" color={c.ink3}>
+          메모 +
+        </T>
+      </View>
+      <T v="captionStrong" color={c.ink3} style={{ marginTop: 22, marginBottom: 4 }}>
+        지난 날
+      </T>
+      <Timeline items={diaryItems(addDays(TODAY, -2)).slice(0, 6)} />
+    </View>
+  );
+}
+
+/* ---------- B2 최근 7일 줄 ---------- */
+function Week() {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(TODAY, i - 6));
+  const kept = days.filter((d) => isKept(state(d))).length;
+  const cw = (CW - 28) / 7;
+  return (
+    <View style={{ paddingHorizontal: 16 }}>
+      <View style={st.weekCard}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <T v="title3">최근 7일</T>
+          <T v="callout" color={c.ink2}>
+            <T v="calloutStrong" color={b.ink}>
+              {kept}일
+            </T>{' '}
+            참았어요
+          </T>
+        </View>
+        <View style={{ flexDirection: 'row', marginTop: 14 }}>
+          {/* 이어 참은 날 사이 띠: 동그라미 뒤에 */}
+          {days.map((d, i) =>
+            i > 0 && isKept(state(days[i - 1])) && isKept(state(d)) ? (
+              <View key={`bar${d}`} style={{ position: 'absolute', top: 38, left: (i - 0.5) * cw, width: cw, height: 8, backgroundColor: b.body }} />
+            ) : null,
+          )}
+          {days.map((d) => {
+            const s = state(d);
             return (
-              <View
-                key={i}
-                style={[
-                  st.miniDot,
-                  !d && { backgroundColor: 'transparent' },
-                  s && isKept(s) && { backgroundColor: b.body },
-                  s === 'slip' && { backgroundColor: c.white, borderWidth: 1.5, borderColor: '#CFCFD8' },
-                  s === 'today' && { backgroundColor: c.white, borderWidth: 1.5, borderColor: b.deep, borderStyle: 'dashed' },
-                  d === sel && { borderWidth: 2, borderColor: c.ink },
-                ]}
-              />
+              <View key={d} style={{ width: cw, alignItems: 'center' }}>
+                <T v="captionStrong" color={s === 'today' ? b.ink : c.ink3} style={{ height: 20 }}>
+                  {s === 'today' ? '오늘' : dow(d)}
+                </T>
+                <View
+                  style={[
+                    st.weekDot,
+                    isKept(s) && { backgroundColor: b.body },
+                    s === 'slip' && { backgroundColor: c.white, borderWidth: 2, borderColor: '#D6D6DE' },
+                    s === 'today' && { backgroundColor: c.white, borderWidth: 2, borderColor: b.deep, borderStyle: 'dashed', width: 46, height: 46, borderRadius: 23 },
+                  ]}
+                >
+                  <T v="calloutStrong" color={s === 'slip' ? c.ink3 : c.ink}>
+                    {Number(d.slice(8))}
+                  </T>
+                </View>
+                {LOGS[d]?.memo ? <View style={[st.memoMark, { backgroundColor: b.ink }]} /> : <View style={{ height: 11 }} />}
+              </View>
             );
           })}
         </View>
+      </View>
+      <View style={{ height: 14 }} />
+      <Timeline items={diaryItems(TODAY).slice(0, 6)} />
+    </View>
+  );
+}
+
+/* ---------- B3 가까울수록 크게 ---------- */
+function Near() {
+  const items = diaryItems(TODAY, 3).slice(0, 8);
+  return (
+    <View style={{ paddingHorizontal: 16 }}>
+      <View>
+        <View style={[st.rail, { left: 64 + 14 + 8 }]} />
+        {items.map((it, i) => {
+          if (it.kind === 'month')
+            return (
+              <View key={i} style={{ paddingLeft: 64 + 18, paddingVertical: 8 }}>
+                <T v="captionStrong" color={c.ink3}>
+                  {it.label}
+                </T>
+              </View>
+            );
+          if (it.kind === 'run')
+            return (
+              <View key={i} style={{ opacity: 0.6 }}>
+                <Line left={<View style={{ width: 64, alignItems: 'flex-end' }}><DateCol d={it.to} to={it.from} /></View>} node={<Node kind="kept" size={12} />}>
+                  <T v="calloutStrong">{diffDays(it.from, it.to) + 1}일 내리 참았어요</T>
+                </Line>
+              </View>
+            );
+          const d = it.d;
+          const ago = diffDays(d, TODAY);
+          const label = rel(d);
+          const s = state(d);
+          const near = ago <= 1;
+          return (
+            <View key={i} style={{ opacity: ago < 7 ? 1 : 0.6 }}>
+              <Line
+                band={ago === 0 ? b.tint : undefined}
+                left={
+                  <View style={{ width: 64, alignItems: 'flex-end' }}>
+                    <T v={ago === 0 ? 'title1' : ago === 1 ? 'title2' : 'calloutStrong'} color={ago === 0 ? b.ink : c.ink}>
+                      {label ?? Number(d.slice(8))}
+                    </T>
+                    <T v="caption" color={c.ink3}>
+                      {Number(d.slice(5, 7))}.{Number(d.slice(8))} {dow(d)}
+                    </T>
+                  </View>
+                }
+                node={<Node kind={isKept(s) ? 'kept' : s === 'today' ? 'today' : 'slip'} size={ago === 0 ? 20 : ago === 1 ? 16 : 13} />}
+              >
+                <View style={{ paddingTop: near ? 6 : 0 }}>
+                  <DayBody d={d} big={near} />
+                </View>
+              </Line>
+            </View>
+          );
+        })}
       </View>
     </View>
   );
@@ -464,14 +383,14 @@ export default function RecordsLab() {
   if (!__DEV__) return <Redirect href="/" />;
   return (
     <ScrollView horizontal contentContainerStyle={{ padding: 16, gap: 18, backgroundColor: '#E9E9EF', alignItems: 'flex-start' }}>
-      <Frame title="A 이어진 띠 달력" sub="이어 참은 날이 띠 하나로, 선물 날·메모 표시">
-        <Ribbon />
+      <Frame title="B1 오늘·어제는 큰 카드" sub="오늘은 바로 누르는 큰 카드, 어제도 한 줄 카드로">
+        <Cards />
       </Frame>
-      <Frame title="B 하루 일기" sub="날짜를 이야기처럼, 그냥 지나간 날은 묶어서">
-        <Diary />
+      <Frame title="B2 최근 7일 줄" sub="맨 위에 한 주를 크게, 이어 참은 날은 이어서">
+        <Week />
       </Frame>
-      <Frame title="C 날짜 줄 + 그날 카드" sub="한 주를 넘기고, 고른 날을 바로 고쳐요">
-        <Strip />
+      <Frame title="B3 가까울수록 크게" sub="오늘·어제·그저께로 부르고, 지난 날은 작고 흐리게">
+        <Near />
       </Frame>
     </ScrollView>
   );
@@ -479,29 +398,16 @@ export default function RecordsLab() {
 
 const st = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingLeft: 6, paddingRight: 12, borderRadius: 19, borderWidth: 1.5 },
-  monthHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  arrowBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' },
-  ribbonDay: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  giftBadge: { position: 'absolute', top: 0, right: 2, width: 19, height: 19, borderRadius: 10, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(24,24,40,0.15)' },
-  memoMark: { position: 'absolute', bottom: 9, width: 5, height: 5, borderRadius: 3 },
-  legendRow: { flexDirection: 'row', gap: 16, marginTop: 10, justifyContent: 'center' },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  memoCard: { marginTop: 18, borderRadius: r.lg, borderWidth: 1, borderColor: c.line, paddingHorizontal: 14 },
-  memoLine: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
-  memoDate: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  rail: { position: 'absolute', left: 48 + 14 + 7, top: 18, bottom: 18, width: 2, backgroundColor: c.fill },
-  node: { width: 14, height: 14, borderRadius: 7 },
+  rail: { position: 'absolute', top: 18, bottom: 18, width: 2, backgroundColor: c.fill },
   chipBtn: { paddingHorizontal: 14, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  bigBtn: { height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   bubble: { marginTop: 8, alignSelf: 'flex-start', backgroundColor: c.fill, borderRadius: 14, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 8 },
   gift: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingLeft: 10, paddingRight: 6, paddingVertical: 4 },
-  pill: { width: 46, height: 76, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  pillDot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
-  dayCard: { marginTop: 16, borderRadius: r.xl, borderWidth: 1, borderColor: c.line, padding: 16 },
-  dayArt: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  segment: { flexDirection: 'row', marginTop: 14, backgroundColor: c.fill, borderRadius: 14, padding: 4 },
-  segItem: { flex: 1, height: 40, borderRadius: 11, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
-  memoField: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, backgroundColor: c.fill, borderRadius: 12, paddingHorizontal: 12, height: 46 },
-  noteRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
-  mini: { marginTop: 16, borderRadius: r.lg, backgroundColor: c.fill, padding: 14 },
-  miniDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: '#E4E4EA' },
+  todayCard: { borderRadius: r.xl, padding: 18 },
+  todayArt: { width: 66, height: 66, borderRadius: 33, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  yCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10, borderRadius: r.lg, borderWidth: 1, borderColor: c.line, paddingHorizontal: 14, paddingVertical: 14 },
+  check: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  weekCard: { borderRadius: r.xl, borderWidth: 1, borderColor: c.line, padding: 14 },
+  weekDot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fill, marginTop: 2 },
+  memoMark: { width: 5, height: 5, borderRadius: 3, marginTop: 6 },
 });

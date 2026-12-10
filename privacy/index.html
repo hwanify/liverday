@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보처리방침 · 간쉬는날</title>
+<meta name="theme-color" content="#FFE6DD">
+<link rel="icon" href="../favicon.ico">
+<style>
+  body { margin: 0; background: #FFF8F5; color: #1F1B2D; font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 56px; }
+  .brand { color: #FF5D4F; font-weight: 800; font-size: 14px; text-decoration: none; }
+  h1 { font-size: 26px; margin: 8px 0 6px; }
+  .intro { color: #6D6880; margin: 0 0 18px; }
+  .summary { background: #fff; border-radius: 20px; padding: 16px 20px; margin: 0; list-style: none; box-shadow: 0 6px 20px rgba(80,40,30,.06); }
+  .summary li { position: relative; padding-left: 16px; font-weight: 700; margin: 6px 0; }
+  .summary li::before { content: ""; position: absolute; left: 0; top: .7em; width: 6px; height: 6px; border-radius: 3px; background: #20B486; }
+  h2 { font-size: 16.5px; margin: 28px 0 6px; }
+  p { color: #4A4558; margin: 6px 0; }
+  .meta { color: #A7A2B4; font-size: 13px; }
+  nav { margin-top: 32px; display: flex; gap: 16px; }
+  nav a { color: #7466F0; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="../">간쉬는날</a>
+  <h1>개인정보처리방침</h1>
+  <p class="intro">간쉬는날은 회원가입이 없고, 기록을 서버에 모으지 않아요. 어떤 정보가 어디에 있는지 있는 그대로 적었어요.</p>
+  <ul class="summary">
+    <li>회원가입·로그인이 없어요.</li>
+    <li>기록은 이 기기 안에만 저장돼요. 개발자도 볼 수 없어요.</li>
+    <li>광고·분석 도구를 쓰지 않아요.</li>
+    <li>간 대리 코치를 쓸 때만 대화가 서버를 거쳐 AI로 가고, 서버는 대화를 저장하지 않아요.</li>
+  </ul>
+  <h2>1. 기기 안에만 저장하는 정보</h2>
+  <p>시작한 날, 일주일 평균 음주량, 한 번 마실 때 쓰는 돈, 날짜별 기록(마셨는지·기분·메모), 칭찬 도장, 코치 대화(최근 40개), 알림 설정.</p>
+  <p>이 정보는 휴대폰(앱) 또는 브라우저(웹)의 저장 공간에만 있고, 개발자를 포함해 누구에게도 보내지 않아요. 백업 파일은 직접 &#39;백업 저장&#39;을 눌렀을 때만 만들어져요.</p>
+  <h2>2. 간 대리 코치를 쓸 때</h2>
+  <p>메시지를 보내면 최근 대화(최대 10개)와 요약 숫자(연속 쉰 날, 쉰 날 수, 해장 모드 여부, 간 단계)가 코치 서버(Cloudflare Workers)로 가고, 서버는 답을 만들기 위해 이를 AI 제공사(Anthropic)에 전달해요. 메모·기분 기록·술값은 보내지 않아요.</p>
+  <p>코치 서버는 대화 내용을 저장하지 않아요. 지나친 사용을 막기 위해 접속 IP 주소로 사용 횟수를 세고, 이 기록은 26시간 안에 자동으로 지워져요.</p>
+  <p>AI 제공사는 받은 내용을 자사의 상업용 이용 정책에 따라 처리해요.</p>
+  <p>위기와 관련된 말이 들어간 메시지는 서버로 보내지 않고, 기기에서 바로 상담 전화를 안내해요.</p>
+  <h2>3. 결제 (앱 버전)</h2>
+  <p>결제는 App Store·Google Play가 처리하고, 카드 정보는 개발자에게 오지 않아요.</p>
+  <p>구독 상태를 확인하려고 RevenueCat이 익명 사용자 ID와 구매 기록을 처리해요. 이름·이메일 같은 정보는 보내지 않아요.</p>
+  <h2>4. 알림 (앱 버전)</h2>
+  <p>알림은 기기 안에서 예약돼요. 서버나 푸시 토큰을 쓰지 않아요. 끄면 예약도 지워져요.</p>
+  <h2>5. 웹 버전</h2>
+  <p>웹 버전은 GitHub Pages에서 제공돼요. GitHub가 서비스 운영과 보안을 위해 접속 기록(IP 주소 등)을 처리할 수 있으며, 개발자는 이 기록을 받지 않아요.</p>
+  <h2>6. 기록 지우기</h2>
+  <p>앱의 &#39;나 → 백업 · 모든 기록 지우기&#39;에서 언제든 모두 지울 수 있어요. 앱을 지우거나 브라우저 데이터를 지워도 함께 사라져요. 서버에는 남는 기록이 없어요.</p>
+  <h2>7. 이용 대상</h2>
+  <p>간쉬는날은 만 19세 이상을 위한 서비스예요.</p>
+  <h2>8. 바뀔 때</h2>
+  <p>이 방침이 바뀌면 앱과 이 페이지에 바뀐 날짜와 함께 알려드려요.</p>
+  <h2>문의</h2>
+  <p>문의는 앱 스토어 페이지의 개발자 연락처로 보내 주세요.</p>
+  <p class="meta">시행일 2026-12-06</p>
+  <nav><a href="../terms/">이용약관</a><a href="../">앱 열기</a></nav>
+</main>
+</body>
+</html>

@@ -60,7 +60,7 @@ function palette(b: Buddy, dark: boolean) {
 }
 
 /** 별 모양 (뾰족 n개) */
-function starPath(cx: number, cy: number, R: number, r: number, n = 5) {
+export function starPath(cx: number, cy: number, R: number, r: number, n = 5) {
   const pts: string[] = [];
   for (let i = 0; i < n * 2; i++) {
     const a = (Math.PI / n) * i - Math.PI / 2;
@@ -479,7 +479,7 @@ function Bob({ x, y, amp, dur, tilt = 0, children }: { x: number; y: number; amp
  * 우파(오른쪽)와 숫자(왼쪽 위)를 피해 왼쪽 아래에 앞뒤 두 줄 + 오른쪽 구석 하나.
  * 어느 물건이 어디 갈지는 core/tank.ts 가 크기 순으로 정한다 (ROOMY).
  */
-const SLOT: { x: number; y: number; max: number }[] = [
+export const SLOT: { x: number; y: number; max: number }[] = [
   { x: 0.11, y: 0.976, max: 0.19 },
   { x: 0.45, y: 0.925, max: 0.22 },
   { x: 0.27, y: 0.978, max: 0.18 },
@@ -767,5 +767,61 @@ export function TankGlyph({ id, size = 20, color, cut }: { id: TankId | 'gift'; 
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {body}
     </Svg>
+  );
+}
+
+/** 반짝 하나: 4갈래 별이 켜졌다 꺼졌다 */
+function Twinkle({ x, y, size, delay, color }: { x: number; y: number; size: number; delay: number; color: string }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(delay),
+        Animated.timing(v, { toValue: 1, duration: 600, easing: Easing.out(Easing.quad), useNativeDriver: native }),
+        Animated.timing(v, { toValue: 0, duration: 700, easing: Easing.in(Easing.quad), useNativeDriver: native }),
+        Animated.delay(900 - (delay % 900)),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [v, delay]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: x - size / 2,
+        top: y - size / 2,
+        opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }),
+        transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '45deg'] }) }],
+      }}
+    >
+      <Svg width={size} height={size} viewBox="-10 -10 20 20">
+        <Path d={starPath(0, 0, 10, 2.6, 4)} fill={color} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+const AROUND: [number, number, number][] = [
+  [-0.1, 0.12, 1],
+  [1.08, 0.28, 0.85],
+  [0.8, -0.16, 1.2],
+  [0.2, -0.2, 0.75],
+  [1.04, 0.86, 0.7],
+  [-0.08, 0.8, 0.65],
+  [0.5, -0.3, 0.6],
+];
+
+/** 아주 희귀 물건 둘레의 반짝이 + 은은한 금빛 */
+export function Sparkles({ w, h, k = 1, halo = true, color = '#FFC93D' }: { w: number; h: number; k?: number; halo?: boolean; color?: string }) {
+  const R = Math.max(w, h) * 1.45;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }}>
+      {halo ? <View style={{ position: 'absolute', left: w / 2 - R / 2, top: h * 0.55 - R / 2, width: R, height: R, borderRadius: R / 2, backgroundColor: 'rgba(255,206,84,0.34)' }} /> : null}
+      {AROUND.map(([x, y, s], i) => (
+        <Twinkle key={i} x={x * w} y={y * h} size={19 * k * s} delay={i * 290} color={i % 3 === 2 ? '#FFFFFF' : color} />
+      ))}
+    </View>
   );
 }

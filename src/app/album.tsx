@@ -2,6 +2,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { keptDates } from '../core/garlic';
+import { tankItemOf } from '../core/tank';
 import { GROW_DAYS, GROW_KEYS, growthNote, keyPreview } from '../core/growth';
 import { formatKorean } from '../lib/date';
 import { useStore } from '../state/Store';
@@ -12,6 +13,7 @@ import { Icon } from '../ui/Icon';
 import { Page } from '../ui/Page';
 import { Pearl } from '../ui/Pearl';
 import { T } from '../ui/T';
+import { TankGlyph } from '../ui/Tank';
 import { c, MAX_W, r } from '../ui/tokens';
 
 /**
@@ -165,7 +167,7 @@ export default function Album() {
                   {got ? dateOf(k) : `앞으로 ${k - st.garlic}일`}
                 </T>
               </View>
-              {got ? <Pearl size={18} /> : null}
+              {got && tankItemOf(k) ? <TankGlyph id={tankItemOf(k)!.id} size={20} color={b.deep} cut={c.white} /> : null}
             </Pressable>
           );
         })}
@@ -196,7 +198,7 @@ function Step({ icon, label, off, onPress }: { icon: 'chevronLeft' | 'chevronRig
   );
 }
 
-/** 1~100일 막대: 지금까지 자란 곳만 고를 수 있고, 진주 날에 작은 점 */
+/** 1~100일 막대: 지금까지 자란 곳만 고를 수 있고, 특별한 날에 작은 점 */
 function Scrub({ width, reached, sel, color, onPick }: { width: number; reached: number; sel: number; color: string; onPick: (n: number) => void }) {
   const W = width;
   const at = (x: number) => Math.max(1, Math.min(reached, Math.round((x / W) * (GROW_DAYS - 1)) + 1));

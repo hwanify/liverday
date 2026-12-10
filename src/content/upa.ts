@@ -23,7 +23,7 @@ export function upaSays(st: HabitStats, kind: HabitKind, phase: Phase): { pose: 
   }
   if (st.comfort && st.pending) return { pose: 'hello', line: '어제는 어제야. 오늘 칸 채워 볼까?' };
   if (st.todayMark === 'kept') {
-    if (isGold(st.garlic)) return { pose: 'pose', line: '진주 받았다! 대단해' };
+    if (isGold(st.garlic)) return { pose: 'pose', line: '수조에 선물이 생겼어!' };
     if (phase === 'night') return { pose: 'pose', line: '오늘도 수고했어. 잘 자' };
     return { pose: 'pose', line: pick(KEPT, st.today) };
   }

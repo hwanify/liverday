@@ -3,6 +3,7 @@
 - 기준 기획: docs/v5/DESIGN.md (우파 친구 4마리 · 100칸 · 진주 · 여러 습관) + 규칙은 docs/v4/PLAN.md. 할 일 목록: docs/ROADMAP.md.
 - 다음 기획(수조·아가미, 회복): docs/v6/PLAN.md — 수조·아가미 빛은 참은 날 수로만 정해서 절대 나빠지지 않게.
 - 우파 100일 성장(v7): docs/v7/GROWTH.md — 모습은 참은 날 합계만의 순수 함수(growthAt). 그림 층은 scripts/axo-grow.py 로만 다시 만든다.
+- 우파의 수조(v8, 진주 대신): docs/v8/TANK.md — 선물 날마다 수조 물건(tankAt), 직접 그린 SVG. 한 번 생긴 물건은 안 사라진다.
 - 사용자는 휴대폰으로만 개발/테스트한다. 결과는 배포 URL(https://hwanify.github.io/liverday/)로 확인.
 - 설명은 짧게. 단계마다 작게 커밋 + 배포 URL + '폰에서 확인할 것' 3줄 + 화면 캡처 PNG(SendUserFile). 아티팩트는 사용자가 못 연다.
 - 웹에서도 똑같이 동작하는 라이브러리만. 카메라·마이크·센서 금지.

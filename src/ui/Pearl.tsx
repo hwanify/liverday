@@ -1,7 +1,7 @@
 import Svg, { Circle, Ellipse } from 'react-native-svg';
 import { c } from './tokens';
 
-/** 진주 한 알 (1·3·7·14·30·50·100일에 받는 것). 그라데이션 없이 면 세 장 */
+/** 진주 한 알 (성장 앨범의 '진주빛 우파' 자리). 그라데이션 없이 면 세 장 */
 export function Pearl({ size = 20, dim = false }: { size?: number; dim?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" opacity={dim ? 0.5 : 1}>

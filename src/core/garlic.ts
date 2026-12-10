@@ -4,7 +4,7 @@ import type { DayLog, Habit, Mark } from './model';
 /** 판 하나의 칸 수. 100칸을 채우면 졸업, 다음 판(시즌)으로 넘어간다 */
 export const WALL = 100;
 
-/** 판마다 진주가 놓이는 칸 (1부터 셈). 예전 이름: 황금 마늘(GOLD) */
+/** 판마다 수조 선물이 생기는 칸 (1부터 셈). 예전 이름: 황금 마늘 → 진주 (GOLD) */
 export const GOLD = [1, 3, 7, 14, 30, 50, 100] as const;
 
 export type HabitStats = {
@@ -27,7 +27,7 @@ export type HabitStats = {
   season: number;
   /** 이번 판에 찬 칸 (0~100) */
   filled: number;
-  /** 다음 진주를 받는 참은 날 수 */
+  /** 다음 수조 선물 날 (참은 날 수) */
   nextGold: number;
   lastSlip: DateKey | null;
   /** 오늘이나 어제 '했어' → 위로 모드 (술이면 해장 모드) */

@@ -8,6 +8,7 @@ import { duration, wonShort } from '../../core/format';
 import { GOLD, isGold, pendingGold, WALL } from '../../core/garlic';
 import { GROW_DAYS, growthNote } from '../../core/growth';
 import type { Habit } from '../../core/model';
+import { nextTank, tankAt, tankItemOf } from '../../core/tank';
 import { formatKorean } from '../../lib/date';
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
@@ -17,17 +18,17 @@ import { Face } from '../../ui/Face';
 import { GrowBuddy } from '../../ui/GrowBuddy';
 import { HabitChips } from '../../ui/HabitChips';
 import { Icon } from '../../ui/Icon';
-import { Pearl } from '../../ui/Pearl';
 import { phaseOf, Pond } from '../../ui/Pond';
 import { IconTile, Row } from '../../ui/Row';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
+import { TankGlyph, TankLayer } from '../../ui/Tank';
 import { c, MAX_W, night as N, r } from '../../ui/tokens';
 
 const native = Platform.OS !== 'web';
 
-/** 진주 날마다 한마디 (몇 번째 100일이든 같은 칸이면 같은 말) */
-const PEARL_LINE: Record<number, string> = {
+/** 두 번째 100일부터: 수조는 이미 다 찼으니 선물 날마다 한마디 */
+const AGAIN_LINE: Record<number, string> = {
   1: '첫 칸을 채웠어요. 시작이 제일 어려운 거 알죠?',
   3: '사흘 몫을 채웠어요. 조금씩 익숙해지고 있어요.',
   7: '일주일 몫을 채웠어요. 한 주를 통째로 해낸 거예요.',
@@ -42,7 +43,7 @@ export default function Home() {
   const { width: winW } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [slipOpen, setSlipOpen] = useState(false);
-  const [pearl, setPearl] = useState<{ n: number; keys: string[] } | null>(null);
+  const [party, setParty] = useState<{ n: number; keys: string[] } | null>(null);
   const plus = useRef(new Animated.Value(0)).current;
   /** 성장 줄 글자: 오늘도 참았어 직후엔 우파가 다 자란 뒤에 새로 나타난다 */
   const note = useRef(new Animated.Value(1)).current;
@@ -74,7 +75,10 @@ export default function Home() {
   const seen = data.seen[habit.id] ?? st.garlic;
   const album = () => router.navigate({ pathname: '/album', params: { id: habit.id } });
   const left = Math.max(0, WALL * st.season - st.garlic);
-  const toPearl = st.nextGold - st.garlic;
+  const next = nextTank(st.garlic);
+  /** 축하 시트의 새 물건 (두 번째 100일부터는 없음: 수조가 이미 다 참) */
+  const gift = party && party.n <= WALL ? tankItemOf(party.n) : undefined;
+  const sheetW = width - 48;
 
   const keep = () => {
     const n = st.garlic + 1;
@@ -84,13 +88,13 @@ export default function Home() {
     if (n <= GROW_DAYS) note.setValue(0);
     if (isGold(n)) {
       const { keys } = pendingGold(habit.id, n, data.celebrated);
-      // 우파가 다 자라는 걸 본 다음에 진주
-      if (keys.length) setTimeout(() => setPearl({ n, keys }), 1500);
+      // 우파가 다 자라는 걸 본 다음에 수조 선물
+      if (keys.length) setTimeout(() => setParty({ n, keys }), 1500);
     }
   };
-  const closePearl = () => {
-    if (pearl) markCelebrated(pearl.keys);
-    setPearl(null);
+  const closeParty = () => {
+    if (party) markCelebrated(party.keys);
+    setParty(null);
   };
 
   return (
@@ -106,6 +110,7 @@ export default function Home() {
               width={cardW}
               height={cardH}
               phase={phase}
+              scene={<TankLayer key={habit.id} buddy={b} width={cardW} height={cardH} phase={phase} kept={st.garlic} from={Math.min(seen, st.garlic)} />}
               art={(F) => (
                 <GrowBuddy
                   key={habit.id}
@@ -136,12 +141,12 @@ export default function Home() {
                   {st.filled >= WALL ? '100일 졸업!' : `100일까지 ${left}일`}
                   {st.season > 1 ? ` · ${st.season}번째 100일` : ''}
                 </T>
-              </View>
-              <View style={[s.pearlPill, { backgroundColor: dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.85)' }]}>
-                <Pearl size={16} />
-                <T v="captionStrong" color={fg}>
-                  {st.pending && toPearl === 1 ? '오늘 참으면 진주!' : `다음 진주까지 ${toPearl}일`}
-                </T>
+                <View style={s.nextRow} accessibilityLabel={next ? `${next.item.day}일째 수조에 ${next.item.name}` : '수조 완성'}>
+                  <TankGlyph id={next ? next.item.id : 'clam'} size={16} color={dark ? N.text : b.ink} />
+                  <T v="captionStrong" color={dark ? N.text : b.ink} numberOfLines={1}>
+                    {!next ? '수조 완성' : st.pending && next.left === 1 ? `오늘 참으면 ${next.item.name}!` : `${next.left}일 뒤 수조에 ${next.item.name}`}
+                  </T>
+                </View>
               </View>
             </Pond>
           </View>
@@ -210,7 +215,7 @@ export default function Home() {
             ) : habit.minutes > 0 ? (
               <Stat label="아낀 시간" value={duration(st.savedMinutes)} />
             ) : (
-              <Stat label="받은 진주" value={`${countPearls(st.garlic)}개`} />
+              <Stat label="수조" value={`${tankAt(st.garlic).length}/7`} />
             )}
             <View style={s.vline} />
             <Stat label="최고 기록" value={`${st.best}일`} />
@@ -232,9 +237,9 @@ export default function Home() {
                 </T>
               </View>
               <View style={s.legendItem}>
-                <Pearl size={14} />
+                <TankGlyph id="shell" size={15} color={c.ink3} cut={c.bg} />
                 <T v="caption" color={c.ink3}>
-                  진주 {GOLD.join('·')}일
+                  수조 선물 {GOLD.join('·')}일
                 </T>
               </View>
             </View>
@@ -283,40 +288,42 @@ export default function Home() {
         </View>
       </Sheet>
 
-      <Sheet open={!!pearl} onClose={closePearl}>
-        {pearl ? (
+      <Sheet open={!!party} onClose={closeParty}>
+        {party ? (
           <View style={{ alignItems: 'center' }}>
-            <View style={[s.sheetArt, { backgroundColor: b.tint }]}>
-              {/* 시트에서 한 번 더 크게: 어제 모습에서 오늘 모습으로 */}
-              <GrowBuddy buddy={habit.buddy} day={pearl.n} from={pearl.n - 1} size={148} duration={1300} />
-              <View style={s.bigPearl}>
-                <Pearl size={44} />
-              </View>
-            </View>
+            {/* 수조를 한 번 더 크게: 새 물건이 톡, 우파는 어제 모습에서 오늘 모습으로 */}
+            <Pond
+              buddy={b}
+              width={sheetW}
+              height={Math.round(sheetW * 0.6)}
+              radius={24}
+              scene={<TankLayer buddy={b} width={sheetW} height={Math.round(sheetW * 0.6)} kept={party.n} from={gift ? party.n - 1 : undefined} delay={650} />}
+              art={(F) => <GrowBuddy buddy={habit.buddy} day={party.n} from={party.n - 1} size={F} duration={1300} />}
+            />
             <T v="captionStrong" color={b.ink} style={{ marginTop: 16 }}>
-              {pearl.n}일째
+              {party.n}일째
             </T>
             <T v="title1" align="center" style={{ marginTop: 2 }}>
-              진주를 받았어요
+              {gift ? gift.head : '수조가 오늘도 반짝여요'}
             </T>
             <T v="callout" color={c.ink2} align="center" style={{ marginTop: 6 }}>
-              {PEARL_LINE[((pearl.n - 1) % WALL) + 1] ?? '오늘도 한 칸 채웠어요.'}
+              {gift?.line ?? AGAIN_LINE[((party.n - 1) % WALL) + 1] ?? '오늘도 한 칸 채웠어요.'}
             </T>
-            {pearl.n <= GROW_DAYS ? (
+            {party.n <= GROW_DAYS ? (
               <View style={[s.growPill, { backgroundColor: b.tint }]}>
                 <Icon name="sparkle" size={15} color={b.ink} stroke={2} />
                 <T v="captionStrong" color={b.ink}>
-                  {growthNote(pearl.n, habit.buddy)}
+                  {growthNote(party.n, habit.buddy)}
                 </T>
               </View>
             ) : null}
-            <Btn title="고마워" onPress={closePearl} style={{ marginTop: 24, alignSelf: 'stretch' }} />
+            <Btn title="고마워" onPress={closeParty} style={{ marginTop: 24, alignSelf: 'stretch' }} />
             <Btn
               title="성장 앨범 보기"
               kind="text"
               size="md"
               onPress={() => {
-                closePearl();
+                closeParty();
                 album();
               }}
               style={{ marginTop: 4 }}
@@ -326,12 +333,6 @@ export default function Home() {
       </Sheet>
     </View>
   );
-}
-
-function countPearls(days: number): number {
-  let n = 0;
-  for (let g = 1; g <= days; g++) if (isGold(g)) n++;
-  return n;
 }
 
 function TodayDone({ buddy, habit, slip, onUndo }: { buddy: Buddy; habit: Habit; slip: boolean; onUndo: () => void }) {
@@ -376,17 +377,7 @@ const s = StyleSheet.create({
   countRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 2 },
   track: { width: '84%', height: 6, borderRadius: 3, marginTop: 10, overflow: 'hidden' },
   trackFill: { height: 6, borderRadius: 3 },
-  pearlPill: {
-    position: 'absolute',
-    left: 16,
-    bottom: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 32,
-    paddingHorizontal: 12,
-    borderRadius: r.pill,
-  },
+  nextRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
   actionsWrap: { paddingHorizontal: 16, marginTop: 14 },
   actions: { flexDirection: 'row', gap: 8 },
   plus: {
@@ -412,5 +403,4 @@ const s = StyleSheet.create({
   rows: { marginHorizontal: 16, marginTop: 28, borderRadius: r.lg, backgroundColor: c.fill, overflow: 'hidden' },
   rowLine: { height: StyleSheet.hairlineWidth, backgroundColor: '#DEDEE5', marginLeft: 74 },
   sheetArt: { width: 168, height: 168, borderRadius: 84, alignItems: 'center', justifyContent: 'center' },
-  bigPearl: { position: 'absolute', right: 6, bottom: 10 },
 });

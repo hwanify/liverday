@@ -11,8 +11,8 @@ import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { BUDDY, Buddy, WATER } from '../../ui/buddy';
 import { Face } from '../../ui/Face';
-import { Pearl } from '../../ui/Pearl';
 import { T } from '../../ui/T';
+import { TankGlyph } from '../../ui/Tank';
 import { c, f, r } from '../../ui/tokens';
 import { usePro } from '../pro/ProProvider';
 import { AmountField } from './AmountField';
@@ -259,11 +259,11 @@ export function HabitSetup({
           {[
             ['참은 날마다', '한 칸씩 채워져요'],
             ['했어도 괜찮아요', '그날 칸만 비어요'],
-            ['1·3·7·14·30·50·100일엔', '진주를 받아요'],
+            ['1·3·7·14·30·50·100일엔', '수조에 선물이 생겨요'],
             ['100칸을 채우면', '졸업!'],
           ].map(([a, b], i) => (
             <View key={a} style={s.planRow}>
-              {i === 2 ? <Pearl size={16} /> : <View style={[s.planDot, { backgroundColor: buddyFor(picked[0]).deep }]} />}
+              {i === 2 ? <TankGlyph id="shell" size={16} color={buddyFor(picked[0]).ink} /> : <View style={[s.planDot, { backgroundColor: buddyFor(picked[0]).deep }]} />}
               <T v="calloutStrong">{a}</T>
               <T v="callout" color={c.ink2} style={{ flex: 1 }}>
                 {b}

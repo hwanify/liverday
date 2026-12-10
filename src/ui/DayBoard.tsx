@@ -1,8 +1,9 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, LayoutChangeEvent, Platform, StyleSheet, View } from 'react-native';
 import { isGold, WALL } from '../core/garlic';
+import { tankItemOf } from '../core/tank';
 import type { Buddy } from './buddy';
-import { Pearl } from './Pearl';
+import { TankGlyph } from './Tank';
 import { c } from './tokens';
 
 const GAP = 6;
@@ -10,7 +11,7 @@ const native = Platform.OS !== 'web';
 
 type CellKind = 'kept' | 'pearl' | 'empty' | 'emptyPearl' | 'today' | 'todayPearl';
 
-const Cell = memo(function Cell({ kind, size, delay, color }: { kind: CellKind; size: number; delay: number | null; color: string }) {
+const Cell = memo(function Cell({ kind, size, delay, color, cell }: { kind: CellKind; size: number; delay: number | null; color: string; cell: number }) {
   const v = useRef(new Animated.Value(delay === null ? 1 : 0)).current;
   useEffect(() => {
     if (delay === null) return;
@@ -31,14 +32,23 @@ const Cell = memo(function Cell({ kind, size, delay, color }: { kind: CellKind; 
         delay !== null && { transform: [{ scale: v }], opacity: v },
       ]}
     >
-      {pearl ? <Pearl size={Math.round(size * 0.66)} dim={!filled} /> : null}
+      {pearl ? (
+        <View style={today ? { opacity: 0.55 } : null}>
+          <TankGlyph
+            id={tankItemOf(cell)?.id ?? 'shell'}
+            size={Math.round(size * 0.68)}
+            color={filled ? c.white : today ? color : '#C4C4CE'}
+            cut={filled ? color : today ? c.white : c.fill}
+          />
+        </View>
+      ) : null}
     </Animated.View>
   );
 });
 
 /**
  * 100칸. filled 칸까지 친구 색으로 채우고, today 면 다음 칸을 점선으로 비워 둔다.
- * 진주 날(1·3·7·14·30·50·100)에는 진주가 놓여 있다. arriveFrom 보다 큰 칸은 차례로 톡톡 들어온다.
+ * 수조 선물 날(1·3·7·14·30·50·100)에는 그날 생기는 수조 물건이 그려져 있다. arriveFrom 보다 큰 칸은 차례로 톡톡 들어온다.
  */
 export function DayBoard({
   buddy,
@@ -84,7 +94,7 @@ export function DayBoard({
   return (
     <View onLayout={onLayout} style={s.grid} accessibilityLabel={`100칸 중 ${filled}칸 채움`}>
       {size > 0 &&
-        cells.map((cell, i) => <Cell key={`${i}-${cell.kind}`} kind={cell.kind} size={size} delay={cell.delay} color={buddy.deep} />)}
+        cells.map((cell, i) => <Cell key={`${i}-${cell.kind}`} kind={cell.kind} size={size} delay={cell.delay} color={buddy.deep} cell={i + 1} />)}
     </View>
   );
 }

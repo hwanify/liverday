@@ -1,56 +1,112 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { BUDDY_IDS, BuddyId, isBuddyId } from '../core/buddy';
+import { Rarity, RARITY, THINGS } from '../core/tank';
 import { BUDDY } from '../ui/buddy';
 import { Phase, Pond } from '../ui/Pond';
 import { T } from '../ui/T';
-import { TankGlyph, TankLayer } from '../ui/Tank';
-import { TANK } from '../core/tank';
+import { TankGlyph, TankItemArt, TankLayer } from '../ui/Tank';
 
-/** 개발용: 날짜별 수조 (배포 빌드에서는 홈으로). ?b=pink&days=0,1,3&night=1&w=300 */
+/**
+ * 개발용 (배포 빌드에서는 홈으로).
+ * ?view=all : 깜짝 선물 16가지 도감
+ * ?seeds=a,b,c&days=100&b=pink&night=1&w=300 : 습관(seed)마다 다르게 채워진 수조
+ */
 export default function TankLab() {
-  const q = useLocalSearchParams<{ b?: string; days?: string; night?: string; w?: string; pop?: string }>();
+  const q = useLocalSearchParams<{ view?: string; b?: string; days?: string; night?: string; w?: string; pop?: string; seeds?: string }>();
   if (!__DEV__) return <Redirect href="/" />;
+  if (q.view === 'all') return <Catalog />;
   const W = Number(q.w) || 300;
   const H = Math.round(W * 0.84);
   const ids: readonly BuddyId[] = isBuddyId(q.b) ? [q.b] : BUDDY_IDS;
-  const days = q.days ? q.days.split(',').map(Number) : [0, 1, 3, 7, 14, 30, 50, 100];
+  const days = q.days ? q.days.split(',').map(Number) : [1, 7, 30, 100];
+  const seeds = q.seeds ? q.seeds.split(',') : ['a'];
   const phase: Phase = q.night ? 'night' : 'day';
   return (
     <ScrollView horizontal contentContainerStyle={{ padding: 16, backgroundColor: '#FFFFFF', gap: 12 }}>
       <View style={{ gap: 12 }}>
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          {TANK.map((t) => (
-            <View key={t.id} style={{ alignItems: 'center', gap: 4 }}>
-              <View style={{ flexDirection: 'row', gap: 4 }}>
-                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: BUDDY.pink.deep, alignItems: 'center', justifyContent: 'center' }}>
-                  <TankGlyph id={t.id} size={22} color="#FFFFFF" cut={BUDDY.pink.deep} />
+        {ids.map((b, bi) =>
+          seeds.map((seed) => (
+            <View key={`${b}-${seed}`} style={{ flexDirection: 'row', gap: 12 }}>
+              {days.map((d) => (
+                <View key={d} style={{ gap: 4 }}>
+                  <T v="captionStrong">
+                    {d}일 · {seed}
+                  </T>
+                  <Pond
+                    buddy={BUDDY[b]}
+                    width={W}
+                    height={H}
+                    phase={phase}
+                    scene={<TankLayer buddy={BUDDY[b]} seed={`${seed}${bi}`} width={W} height={H} phase={phase} kept={d} from={q.pop ? d - 1 : undefined} delay={300} />}
+                  />
                 </View>
-                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#F3F3F6', alignItems: 'center', justifyContent: 'center' }}>
-                  <TankGlyph id={t.id} size={22} color="#C9C9D3" cut="#F3F3F6" />
-                </View>
-              </View>
-              <T v="caption">{t.name}</T>
+              ))}
             </View>
-          ))}
-        </View>
-        {ids.map((b) => (
-          <View key={b} style={{ flexDirection: 'row', gap: 12 }}>
-            {days.map((d) => (
-              <View key={d} style={{ gap: 4 }}>
-                <T v="captionStrong">{d}일</T>
-                <Pond
-                  buddy={BUDDY[b]}
-                  width={W}
-                  height={H}
-                  phase={phase}
-                  scene={<TankLayer buddy={BUDDY[b]} width={W} height={H} phase={phase} kept={d} from={q.pop ? d - 1 : undefined} delay={300} />}
-                />
-              </View>
-            ))}
-          </View>
-        ))}
+          )),
+        )}
       </View>
     </ScrollView>
   );
 }
+
+const TONE: Record<Rarity, { bg: string; ink: string }> = {
+  common: { bg: '#F3F3F6', ink: '#6B6B78' },
+  rare: { bg: '#FFE8EC', ink: '#C2415A' },
+  epic: { bg: '#FFF0C9', ink: '#B57814' },
+};
+
+function Catalog() {
+  const b = BUDDY.pink;
+  return (
+    <ScrollView contentContainerStyle={{ padding: 20, backgroundColor: '#FFFFFF', gap: 22, width: 420 }}>
+      <View>
+        <T v="title2">깜짝 선물 16가지</T>
+        <T v="callout" color="#6B6B78" style={{ marginTop: 4 }}>
+          선물 날마다 하나씩 뽑아요. 100일째는 늘 아주 희귀.
+        </T>
+      </View>
+      {(['common', 'rare', 'epic'] as Rarity[]).map((r) => (
+        <View key={r} style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={[st.pill, { backgroundColor: TONE[r].bg }]}>
+              <T v="captionStrong" color={TONE[r].ink}>
+                {RARITY[r].name}
+              </T>
+            </View>
+            <T v="caption" color="#8A8A96">
+              {RARITY[r].weight}%
+            </T>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {THINGS.filter((t) => t.rarity === r).map((t) => (
+              <View key={t.id} style={[st.card, { backgroundColor: TONE[r].bg }]}>
+                <View style={{ height: 64, justifyContent: 'flex-end', alignItems: 'center' }}>
+                  <TankItemArt id={t.id} buddy={b} k={t.id === 'fish' ? 2.2 : t.id === 'cave' ? 0.85 : 1.45} />
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
+                  <TankGlyph id={t.id} size={14} color={TONE[r].ink} cut={TONE[r].bg} />
+                  <T v="captionStrong">{t.name}</T>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={[st.box, { borderColor: b.deep }]}>
+          <TankGlyph id="gift" size={22} color={b.deep} cut="#FFFFFF" />
+        </View>
+        <T v="callout" color="#6B6B78">
+          받기 전엔 선물 상자로만 보여요
+        </T>
+      </View>
+    </ScrollView>
+  );
+}
+
+const st = StyleSheet.create({
+  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99 },
+  card: { width: 117, borderRadius: 18, paddingVertical: 12, alignItems: 'center' },
+  box: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+});

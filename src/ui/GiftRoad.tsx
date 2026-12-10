@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, StyleSheet, View } from 'react-native';
-import { WALL } from '../core/garlic';
-import { TANK } from '../core/tank';
+import { GOLD } from '../core/garlic';
+import { giftsOf, nextGift } from '../core/tank';
 import type { Buddy } from './buddy';
 import { T } from './T';
 import { TankGlyph } from './Tank';
@@ -9,31 +9,41 @@ import { c, r } from './tokens';
 
 const PAD = 22; // 양 끝 정거장 반지름
 const ST = 44;
+const GOLDEN = '#EBAA3A';
 
 /** 0~100일을 길 위 x 로: 선물 사이 간격은 같게, 그 사이는 날 수만큼 */
 function xOf(day: number, w: number) {
-  const gap = (w - PAD * 2) / (TANK.length - 1);
-  if (day <= TANK[0].day) return PAD;
-  for (let i = 1; i < TANK.length; i++) {
-    const a = TANK[i - 1].day;
-    const b = TANK[i].day;
+  const gap = (w - PAD * 2) / (GOLD.length - 1);
+  if (day <= GOLD[0]) return PAD;
+  for (let i = 1; i < GOLD.length; i++) {
+    const a = GOLD[i - 1];
+    const b = GOLD[i];
     if (day <= b) return PAD + (i - 1) * gap + ((day - a) / (b - a)) * gap;
   }
   return w - PAD;
 }
 
 /**
- * 100일 길(시안 A). 수조 선물 7개가 정거장, 채운 선이 지금 자리까지.
- * arriveFrom 보다 앞으로 나간 만큼 선이 늘어난 뒤 onArrived.
+ * 100일 선물 길. 정거장 7개 = 선물 날. 받은 선물만 그림이 보이고, 아직 안 받은 건 선물 상자(무엇인지 비밀).
+ * 선은 이번 판에 찬 칸(filled)만큼. arriveFrom 보다 늘어난 만큼 선이 자란 뒤 onArrived.
  */
 export function GiftRoad({
   buddy,
+  seed,
+  kept,
   filled,
+  pending,
   arriveFrom,
   onArrived,
 }: {
   buddy: Buddy;
+  seed: string;
+  /** 참은 날 합계 (받은 선물) */
+  kept: number;
+  /** 이번 판에 찬 칸 (선 길이) */
   filled: number;
+  /** 오늘 아직 안 눌렀는지 */
+  pending: boolean;
   arriveFrom: number;
   onArrived?: () => void;
 }) {
@@ -58,26 +68,41 @@ export function GiftRoad({
     Animated.timing(x, { toValue: to, duration: 900, delay: 250, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(() => onArrived?.());
   }, [w, filled, x, onArrived]);
 
-  const next = TANK.find((t) => t.day > filled);
+  const gifts = giftsOf(seed);
+  const next = nextGift(kept);
+  const got = gifts.filter((g) => g.day <= kept).length;
 
   return (
     <View>
-      <View onLayout={onLayout} style={{ height: 82 }} accessibilityLabel={`100일 중 ${filled}일 채움`}>
+      <View onLayout={onLayout} style={{ height: 82 }} accessibilityLabel={`선물 ${got}개 받음, 100일 중 ${filled}일 채움`}>
         {w > 0 && (
           <>
             <View style={[s.track, { left: PAD, width: w - PAD * 2 }]} />
             <Animated.View style={[s.track, { left: PAD, width: Animated.subtract(x, PAD), backgroundColor: buddy.deep }]} />
-            {TANK.map((t) => {
-              const got = t.day <= filled;
+            {gifts.map((g) => {
+              const open = g.day <= kept;
+              const isNext = next?.day === g.day;
+              const epic = open && g.rarity === 'epic';
               return (
-                <View key={t.id} style={[s.stop, { left: xOf(t.day, w) - ST / 2 }]}>
-                  <View style={[s.station, got ? { backgroundColor: buddy.tint, borderColor: buddy.deep } : { backgroundColor: c.white, borderColor: c.line }]}>
-                    <View style={{ opacity: got ? 1 : 0.4 }}>
-                      <TankGlyph id={t.id} size={22} color={got ? buddy.ink : c.ink3} cut={got ? buddy.tint : c.white} />
-                    </View>
+                <View key={g.day} style={[s.stop, { left: xOf(g.day, w) - ST / 2 }]}>
+                  <View
+                    style={[
+                      s.station,
+                      open
+                        ? { backgroundColor: epic ? '#FFF3D6' : buddy.tint, borderColor: epic ? GOLDEN : buddy.deep }
+                        : isNext
+                          ? { backgroundColor: c.white, borderColor: buddy.deep, borderStyle: 'dashed' }
+                          : { backgroundColor: c.white, borderColor: c.line },
+                    ]}
+                  >
+                    {open ? (
+                      <TankGlyph id={g.id} size={22} color={epic ? '#C8861E' : buddy.ink} cut={epic ? '#FFF3D6' : buddy.tint} />
+                    ) : (
+                      <TankGlyph id="gift" size={20} color={isNext ? buddy.deep : '#CFCFD8'} cut={c.white} />
+                    )}
                   </View>
-                  <T v="captionStrong" color={got ? buddy.ink : c.ink3} style={{ marginTop: 6 }}>
-                    {t.day}
+                  <T v="captionStrong" color={open || isNext ? buddy.ink : c.ink3} style={{ marginTop: 6 }}>
+                    {g.day}
                   </T>
                 </View>
               );
@@ -86,18 +111,10 @@ export function GiftRoad({
         )}
       </View>
       <View style={s.note}>
-        {next ? (
-          <>
-            <TankGlyph id={next.id} size={18} color={buddy.ink} cut={c.fill} />
-            <T v="calloutStrong">
-              {next.day - filled}일 뒤 {next.name}
-            </T>
-          </>
-        ) : (
-          <T v="calloutStrong">100일을 다 채웠어요</T>
-        )}
+        <TankGlyph id="gift" size={18} color={buddy.ink} cut={c.fill} />
+        <T v="calloutStrong">{!next ? '선물을 다 받았어요' : pending && next.left === 1 ? '오늘 참으면 깜짝 선물!' : `${next.left}일 뒤 깜짝 선물`}</T>
         <T v="callout" color={c.ink3} style={{ marginLeft: 'auto', fontVariant: ['tabular-nums'] }}>
-          {filled} / {WALL}일
+          선물 {got}/{GOLD.length}
         </T>
       </View>
     </View>

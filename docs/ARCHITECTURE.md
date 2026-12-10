@@ -27,7 +27,7 @@ scripts/axo-grow.py    위 층 그림 + src/ui/growArt.ts 생성
 ## 데이터 (v2, 2026-12-07~)
 - `liverday:data:v2` 한 키에 `{ habits, logs, active, seen, celebrated, urges }` JSON. 습관마다 `buddy`(우파) 하나.
 - 기록 없는 지난 날은 참은 날로 센다. '했어'는 그날 칸만 비우고, 참은 날 합계는 줄지 않는다.
-- 우파 성장(v7)은 뺐다. 자라는 건 수조(`src/core/tank.ts`, `src/ui/Tank.tsx`)뿐이고 저장하는 값이 없다.
+- 우파 성장(v7)은 뺐다. 자라는 건 수조(`src/core/tank.ts`, `src/ui/Tank.tsx`)뿐이고 저장하는 값이 없다. 선물은 습관 id 를 씨앗으로 뽑는 순수 함수 `giftsOf(seed)` (docs/v11/GIFTS.md).
 - 우파의 수조(docs/v8/TANK.md)도 같은 방식: `src/core/tank.ts`(선물 날 물건) → `src/ui/Tank.tsx`(SVG 물건 층, `Pond`의 `scene`).
 - 옛 `liverday:data:v1`은 처음 열 때 '술' 습관으로 옮기고 지우지 않는다. 아래는 옛 v1 설명.
 - `liverday:data:v1` 한 키에 `{ settings, checkins }` JSON.

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, wonShort } from '../../core/format';
 import { isGold, pendingGold, WALL } from '../../core/garlic';
 import type { Habit } from '../../core/model';
-import { nextTank, tankAt, tankItemOf } from '../../core/tank';
+import { nextGift, RARITY, tankAt, tankItemOf } from '../../core/tank';
 import { formatKorean } from '../../lib/date';
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
@@ -19,7 +19,7 @@ import { phaseOf, Pond } from '../../ui/Pond';
 import { IconTile, Row } from '../../ui/Row';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
-import { TankGlyph, TankLayer } from '../../ui/Tank';
+import { GiftBox, TankGlyph, TankLayer } from '../../ui/Tank';
 import { c, MAX_W, night as N, r } from '../../ui/tokens';
 
 const native = Platform.OS !== 'web';
@@ -41,6 +41,9 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const [slipOpen, setSlipOpen] = useState(false);
   const [party, setParty] = useState<{ n: number; keys: string[] } | null>(null);
+  /** 선물 날: 시트에서 상자를 열기 전까지 홈 수조엔 새 물건을 숨겨 두고(hold), 닫으면 톡(pop) */
+  const [gate, setGate] = useState<{ id: string; n: number; open: boolean } | null>(null);
+  const reveal = useRef(new Animated.Value(0)).current;
   const plus = useRef(new Animated.Value(0)).current;
 
   const habit = active;
@@ -68,9 +71,12 @@ export default function Home() {
   const fg2 = dark ? N.text2 : c.ink2;
   const seen = data.seen[habit.id] ?? st.garlic;
   const left = Math.max(0, WALL * st.season - st.garlic);
-  const next = nextTank(st.garlic);
+  const next = nextGift(st.garlic);
   /** 축하 시트의 새 물건 (두 번째 100일부터는 없음: 수조가 이미 다 참) */
-  const gift = party && party.n <= WALL ? tankItemOf(party.n) : undefined;
+  const gift = party && party.n <= WALL ? tankItemOf(habit.id, party.n) : undefined;
+  const g = gate && gate.id === habit.id ? gate : null;
+  const heroKept = g && !g.open ? Math.min(st.garlic, g.n - 1) : st.garlic;
+  const heroFrom = g?.open ? g.n - 1 : Math.min(seen, st.garlic);
   const sheetW = width - 48;
 
   const keep = () => {
@@ -80,13 +86,21 @@ export default function Home() {
     Animated.timing(plus, { toValue: 1, duration: 1100, useNativeDriver: native }).start();
     if (isGold(n)) {
       const { keys } = pendingGold(habit.id, n, data.celebrated);
-      // 새 물건이 톡 나타난 다음에 축하
-      if (keys.length) setTimeout(() => setParty({ n, keys }), 1500);
+      // 선이 다 자란 다음에 선물 상자 열기
+      if (keys.length) {
+        if (n <= WALL) setGate({ id: habit.id, n, open: false });
+        reveal.setValue(0);
+        setTimeout(() => {
+          setParty({ n, keys });
+          Animated.timing(reveal, { toValue: 1, duration: 350, delay: 1050, useNativeDriver: native }).start();
+        }, 1300);
+      }
     }
   };
   const closeParty = () => {
     if (party) markCelebrated(party.keys);
     setParty(null);
+    setGate((x) => (x ? { ...x, open: true } : x));
   };
 
   return (
@@ -102,7 +116,7 @@ export default function Home() {
               width={cardW}
               height={cardH}
               phase={phase}
-              scene={<TankLayer key={habit.id} buddy={b} width={cardW} height={cardH} phase={phase} kept={st.garlic} from={Math.min(seen, st.garlic)} />}
+              scene={<TankLayer key={habit.id} buddy={b} seed={habit.id} width={cardW} height={cardH} phase={phase} kept={heroKept} from={heroFrom} delay={g?.open ? 450 : 1200} />}
             >
               <View style={s.heroTop}>
                 <T v="calloutStrong" color={dark ? N.text2 : b.ink}>
@@ -123,10 +137,10 @@ export default function Home() {
                   {st.filled >= WALL ? '100일 졸업!' : `100일까지 ${left}일`}
                   {st.season > 1 ? ` · ${st.season}번째 100일` : ''}
                 </T>
-                <View style={s.nextRow} accessibilityLabel={next ? `${next.item.day}일째 수조에 ${next.item.name}` : '수조 완성'}>
-                  <TankGlyph id={next ? next.item.id : 'clam'} size={16} color={dark ? N.text : b.ink} />
+                <View style={s.nextRow} accessibilityLabel={next ? `${next.day}일째 깜짝 선물` : '수조 완성'}>
+                  <TankGlyph id="gift" size={16} color={dark ? N.text : b.ink} cut={dark ? N.bottom : b.tint} />
                   <T v="captionStrong" color={dark ? N.text : b.ink} numberOfLines={1}>
-                    {!next ? '수조 완성' : st.pending && next.left === 1 ? `오늘 참으면 ${next.item.name}!` : `${next.left}일 뒤 수조에 ${next.item.name}`}
+                    {!next ? '수조 완성' : st.pending && next.left === 1 ? '오늘 참으면 깜짝 선물!' : `${next.left}일 뒤 깜짝 선물`}
                   </T>
                 </View>
               </View>
@@ -174,14 +188,14 @@ export default function Home() {
             ) : habit.minutes > 0 ? (
               <Stat label="아낀 시간" value={duration(st.savedMinutes)} />
             ) : (
-              <Stat label="수조" value={`${tankAt(st.garlic).length}/7`} />
+              <Stat label="선물" value={`${tankAt(habit.id, st.garlic).length}/7`} />
             )}
             <View style={s.vline} />
             <Stat label="최고 기록" value={`${st.best}일`} />
           </View>
 
           <View style={s.section}>
-            <GiftRoad key={`${habit.id}-${st.season}`} buddy={b} filled={st.filled} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
+            <GiftRoad key={`${habit.id}-${st.season}`} buddy={b} seed={habit.id} kept={heroKept} filled={st.filled} pending={st.pending} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
           </View>
 
           <View style={s.rows}>
@@ -230,23 +244,41 @@ export default function Home() {
       <Sheet open={!!party} onClose={closeParty}>
         {party ? (
           <View style={{ alignItems: 'center' }}>
-            {/* 수조를 한 번 더 크게: 새 물건이 톡 */}
-            <Pond
-              buddy={b}
-              width={sheetW}
-              height={Math.round(sheetW * 0.6)}
-              radius={24}
-              scene={<TankLayer buddy={b} width={sheetW} height={Math.round(sheetW * 0.6)} kept={party.n} from={gift ? party.n - 1 : undefined} delay={650} />}
-            />
-            <T v="captionStrong" color={b.ink} style={{ marginTop: 16 }}>
-              {party.n}일째
-            </T>
-            <T v="title1" align="center" style={{ marginTop: 2 }}>
-              {gift ? gift.head : '수조가 오늘도 반짝여요'}
-            </T>
-            <T v="callout" color={c.ink2} align="center" style={{ marginTop: 6 }}>
-              {gift?.line ?? AGAIN_LINE[((party.n - 1) % WALL) + 1] ?? '오늘도 한 칸 채웠어요.'}
-            </T>
+            {/* 수조를 한 번 더 크게: 선물 상자가 들썩이다 열리고, 새 물건이 톡 */}
+            <View>
+              <Pond
+                buddy={b}
+                width={sheetW}
+                height={Math.round(sheetW * 0.6)}
+                radius={24}
+                scene={<TankLayer buddy={b} seed={habit.id} width={sheetW} height={Math.round(sheetW * 0.6)} kept={party.n} from={gift ? party.n - 1 : undefined} delay={1050} />}
+              />
+              {gift ? (
+                <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingRight: sheetW * 0.25 }]}>
+                  <GiftBox size={76} color={b.deep} />
+                </View>
+              ) : null}
+            </View>
+            <Animated.View style={{ alignItems: 'center', opacity: gift ? reveal : 1, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [gift ? 8 : 0, 0] }) }] }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 }}>
+                <T v="captionStrong" color={b.ink}>
+                  {party.n}일째
+                </T>
+                {gift ? (
+                  <View style={[s.rarity, gift.rarity === 'epic' ? { backgroundColor: '#FFF0C9' } : gift.rarity === 'rare' ? { backgroundColor: b.tint } : { backgroundColor: c.fill }]}>
+                    <T v="captionStrong" color={gift.rarity === 'epic' ? '#B57814' : gift.rarity === 'rare' ? b.ink : c.ink2}>
+                      {RARITY[gift.rarity].name}
+                    </T>
+                  </View>
+                ) : null}
+              </View>
+              <T v="title1" align="center" style={{ marginTop: 4 }}>
+                {gift ? gift.head : '수조가 오늘도 반짝여요'}
+              </T>
+              <T v="callout" color={c.ink2} align="center" style={{ marginTop: 6 }}>
+                {gift?.line ?? AGAIN_LINE[((party.n - 1) % WALL) + 1] ?? '오늘도 한 칸 채웠어요.'}
+              </T>
+            </Animated.View>
             <Btn title="고마워" onPress={closeParty} style={{ marginTop: 24, alignSelf: 'stretch' }} />
           </View>
         ) : null}
@@ -318,5 +350,6 @@ const s = StyleSheet.create({
   section: { paddingHorizontal: 20, paddingTop: 30 },
   rows: { marginHorizontal: 16, marginTop: 28, borderRadius: r.lg, backgroundColor: c.fill, overflow: 'hidden' },
   rowLine: { height: StyleSheet.hairlineWidth, backgroundColor: '#DEDEE5', marginLeft: 74 },
+  rarity: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: r.pill },
   sheetArt: { width: 168, height: 168, borderRadius: 84, alignItems: 'center', justifyContent: 'center' },
 });

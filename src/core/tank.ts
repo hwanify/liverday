@@ -1,44 +1,157 @@
-/**
- * 우파의 수조 (v8). 1·3·7·14·30·50·100일째마다 수조에 물건이 하나씩 생긴다.
- * 수조는 저장하지 않는다: '참은 날 합계'만의 순수 함수라서 '했어'로는 절대 줄지 않는다.
- * 100일 뒤(다음 판)에도 수조는 다 채워진 그대로.
- */
-export type TankId = 'pebble' | 'bubbler' | 'shell' | 'moss' | 'fish' | 'cave' | 'clam';
+import { GOLD, WALL } from './garlic';
 
-export type TankItem = {
-  /** 생기는 참은 날 */
-  day: number;
+/**
+ * 우파의 수조 (v8 → v11 깜짝 선물).
+ * 1·3·7·14·30·50·100일째마다 수조에 물건이 하나씩 생기는데, 무엇이 생길지는 미리 안 보여 주고
+ * 16가지 중에서 뽑는다 (보통·희귀·아주 희귀). 100일째는 늘 '아주 희귀'.
+ *
+ * 뽑기는 습관 id 를 씨앗으로 한 순수 함수라서 저장하지 않아도 늘 같은 결과가 나오고,
+ * '참은 날 합계'만 보고 정해서 '했어'로는 절대 줄지 않는다. 100일 뒤(다음 판)에도 수조는 그대로.
+ */
+export type TankId =
+  | 'pebble'
+  | 'bubbler'
+  | 'shell'
+  | 'moss'
+  | 'starfish'
+  | 'weed'
+  | 'coral'
+  | 'fish'
+  | 'jelly'
+  | 'snail'
+  | 'cave'
+  | 'chest'
+  | 'castle'
+  | 'clam'
+  | 'duck'
+  | 'crown';
+
+export type Rarity = 'common' | 'rare' | 'epic';
+
+/** floor: 바닥에 놓임 · swim: 물속을 헤엄침 · float: 물 위에 동동 */
+export type TankKind = 'floor' | 'swim' | 'float';
+
+export type TankThing = {
   id: TankId;
-  /** 짧은 이름 (알약·칸) */
+  /** 짧은 이름 */
   name: string;
+  rarity: Rarity;
+  kind: TankKind;
+  /** 바닥에서 차지하는 크기 (1~4): 큰 것부터 넓은 뒷자리로 */
+  size: number;
   /** 축하 시트 제목 */
   head: string;
   /** 축하 시트 한 줄 */
   line: string;
 };
 
-export const TANK: readonly TankItem[] = [
-  { day: 1, id: 'pebble', name: '조약돌', head: '첫 조약돌이 생겼어요', line: '첫날을 채운 기념이에요. 시작이 제일 어려운 거 알죠?' },
-  { day: 3, id: 'bubbler', name: '기포돌', head: '기포돌이 생겼어요', line: '이제 수조에 보글보글 숨이 돌아요.' },
-  { day: 7, id: 'shell', name: '조개', head: '조개가 생겼어요', line: '한 주를 통째로 해낸 기념이에요.' },
-  { day: 14, id: 'moss', name: '이끼볼', head: '이끼볼이 굴러왔어요', line: '두 주 동안 천천히 자란 이끼볼이에요.' },
-  { day: 30, id: 'fish', name: '물고기', head: '물고기 친구들이 왔어요', line: '한 달을 채웠더니 친구들이 놀러 왔어요.' },
-  { day: 50, id: 'cave', name: '돌 동굴', head: '돌 동굴이 생겼어요', line: '절반을 넘었어요. 우파가 쉴 곳이 생겼어요.' },
-  { day: 100, id: 'clam', name: '진주 조개', head: '진주 조개가 생겼어요', line: '100칸을 다 채웠어요. 우리 수조 완성!' },
+export const RARITY: Record<Rarity, { name: string; weight: number }> = {
+  common: { name: '보통', weight: 60 },
+  rare: { name: '희귀', weight: 32 },
+  epic: { name: '아주 희귀', weight: 8 },
+};
+
+export const THINGS: readonly TankThing[] = [
+  { id: 'pebble', size: 3, name: '조약돌', rarity: 'common', kind: 'floor', head: '알록달록 조약돌이 나왔어요', line: '반들반들한 돌 세 개. 우파가 제일 먼저 굴려 봤어요.' },
+  { id: 'bubbler', size: 2, name: '기포돌', rarity: 'common', kind: 'floor', head: '기포돌이 나왔어요', line: '이제 수조에 보글보글 숨이 돌아요.' },
+  { id: 'shell', size: 2, name: '부채 조개', rarity: 'common', kind: 'floor', head: '부채 조개가 나왔어요', line: '귀에 대면 바다 소리가 난대요.' },
+  { id: 'moss', size: 2, name: '이끼볼', rarity: 'common', kind: 'floor', head: '이끼볼이 굴러왔어요', line: '천천히, 그래도 꾸준히 자라는 친구예요.' },
+  { id: 'starfish', size: 2, name: '불가사리', rarity: 'common', kind: 'floor', head: '불가사리가 붙었어요', line: '별 하나가 바닥에 내려앉았어요.' },
+  { id: 'weed', size: 2, name: '물풀', rarity: 'common', kind: 'floor', head: '물풀이 자랐어요', line: '살랑살랑, 우파가 숨기 좋은 곳이 생겼어요.' },
+  { id: 'coral', size: 2, name: '산호', rarity: 'common', kind: 'floor', head: '산호가 자랐어요', line: '분홍 가지가 수조를 환하게 해 줘요.' },
+  { id: 'fish', size: 0, name: '물고기 친구', rarity: 'rare', kind: 'swim', head: '물고기 친구들이 왔어요', line: '둘이 사이좋게 수조를 돌아다녀요.' },
+  { id: 'jelly', size: 0, name: '해파리', rarity: 'rare', kind: 'swim', head: '해파리가 놀러 왔어요', line: '둥실둥실, 쏘지 않는 순한 아이예요.' },
+  { id: 'snail', size: 3, name: '달팽이', rarity: 'rare', kind: 'floor', head: '달팽이가 이사 왔어요', line: '느려도 끝까지 가는 게 우리랑 닮았어요.' },
+  { id: 'cave', size: 4, name: '돌 동굴', rarity: 'rare', kind: 'floor', head: '돌 동굴이 생겼어요', line: '우파가 쉴 곳이 생겼어요.' },
+  { id: 'chest', size: 3, name: '보물 상자', rarity: 'rare', kind: 'floor', head: '보물 상자를 찾았어요', line: '안에 뭐가 들었는지는 우파만 알아요.' },
+  { id: 'castle', size: 4, name: '작은 성', rarity: 'rare', kind: 'floor', head: '작은 성이 세워졌어요', line: '오늘부터 우파는 이 성의 주인이에요.' },
+  { id: 'clam', size: 3, name: '진주 조개', rarity: 'epic', kind: 'floor', head: '진주 조개가 나왔어요', line: '동그란 진주가 반짝반짝.' },
+  { id: 'duck', size: 0, name: '고무 오리', rarity: 'epic', kind: 'float', head: '고무 오리가 떠 있어요', line: '어디서 왔는지 아무도 몰라요. 꽥.' },
+  { id: 'crown', size: 3, name: '금왕관', rarity: 'epic', kind: 'floor', head: '금왕관이 떨어졌어요', line: '참는 왕에게 딱 어울려요.' },
 ];
 
-/** 이 칸(1~100)에 생기는 물건 */
-export function tankItemOf(cell: number): TankItem | undefined {
-  return TANK.find((t) => t.day === cell);
+export function thingOf(id: TankId): TankThing {
+  return THINGS.find((t) => t.id === id)!;
+}
+
+export type TankGift = TankThing & {
+  /** 생기는 참은 날 */
+  day: number;
+  /** 수조 바닥 자리 (0~6). 헤엄치거나 떠 있는 건 -1 */
+  slot: number;
+};
+
+/** 바닥 자리를 넓은 순서로 (Tank.tsx 의 SLOT 과 짝) */
+const ROOMY = [4, 1, 5, 6, 0, 2, 3];
+
+/** 문자열 → 32비트 씨앗 (FNV-1a) */
+function hash(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/** 씨앗으로 늘 같은 순서를 내는 작은 난수 (mulberry32) */
+function rng(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const cache = new Map<string, TankGift[]>();
+
+/** 이 습관(seed)이 100일 동안 받을 선물 7개. 같은 seed 면 늘 같고, 겹치지 않는다 */
+export function giftsOf(seed: string): TankGift[] {
+  const hit = cache.get(seed);
+  if (hit) return hit;
+  const r = rng(hash(`tank:${seed}`));
+  const left = [...THINGS];
+  // 100일째 몫의 '아주 희귀'를 먼저 떼어 둔다
+  const epics = left.filter((t) => t.rarity === 'epic');
+  const last = epics[Math.floor(r() * epics.length)];
+  left.splice(left.indexOf(last), 1);
+  const picks: TankThing[] = GOLD.map((day) => {
+    if (day === WALL) return last;
+    const x = r() * 100;
+    // 첫날은 늘 '보통'에서
+    const rarity: Rarity = day === 1 || x < RARITY.common.weight ? 'common' : x < RARITY.common.weight + RARITY.rare.weight ? 'rare' : 'epic';
+    let pool = left.filter((t) => t.rarity === rarity);
+    if (!pool.length) pool = left;
+    const pick = pool[Math.floor(r() * pool.length)];
+    left.splice(left.indexOf(pick), 1);
+    return pick;
+  });
+  // 자리는 7개를 다 뽑은 뒤 한 번에 정한다: 큰 물건이 넓은 자리로 (나중에 생겨도 자리는 그대로)
+  const slots = new Map<TankId, number>();
+  picks
+    .map((t, i) => ({ t, i }))
+    .filter(({ t }) => t.kind === 'floor')
+    .sort((a, b) => b.t.size - a.t.size || a.i - b.i)
+    .forEach(({ t }, k) => slots.set(t.id, ROOMY[k]));
+  const out: TankGift[] = picks.map((t, i) => ({ ...t, day: GOLD[i], slot: slots.get(t.id) ?? -1 }));
+  cache.set(seed, out);
+  return out;
+}
+
+/** 이 칸(1~100)에 생기는 선물 */
+export function tankItemOf(seed: string, cell: number): TankGift | undefined {
+  return giftsOf(seed).find((t) => t.day === cell);
 }
 
 /** 참은 날 합계로 본 수조 속 물건 (생긴 순서대로). 100일이 넘어도 다 그대로 */
-export function tankAt(kept: number): TankItem[] {
-  return TANK.filter((t) => t.day <= Math.max(0, kept));
+export function tankAt(seed: string, kept: number): TankGift[] {
+  return giftsOf(seed).filter((t) => t.day <= Math.max(0, kept));
 }
 
-/** 다음에 생길 물건과 남은 날. 수조가 다 찼으면 null */
-export function nextTank(kept: number): { item: TankItem; left: number } | null {
-  const item = TANK.find((t) => t.day > Math.max(0, kept));
-  return item ? { item, left: item.day - kept } : null;
+/** 다음 선물까지 (무엇인지는 비밀). 수조가 다 찼으면 null */
+export function nextGift(kept: number): { day: number; left: number } | null {
+  const day = GOLD.find((d) => d > Math.max(0, kept));
+  return day ? { day, left: day - kept } : null;
 }

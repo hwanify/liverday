@@ -12,7 +12,7 @@ import { HabitChips } from '../../ui/HabitChips';
 import { Page } from '../../ui/Page';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
-import { TankGlyph, TankItemArt } from '../../ui/Tank';
+import { TankItemArt } from '../../ui/Tank';
 import { c, f, r } from '../../ui/tokens';
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -48,7 +48,7 @@ function diaryItems(h: Habit, logs: Record<DateKey, DayLog> | undefined, today: 
       out.push({ kind: 'month', label: `${y !== Number(today.slice(0, 4)) ? `${y}년 ` : ''}${Number(month.slice(5, 7))}월` });
     }
     const st = dayState(h, logs, d, today);
-    const plain = d !== today && isKept(st) && !logs?.[d]?.memo && !tankItemOf(nth.get(d) ?? 0);
+    const plain = d !== today && isKept(st) && !logs?.[d]?.memo && !tankItemOf(h.id, nth.get(d) ?? 0);
     if (plain) run.push(d);
     else {
       flush();
@@ -240,7 +240,7 @@ export default function Records() {
 
 /** 그날 내용: 상태 · 메모 · 수조 선물 */
 function DayBody({ buddy, habit, state, n, memo, onKeep, onSlip }: { buddy: Buddy; habit: Habit; state: DayState; n: number; memo?: string; onKeep: () => void; onSlip: () => void }) {
-  const gift = n > 0 ? tankItemOf(n) : undefined;
+  const gift = n > 0 ? tankItemOf(habit.id, n) : undefined;
   if (state === 'today')
     return (
       <>
@@ -275,7 +275,7 @@ function DayBody({ buddy, habit, state, n, memo, onKeep, onSlip }: { buddy: Budd
       ) : null}
       {gift ? (
         <View style={[s.gift, { backgroundColor: buddy.tint }]}>
-          {gift.id === 'fish' ? <TankGlyph id="fish" size={26} color={buddy.deep} /> : <TankItemArt id={gift.id} buddy={buddy} k={0.9} />}
+          <TankItemArt id={gift.id} buddy={buddy} k={gift.id === 'fish' ? 1.3 : 0.9} />
           <T v="captionStrong" color={buddy.ink} style={{ flex: 1 }}>
             {gift.head}
           </T>

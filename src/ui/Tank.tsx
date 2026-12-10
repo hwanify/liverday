@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
-import { tankAt, TankId } from '../core/tank';
+import { TankGift, tankAt, TankId } from '../core/tank';
 import type { Buddy } from './buddy';
 import { mix, Phase } from './Pond';
 import { night as N } from './tokens';
@@ -9,7 +9,7 @@ import { night as N } from './tokens';
 const native = Platform.OS !== 'web';
 
 /**
- * 우파의 수조 물건 (v8). 직접 그린 SVG, 그림자·그라데이션 없이 면 몇 장으로.
+ * 우파의 수조 물건 (v8 → v11 깜짝 선물 16가지). 직접 그린 SVG, 그림자·그라데이션 없이 면 몇 장으로.
  * 색은 친구 색과 섞어서 수조마다 조금씩 다르고, 밤에는 물빛으로 가라앉는다.
  */
 type Pal = ReturnType<typeof palette>;
@@ -33,22 +33,64 @@ function palette(b: Buddy, dark: boolean) {
     pearlShade: '#E9E1F7',
     fishA: t('#FFB283', 0.25),
     fishB: t('#8CC6F2', 0.25),
+    star: t('#FFA97E', 0.3),
+    starLight: t('#FFD3B8', 0.3),
+    weed: t('#7DBE8A'),
+    weedLight: t('#A9D9A6'),
+    coral: t('#FF9C94', 0.3),
+    coralLight: t('#FFC9C2', 0.3),
+    snailShell: t('#F4C27A', 0.3),
+    snailLine: t('#D9964A', 0.3),
+    snailBody: t('#D6CDE6', 0.3),
+    wood: t('#C99366', 0.3),
+    woodDeep: t('#A8744C', 0.3),
+    gold: t('#FFCF5C', 0.2),
+    goldDeep: t('#EBAA3A', 0.2),
+    gemA: '#8CC6F2',
+    gemB: '#FF8FA3',
+    jelly: t('#F1C4EE', 0.2),
+    jellyDeep: t('#D9A0D6', 0.2),
+    duck: t('#FFD84D', 0.2),
+    duckDeep: t('#EFB82C', 0.2),
+    beak: t('#FF9A4D', 0.2),
+    eye: dark ? '#1A1C3A' : '#3D3A4F',
     glint: dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.55)',
     bubble: dark ? 'rgba(255,255,255,0.45)' : '#FFFFFF',
   };
 }
 
+/** 별 모양 (뾰족 n개) */
+function starPath(cx: number, cy: number, R: number, r: number, n = 5) {
+  const pts: string[] = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = (Math.PI / n) * i - Math.PI / 2;
+    const rr = i % 2 ? r : R;
+    pts.push(`${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `M${pts.join('L')}Z`;
+}
+
 /** 물건 하나: 바닥 가운데가 (0,0), 위가 -y. box = [왼, 위, 폭, 높이] */
-const BOX: Record<Exclude<TankId, 'fish'>, [number, number, number, number]> = {
+const BOX: Record<TankId, [number, number, number, number]> = {
   pebble: [-22, -16, 44, 17],
   bubbler: [-14, -34, 28, 35],
   shell: [-18, -23, 36, 24],
   moss: [-14, -25, 28, 26],
+  starfish: [-14, -26, 28, 27],
+  weed: [-13, -41, 26, 42],
+  coral: [-16, -35, 32, 36],
+  fish: [-13, -7, 26, 14],
+  jelly: [-12, -13, 24, 30],
+  snail: [-19, -24, 35, 25],
   cave: [-37, -40, 74, 41],
+  chest: [-17, -30, 34, 31],
+  castle: [-20, -43, 41, 44],
   clam: [-23, -38, 46, 39],
+  duck: [-15, -24, 32, 26],
+  crown: [-17, -26, 34, 27],
 };
 
-function ItemArt({ id, p }: { id: Exclude<TankId, 'fish'>; p: Pal }) {
+function ItemArt({ id, p }: { id: TankId; p: Pal }) {
   switch (id) {
     case 'pebble':
       return (
@@ -96,6 +138,88 @@ function ItemArt({ id, p }: { id: Exclude<TankId, 'fish'>; p: Pal }) {
           ))}
         </G>
       );
+    case 'starfish':
+      return (
+        <G>
+          <Path d={starPath(0, -12.5, 13, 5.8)} fill={p.star} strokeLinejoin="round" stroke={p.star} strokeWidth={2.5} />
+          {[
+            [0, -19],
+            [-6, -14],
+            [6, -14],
+            [-3.6, -7],
+            [3.6, -7],
+            [0, -12.5],
+          ].map(([x, y], i) => (
+            <Circle key={i} cx={x} cy={y} r={1.3} fill={p.starLight} />
+          ))}
+        </G>
+      );
+    case 'weed':
+      return (
+        <G fill="none" strokeLinecap="round" strokeWidth={4.5}>
+          <Path d="M-6 0C-10 -10 -2 -18 -7 -30" stroke={p.weed} />
+          <Path d="M1 0C5 -12 -3 -24 3 -38" stroke={p.weedLight} />
+          <Path d="M8 0C11 -8 5 -14 9 -22" stroke={p.weed} />
+        </G>
+      );
+    case 'coral':
+      return (
+        <G>
+          <G fill="none" stroke={p.coral} strokeWidth={5} strokeLinecap="round">
+            <Path d="M0 0V-16" />
+            <Path d="M0 -15C0 -22 -6 -24 -8 -29" />
+            <Path d="M0 -13C4 -19 9 -20 10 -26" />
+            <Path d="M-1 -7C-6 -9 -10 -12 -11 -17" />
+            <Path d="M1 -5C6 -7 12 -8 13 -13" />
+          </G>
+          {[
+            [-8, -29],
+            [10, -26],
+            [-11, -17],
+            [13, -13],
+          ].map(([x, y], i) => (
+            <Circle key={i} cx={x} cy={y} r={2.6} fill={p.coralLight} />
+          ))}
+        </G>
+      );
+    case 'fish':
+      return (
+        <G>
+          <Path d="M5 0L12 -5.5V5.5Z" fill={p.fishA} />
+          <Ellipse cx={-2} cy={0} rx={9} ry={5.6} fill={p.fishA} />
+          <Path d="M-1 -5C1 -8 4 -8 5 -5Z" fill={p.fishA} />
+          <Circle cx={-6.5} cy={-1} r={1.3} fill={p.eye} />
+        </G>
+      );
+    case 'jelly':
+      return (
+        <G>
+          <G fill="none" stroke={p.jellyDeep} strokeWidth={1.8} strokeLinecap="round">
+            <Path d="M-6 1C-8 6 -4 9 -6 15" />
+            <Path d="M-2 1.5C-3 7 0 10 -2 16" />
+            <Path d="M2 1.5C3 7 0 10 2 16" />
+            <Path d="M6 1C8 6 4 9 6 15" />
+          </G>
+          <Path d="M-11 0C-11 -8 -6 -12 0 -12C6 -12 11 -8 11 0C7 1.6 -7 1.6 -11 0Z" fill={p.jelly} />
+          <Ellipse cx={-5} cy={-7.5} rx={2.6} ry={1.6} fill={p.glint} />
+          <Circle cx={-3.4} cy={-3.6} r={1.1} fill={p.eye} />
+          <Circle cx={3.4} cy={-3.6} r={1.1} fill={p.eye} />
+        </G>
+      );
+    case 'snail':
+      return (
+        <G>
+          <Path d="M-17 0C-17 -4 -13 -6 -9 -6H12C15 -6 16 -3 16 0Z" fill={p.snailBody} />
+          <Circle cx={-13} cy={-7} r={4.5} fill={p.snailBody} />
+          <Path d="M-14.5 -10L-16.5 -18M-11 -10.5L-10.5 -18.5" stroke={p.snailBody} strokeWidth={2} strokeLinecap="round" />
+          <Circle cx={-16.5} cy={-18.5} r={1.7} fill={p.snailBody} />
+          <Circle cx={-10.5} cy={-19} r={1.7} fill={p.snailBody} />
+          <Circle cx={-14.4} cy={-7.6} r={0.9} fill={p.eye} />
+          <Circle cx={3} cy={-13} r={10.5} fill={p.snailShell} />
+          <Path d="M3 -13a2.5 2.5 0 1 1 2.5 2.5a5 5 0 1 1 -5 -5a7.5 7.5 0 1 1 7.5 7.5" stroke={p.snailLine} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+          <Ellipse cx={-1.5} cy={-20} rx={3} ry={1.4} fill={p.glint} />
+        </G>
+      );
     case 'cave':
       return (
         <G>
@@ -105,6 +229,38 @@ function ItemArt({ id, p }: { id: Exclude<TankId, 'fish'>; p: Pal }) {
           <Ellipse cx={22} cy={-9} rx={5} ry={3} fill={p.rockLight} />
           <Path d="M-20 -36C-16 -42 -6 -42 -3 -38C-9 -35 -16 -35 -20 -36Z" fill={p.moss} />
           <Path d="M8 -39C12 -44 20 -42 22 -37C16 -36 11 -37 8 -39Z" fill={p.mossLight} />
+        </G>
+      );
+    case 'chest':
+      return (
+        <G>
+          <Rect x={-15} y={-15} width={30} height={15} rx={2} fill={p.wood} />
+          <Path d="M-15 -15V-19C-15 -25.5 15 -25.5 15 -19V-15Z" fill={p.woodDeep} />
+          <Rect x={-11} y={-24} width={3} height={24} fill={p.gold} />
+          <Rect x={8} y={-24} width={3} height={24} fill={p.gold} />
+          <Rect x={-3.5} y={-18} width={7} height={7} rx={1.5} fill={p.goldDeep} />
+          <Circle cx={0} cy={-15} r={1.2} fill={p.woodDeep} />
+          <Path d={starPath(12, -27, 3.2, 1.2, 4)} fill={p.gold} />
+          <Path d={starPath(-13, -26, 2.2, 0.8, 4)} fill={p.gold} />
+        </G>
+      );
+    case 'castle':
+      return (
+        <G>
+          <Rect x={-10} y={-22} width={20} height={22} fill={p.rockLight} />
+          {[-6, -1.5, 3].map((x) => (
+            <Rect key={x} x={x} y={-25} width={3} height={3.5} fill={p.rockLight} />
+          ))}
+          <Rect x={-18} y={-30} width={10} height={30} fill={p.rock} />
+          <Rect x={8} y={-30} width={10} height={30} fill={p.rock} />
+          {[-18, -14.5, -11, 8, 11.5, 15].map((x) => (
+            <Rect key={x} x={x} y={-34} width={3} height={4.5} fill={p.rock} />
+          ))}
+          <Path d="M-4.5 0V-7A4.5 4.5 0 0 1 4.5 -7V0Z" fill={p.hole} />
+          <Rect x={-14.5} y={-23} width={3} height={5} rx={1.5} fill={p.hole} />
+          <Rect x={11.5} y={-23} width={3} height={5} rx={1.5} fill={p.hole} />
+          <Path d="M13 -34V-42" stroke={p.rockDeep} strokeWidth={1.2} strokeLinecap="round" />
+          <Path d="M13 -42L20 -40L13 -38Z" fill={p.accent} />
         </G>
       );
     case 'clam':
@@ -120,11 +276,37 @@ function ItemArt({ id, p }: { id: Exclude<TankId, 'fish'>; p: Pal }) {
           <Path d="M-10 -6.5L-11 -2.5M0 -5.5V-1M10 -6.5L11 -2.5" stroke={p.clamDeep} strokeWidth={1.4} strokeLinecap="round" />
         </G>
       );
+    case 'duck':
+      return (
+        <G>
+          <Path d="M-10 -9L-14.5 -16L-6 -12Z" fill={p.duck} />
+          <Ellipse cx={0} cy={-7} rx={12.5} ry={7.5} fill={p.duck} />
+          <Circle cx={6} cy={-17} r={6.5} fill={p.duck} />
+          <Path d="M11 -18.5C15 -19 17 -16.5 16 -15.2C14 -14 12 -14.2 11 -15.2Z" fill={p.beak} />
+          <Circle cx={7.6} cy={-18.6} r={1.2} fill={p.eye} />
+          <Path d="M-6 -9C-3 -4 3 -4 5 -8" stroke={p.duckDeep} strokeWidth={1.8} strokeLinecap="round" fill="none" />
+          <Ellipse cx={2.5} cy={-20.5} rx={2} ry={1.1} fill="#FFFFFF" opacity={0.6} />
+        </G>
+      );
+    case 'crown':
+      return (
+        <G>
+          <Path d="M-13 -6L-14.5 -20L-7 -11L0 -23L7 -11L14.5 -20L13 -6Z" fill={p.gold} strokeLinejoin="round" stroke={p.gold} strokeWidth={1.5} />
+          <Rect x={-13.5} y={-7} width={27} height={7} rx={1.5} fill={p.goldDeep} />
+          <Circle cx={-14.5} cy={-20.5} r={2.2} fill={p.gold} />
+          <Circle cx={0} cy={-23.5} r={2.2} fill={p.gold} />
+          <Circle cx={14.5} cy={-20.5} r={2.2} fill={p.gold} />
+          <Circle cx={-7} cy={-3.5} r={1.8} fill={p.gemA} />
+          <Circle cx={0} cy={-3.5} r={2} fill={p.gemB} />
+          <Circle cx={7} cy={-3.5} r={1.8} fill={p.gemA} />
+          <Path d="M-9 -10L-8.2 -15" stroke="#FFFFFF" strokeWidth={1.6} strokeLinecap="round" opacity={0.7} />
+        </G>
+      );
   }
 }
 
 /** 물건을 SVG 하나로 (크기 k배) */
-export function TankItemArt({ id, buddy, k = 1, dark = false }: { id: Exclude<TankId, 'fish'>; buddy: Buddy; k?: number; dark?: boolean }) {
+export function TankItemArt({ id, buddy, k = 1, dark = false }: { id: TankId; buddy: Buddy; k?: number; dark?: boolean }) {
   const [x, y, w, h] = BOX[id];
   return (
     <Svg width={w * k} height={h * k} viewBox={`${x} ${y} ${w} ${h}`}>
@@ -261,24 +443,59 @@ function Pop({ fresh, delay, children, w, h }: { fresh: boolean; delay: number; 
   );
 }
 
-/** 수조 속 자리: 가로·바닥(카드 비율)·크기. 우파(오른쪽)와 숫자(왼쪽 위)를 피해 왼쪽 아래에 앞뒤 두 줄로 */
-const SPOT: Record<Exclude<TankId, 'fish'>, { x: number; y: number; s: number }> = {
-  cave: { x: 0.185, y: 0.915, s: 1.4 },
-  bubbler: { x: 0.475, y: 0.925, s: 1.4 },
-  pebble: { x: 0.105, y: 0.975, s: 1.4 },
-  shell: { x: 0.255, y: 0.978, s: 1.4 },
-  clam: { x: 0.39, y: 0.982, s: 1.4 },
-  moss: { x: 0.925, y: 0.975, s: 1.35 },
-};
-/** 그리는 순서 (뒤 → 앞) */
-const ORDER: Exclude<TankId, 'fish'>[] = ['cave', 'bubbler', 'pebble', 'shell', 'clam', 'moss'];
+/** 둥실둥실 위아래로 (해파리·고무 오리) */
+function Bob({ x, y, amp, dur, tilt = 0, children }: { x: number; y: number; amp: number; dur: number; tilt?: number; children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const ease = Easing.inOut(Easing.sin);
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration: dur, easing: ease, useNativeDriver: native }),
+        Animated.timing(v, { toValue: 0, duration: dur, easing: ease, useNativeDriver: native }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [v, dur]);
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        transform: [
+          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -amp] }) },
+          { rotate: v.interpolate({ inputRange: [0, 1], outputRange: [`${-tilt}deg`, `${tilt}deg`] }) },
+        ],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
 
 /**
- * 수조 물건 층. 참은 날 합계(kept)만으로 정해진다.
+ * 수조 속 바닥 자리 (0~6): 가로·바닥(카드 비율)·최대 폭(카드 폭 비율).
+ * 우파(오른쪽)와 숫자(왼쪽 위)를 피해 왼쪽 아래에 앞뒤 두 줄 + 오른쪽 구석 하나.
+ * 어느 물건이 어디 갈지는 core/tank.ts 가 크기 순으로 정한다 (ROOMY).
+ */
+const SLOT: { x: number; y: number; max: number }[] = [
+  { x: 0.11, y: 0.976, max: 0.19 },
+  { x: 0.45, y: 0.925, max: 0.22 },
+  { x: 0.27, y: 0.978, max: 0.18 },
+  { x: 0.925, y: 0.976, max: 0.13 },
+  { x: 0.19, y: 0.92, max: 0.26 },
+  { x: 0.33, y: 0.915, max: 0.2 },
+  { x: 0.41, y: 0.985, max: 0.2 },
+];
+
+/**
+ * 수조 물건 층. 습관(seed)과 참은 날 합계(kept)만으로 정해진다.
  * from 보다 뒤에 생긴 물건은 delay 뒤에 톡 나타난다 (오늘 막 생긴 것).
  */
 export function TankLayer({
   buddy,
+  seed,
   width,
   height,
   phase = 'day',
@@ -287,6 +504,7 @@ export function TankLayer({
   delay = 1200,
 }: {
   buddy: Buddy;
+  seed: string;
   width: number;
   height: number;
   phase?: Phase;
@@ -297,33 +515,56 @@ export function TankLayer({
   const dark = phase === 'night';
   const p = palette(buddy, dark);
   const k = width / 358;
-  const have = new Set(tankAt(kept).map((t) => t.id));
-  const fresh = new Set(tankAt(kept).filter((t) => from !== undefined && t.day > from).map((t) => t.id));
   const W = width;
   const H = height;
-  const bub = SPOT.bubbler;
+  const gifts = tankAt(seed, kept);
+  const isFresh = (g: TankGift) => from !== undefined && g.day > from;
+  const has = (id: TankId) => gifts.find((g) => g.id === id);
+  const floor = gifts.filter((g) => g.kind === 'floor' && g.slot >= 0).sort((a, b) => SLOT[a.slot].y - SLOT[b.slot].y);
+  const place = (g: TankGift) => {
+    const [, , w0, h0] = BOX[g.id];
+    const sl = SLOT[g.slot];
+    const ks = Math.min(k * 1.4, (sl.max * W) / w0);
+    return { ks, w: w0 * ks, h: h0 * ks, x: sl.x * W, y: sl.y * H };
+  };
+  const bub = has('bubbler');
+  const fish = has('fish');
+  const jelly = has('jelly');
+  const duck = has('duck');
+  const bp = bub ? place(bub) : null;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: W, height: H }}>
-      {have.has('bubbler') ? [0, 800, 1600, 2300].map((d) => <Rise key={d} x={bub.x * W} y={bub.y * H - 30 * k * bub.s} top={H * 0.3} delay={d} dark={dark} />) : null}
-      {ORDER.filter((id) => have.has(id)).map((id) => {
-        const [, , w0, h0] = BOX[id];
-        const ks = k * SPOT[id].s;
-        const w = w0 * ks;
-        const h = h0 * ks;
+      {bp ? [0, 800, 1600, 2300].map((d) => <Rise key={d} x={bp.x} y={bp.y - bp.h * 0.85} top={H * 0.3} delay={d} dark={dark} />) : null}
+      {floor.map((g) => {
+        const { ks, w, h, x, y } = place(g);
         return (
-          <View key={id} style={{ position: 'absolute', left: SPOT[id].x * W - w / 2, top: SPOT[id].y * H - h, width: w, height: h }}>
-            <Pop fresh={fresh.has(id)} delay={delay} w={w} h={h}>
-              <TankItemArt id={id} buddy={buddy} k={ks} dark={dark} />
+          <View key={g.id} style={{ position: 'absolute', left: x - w / 2, top: y - h, width: w, height: h }}>
+            <Pop fresh={isFresh(g)} delay={delay} w={w} h={h}>
+              <TankItemArt id={g.id} buddy={buddy} k={ks} dark={dark} />
             </Pop>
           </View>
         );
       })}
-      {have.has('fish') ? (
+      {jelly ? (
+        <Bob x={W * 0.36} y={H * 0.5} amp={8 * k} dur={2200} tilt={4}>
+          <Pop fresh={isFresh(jelly)} delay={delay} w={24 * k * 1.3} h={30 * k * 1.3}>
+            <TankItemArt id="jelly" buddy={buddy} k={k * 1.3} dark={dark} />
+          </Pop>
+        </Bob>
+      ) : null}
+      {duck ? (
+        <Bob x={W * 0.74} y={H * 0.07} amp={3 * k} dur={1500} tilt={5}>
+          <Pop fresh={isFresh(duck)} delay={delay} w={32 * k * 1.25} h={26 * k * 1.25}>
+            <TankItemArt id="duck" buddy={buddy} k={k * 1.25} dark={dark} />
+          </Pop>
+        </Bob>
+      ) : null}
+      {fish ? (
         <View style={{ position: 'absolute', left: 0, top: 0, width: W, height: H }}>
-          <Pop fresh={fresh.has('fish')} delay={delay} w={W * 0.4} h={H * 0.2}>
+          <Pop fresh={isFresh(fish)} delay={delay} w={W * 0.4} h={H * 0.2}>
             <View style={{ width: W, height: H }}>
-              <Fish x0={W * 0.08} x1={W * 0.4} y={H * 0.62} dur={5200} delay={0} color={p.fishA} eye={dark ? '#1A1C3A' : '#3D3A4F'} k={k * 1.4} />
-              <Fish x0={W * 0.12} x1={W * 0.36} y={H * 0.72} dur={6400} delay={700} color={p.fishB} eye={dark ? '#1A1C3A' : '#3D3A4F'} k={k * 1.15} />
+              <Fish x0={W * 0.08} x1={W * 0.4} y={H * 0.62} dur={5200} delay={0} color={p.fishA} eye={p.eye} k={k * 1.4} />
+              <Fish x0={W * 0.12} x1={W * 0.36} y={H * 0.72} dur={6400} delay={700} color={p.fishB} eye={p.eye} k={k * 1.15} />
             </View>
           </Pop>
         </View>
@@ -332,11 +573,53 @@ export function TankLayer({
   );
 }
 
-/** 칸·알약에 쓰는 한 가지 색 그림 (24×24). cut 은 바탕색: 무늬를 파낼 때 */
-export function TankGlyph({ id, size = 20, color, cut }: { id: TankId; size?: number; color: string; cut?: string }) {
+/** 축하 시트: 선물 상자가 들썩들썩하다가 톡 열린다 (그 뒤에 수조에 물건이 톡) */
+export function GiftBox({ size, color, delay = 150 }: { size: number; color: string; delay?: number }) {
+  const shake = useRef(new Animated.Value(0)).current;
+  const open = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const t = (v: number, d: number) => Animated.timing(shake, { toValue: v, duration: d, easing: Easing.inOut(Easing.quad), useNativeDriver: native });
+    Animated.sequence([
+      Animated.delay(delay),
+      t(-1, 90),
+      t(1, 120),
+      t(-0.8, 120),
+      t(0.8, 120),
+      t(0, 90),
+      Animated.timing(open, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
+    ]).start();
+  }, [shake, open, delay]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        opacity: open.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+        transform: [
+          { rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-12deg', '12deg'] }) },
+          { scale: open.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) },
+        ],
+      }}
+    >
+      <TankGlyph id="gift" size={size} color={color} cut="#FFFFFF" />
+    </Animated.View>
+  );
+}
+
+/** 칸·알약에 쓰는 한 가지 색 그림 (24×24). cut 은 바탕색: 무늬를 파낼 때. gift 는 아직 모르는 선물 */
+export function TankGlyph({ id, size = 20, color, cut }: { id: TankId | 'gift'; size?: number; color: string; cut?: string }) {
   const sw = 1.5;
   let body: React.ReactNode;
   switch (id) {
+    case 'gift':
+      body = (
+        <>
+          <Rect x={4.5} y={11} width={15} height={9.5} rx={2} fill={color} />
+          <Rect x={3} y={7.5} width={18} height={4.5} rx={1.6} fill={color} />
+          <Path d="M12 7.5C10 3.5 6.5 3.5 6.8 5.6C7 7 9.5 7.5 12 7.5C14.5 7.5 17 7 17.2 5.6C17.5 3.5 14 3.5 12 7.5Z" fill={color} />
+          {cut ? <Path d="M12 8V20.5M4.5 12H19.5" stroke={cut} strokeWidth={sw} /> : null}
+        </>
+      );
+      break;
     case 'pebble':
       body = (
         <>
@@ -378,6 +661,29 @@ export function TankGlyph({ id, size = 20, color, cut }: { id: TankId; size?: nu
         </>
       );
       break;
+    case 'starfish':
+      body = <Path d={starPath(12, 12.8, 9, 4)} fill={color} stroke={color} strokeWidth={1.6} strokeLinejoin="round" />;
+      break;
+    case 'weed':
+      body = (
+        <>
+          <Path d="M8 21C6 16 10 13 7.5 7" stroke={color} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+          <Path d="M12.5 21C14.5 15 10.5 10 13 3.5" stroke={color} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+          <Path d="M17 21C18.5 17 16 15 17.5 11" stroke={color} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+        </>
+      );
+      break;
+    case 'coral':
+      body = (
+        <Path
+          d="M12 21V13M12 14C12 10 8 9 7.5 5.5M12 12C14 9 16.5 9 17 5.5M12 17C9 16 6 15 5.5 11.5M12 16C15 15 18 14.5 18.5 11"
+          stroke={color}
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          fill="none"
+        />
+      );
+      break;
     case 'fish':
       body = (
         <>
@@ -387,8 +693,45 @@ export function TankGlyph({ id, size = 20, color, cut }: { id: TankId; size?: nu
         </>
       );
       break;
+    case 'jelly':
+      body = (
+        <>
+          <Path d="M4.5 12.5C4.5 7 8 4 12 4s7.5 3 7.5 8.5z" fill={color} />
+          <Path d="M8 13.5c-1 3 1 4 0 7M12 13.5v7.5M16 13.5c1 3-1 4 0 7" stroke={color} strokeWidth={1.8} strokeLinecap="round" fill="none" />
+        </>
+      );
+      break;
+    case 'snail':
+      body = (
+        <>
+          <Path d="M3 19.5C3 17 5 16 7 16h12c1.5 0 2 1.5 2 3.5z" fill={color} />
+          <Path d="M6.5 16 4.8 11M8.8 16V11" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+          <Circle cx={14} cy={11} r={6} fill={color} />
+          {cut ? <Circle cx={14} cy={11} r={2.6} stroke={cut} strokeWidth={sw} fill="none" /> : null}
+        </>
+      );
+      break;
     case 'cave':
       body = <Path d="M3.5 19.5C3.5 10 7.5 5 12 5s8.5 5 8.5 14.5H15c0-3.6-1.2-6-3-6s-3 2.4-3 6z" fill={color} />;
+      break;
+    case 'chest':
+      body = (
+        <>
+          <Path d="M4 10.5V9C4 5.5 20 5.5 20 9v1.5z" fill={color} />
+          <Rect x={4} y={11.5} width={16} height={8.5} rx={1.5} fill={color} />
+          {cut ? <Rect x={10.6} y={9.5} width={2.8} height={4} rx={0.8} fill={cut} /> : null}
+        </>
+      );
+      break;
+    case 'castle':
+      body = (
+        <>
+          <Path d="M3.5 20.5V6.5h1.8v1.8h1.4V6.5h1.8v1.8h1.4V6.5h1.6v4.5h1v4.5h-1V11h-.5z" fill={color} />
+          <Path d="M20.5 20.5V6.5h-1.8v1.8h-1.4V6.5h-1.8v1.8h-1.4V6.5h-1.6v4.5h-1v4.5h1V11h.5z" fill={color} />
+          <Rect x={8} y={10.5} width={8} height={10} fill={color} />
+          {cut ? <Path d="M10.5 20.5V17.5a1.5 1.5 0 0 1 3 0v3z" fill={cut} /> : null}
+        </>
+      );
       break;
     case 'clam':
       body = (
@@ -396,6 +739,26 @@ export function TankGlyph({ id, size = 20, color, cut }: { id: TankId; size?: nu
           <Path d="M5.2 10.4C4.6 5.2 8.4 2.6 12.6 3.2c3.8.6 6.6 3.4 6.4 7.2z" fill={color} />
           <Path d="M3.5 13c1 6.6 16 6.6 17 0z" fill={color} />
           <Circle cx={12} cy={11.6} r={3.3} fill={color} stroke={cut ?? 'none'} strokeWidth={cut ? 1.5 : 0} />
+        </>
+      );
+      break;
+    case 'duck':
+      body = (
+        <>
+          <Path d="M3.5 12 5 16.5 8 14z" fill={color} />
+          <Ellipse cx={11} cy={15.5} rx={8} ry={4.8} fill={color} />
+          <Circle cx={15.5} cy={8.8} r={4} fill={color} />
+          <Path d="M19 8.2 22.5 9.2 19 10.8z" fill={color} />
+          {cut ? <Circle cx={16.4} cy={8} r={0.9} fill={cut} /> : null}
+        </>
+      );
+      break;
+    case 'crown':
+      body = (
+        <>
+          <Path d="M4 17.5 3 7.5l5 4.5L12 4.5l4 7.5 5-4.5-1 10z" fill={color} stroke={color} strokeWidth={1} strokeLinejoin="round" />
+          <Rect x={4} y={17.8} width={16} height={2.6} rx={1} fill={color} />
+          {cut ? <Circle cx={12} cy={14.5} r={1.4} fill={cut} /> : null}
         </>
       );
       break;

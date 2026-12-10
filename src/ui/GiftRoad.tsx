@@ -3,7 +3,6 @@ import { Animated, Easing, LayoutChangeEvent, StyleSheet, View } from 'react-nat
 import { WALL } from '../core/garlic';
 import { TANK } from '../core/tank';
 import type { Buddy } from './buddy';
-import { Face } from './Face';
 import { T } from './T';
 import { TankGlyph } from './Tank';
 import { c, r } from './tokens';
@@ -24,8 +23,8 @@ function xOf(day: number, w: number) {
 }
 
 /**
- * 100일 길(시안 A). 수조 선물 7개가 정거장, 우파가 지금 자리에 선다.
- * arriveFrom 보다 앞으로 나간 만큼 우파가 걸어간 뒤 onArrived.
+ * 100일 길(시안 A). 수조 선물 7개가 정거장, 채운 선이 지금 자리까지.
+ * arriveFrom 보다 앞으로 나간 만큼 선이 늘어난 뒤 onArrived.
  */
 export function GiftRoad({
   buddy,
@@ -63,7 +62,7 @@ export function GiftRoad({
 
   return (
     <View>
-      <View onLayout={onLayout} style={{ height: 112 }} accessibilityLabel={`100일 중 ${filled}일 채움`}>
+      <View onLayout={onLayout} style={{ height: 82 }} accessibilityLabel={`100일 중 ${filled}일 채움`}>
         {w > 0 && (
           <>
             <View style={[s.track, { left: PAD, width: w - PAD * 2 }]} />
@@ -83,9 +82,6 @@ export function GiftRoad({
                 </View>
               );
             })}
-            <Animated.View style={[s.me, { transform: [{ translateX: Animated.subtract(x, 18) }] }]}>
-              <Face buddy={buddy} size={36} ring={c.white} />
-            </Animated.View>
           </>
         )}
       </View>
@@ -109,9 +105,8 @@ export function GiftRoad({
 }
 
 const s = StyleSheet.create({
-  track: { position: 'absolute', top: 58, height: 4, borderRadius: 2, backgroundColor: '#E6E6EC' },
-  stop: { position: 'absolute', top: 38, width: ST, alignItems: 'center' },
+  track: { position: 'absolute', top: 28, height: 4, borderRadius: 2, backgroundColor: '#E6E6EC' },
+  stop: { position: 'absolute', top: 8, width: ST, alignItems: 'center' },
   station: { width: ST, height: ST, borderRadius: ST / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  me: { position: 'absolute', left: 0, top: 0 },
   note: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: r.lg, paddingHorizontal: 14, paddingVertical: 12, marginTop: 4, backgroundColor: c.fill },
 });

@@ -181,9 +181,6 @@ export default function Home() {
           </View>
 
           <View style={s.section}>
-            <View style={s.sectionHead}>
-              <T v="title3">100일 채우기</T>
-            </View>
             <GiftRoad key={`${habit.id}-${st.season}`} buddy={b} filled={st.filled} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
           </View>
 
@@ -319,7 +316,6 @@ const s = StyleSheet.create({
   stats: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginTop: 12, paddingVertical: 16, borderRadius: r.lg, backgroundColor: c.fill },
   vline: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: '#D9D9E0' },
   section: { paddingHorizontal: 20, paddingTop: 30 },
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 },
   rows: { marginHorizontal: 16, marginTop: 28, borderRadius: r.lg, backgroundColor: c.fill, overflow: 'hidden' },
   rowLine: { height: StyleSheet.hairlineWidth, backgroundColor: '#DEDEE5', marginLeft: 74 },
   sheetArt: { width: 168, height: 168, borderRadius: 84, alignItems: 'center', justifyContent: 'center' },

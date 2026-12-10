@@ -13,6 +13,7 @@ import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
 import { Buddy, buddyOf } from '../../ui/buddy';
 import { GiftRoad } from '../../ui/GiftRoad';
+import { WornBuddy } from '../../ui/Wear';
 import { Face } from '../../ui/Face';
 import { HabitChips } from '../../ui/HabitChips';
 import { Icon } from '../../ui/Icon';
@@ -118,6 +119,17 @@ export default function Home() {
               height={cardH}
               phase={phase}
               scene={<TankLayer key={habit.id} buddy={b} seed={habit.id} width={cardW} height={cardH} phase={phase} kept={heroKept} from={heroFrom} delay={g?.open ? 450 : 1200} />}
+              art={(F) => (
+                <WornBuddy
+                  key={habit.id}
+                  buddy={b}
+                  size={F}
+                  wear={tankAt(habit.id, heroKept).filter((t) => t.kind === 'wear')}
+                  from={heroFrom}
+                  delay={g?.open ? 450 : 1200}
+                  dark={dark}
+                />
+              )}
             >
               <View style={s.heroTop}>
                 <T v="calloutStrong" color={dark ? N.text2 : b.ink}>
@@ -253,6 +265,7 @@ export default function Home() {
                 height={Math.round(sheetW * 0.6)}
                 radius={24}
                 scene={<TankLayer buddy={b} seed={habit.id} width={sheetW} height={Math.round(sheetW * 0.6)} kept={party.n} from={gift ? party.n - 1 : undefined} delay={1050} />}
+                art={(F) => <WornBuddy buddy={b} size={F} wear={tankAt(habit.id, party.n).filter((t) => t.kind === 'wear')} from={gift ? party.n - 1 : undefined} delay={1050} />}
               />
               {gift ? (
                 <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingRight: sheetW * 0.25 }]}>

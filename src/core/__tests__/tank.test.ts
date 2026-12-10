@@ -38,6 +38,13 @@ describe('우파의 수조 · 깜짝 선물', () => {
     }
   });
 
+  it('쓰는 선물은 머리·눈·목에 하나씩만', () => {
+    for (const s of SEEDS) {
+      const spots = giftsOf(s).filter((t) => t.kind === 'wear').map((t) => t.wear);
+      expect(new Set(spots).size).toBe(spots.length);
+    }
+  });
+
   it('모든 선물이 한 번씩은 나온다', () => {
     const seen = new Set(SEEDS.flatMap((s) => giftsOf(s).map((t) => t.id)));
     expect(seen.size).toBe(THINGS.length);

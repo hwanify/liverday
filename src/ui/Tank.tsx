@@ -9,7 +9,7 @@ import { night as N } from './tokens';
 const native = Platform.OS !== 'web';
 
 /**
- * 우파의 수조 물건 (v8 → v11 깜짝 선물 19가지). 직접 그린 SVG, 그림자·그라데이션 없이 면 몇 장으로.
+ * 우파의 수조 물건 (v8 → v11 깜짝 선물 25가지, 우파가 쓰는 것 포함). 직접 그린 SVG, 그림자·그라데이션 없이 면 몇 장으로.
  * 색은 친구 색과 섞어서 수조마다 조금씩 다르고, 밤에는 물빛으로 가라앉는다.
  */
 type Pal = ReturnType<typeof palette>;
@@ -91,6 +91,13 @@ export const BOX: Record<TankId, [number, number, number, number]> = {
   statue: [-20, -46, 40, 46],
   ship: [-35, -56, 70, 58],
   rjelly: [-15, -15, 30, 37],
+  // 우파가 쓰는 것: (0,0) 이 머리 꼭대기(머리)·두 눈 가운데(눈)·목(목)
+  flowers: [-37, -21, 74, 23],
+  pirate: [-37, -31, 74, 32],
+  glasses: [-37, -16, 74, 32],
+  shades: [-37, -12, 74, 24],
+  bowtie: [-18, -3, 36, 20],
+  necklace: [-33, -3, 66, 18],
 };
 
 function ItemArt({ id, p }: { id: TankId; p: Pal }) {
@@ -328,6 +335,90 @@ function ItemArt({ id, p }: { id: TankId; p: Pal }) {
           <Path d="M-7 -1C-7 -6 -3.5 -8.2 0 -8.2C3.5 -8.2 7 -6 7 -1" stroke="#8FD6B0" strokeWidth={1.6} fill="none" />
           <Circle cx={-3.4} cy={-3.4} r={1.1} fill={p.eye} />
           <Circle cx={3.4} cy={-3.4} r={1.1} fill={p.eye} />
+        </G>
+      );
+    case 'flowers': {
+      const spots: [number, number, string][] = [
+        [-28, -5, '#FF9EB5'],
+        [-14, -10, '#FFFFFF'],
+        [0, -12.5, '#FFD84D'],
+        [14, -10, '#C9B3F2'],
+        [28, -5, '#FF9EB5'],
+      ];
+      return (
+        <G>
+          {[-21, -7, 7, 21].map((x, i) => (
+            <Ellipse key={x} cx={x} cy={i === 0 || i === 3 ? -5 : -9.5} rx={5} ry={2.6} fill={p.weed} transform={`rotate(${i < 2 ? -20 : 20} ${x} ${i === 0 || i === 3 ? -5 : -9.5})`} />
+          ))}
+          {spots.map(([x, y, c]) => (
+            <G key={x}>
+              {[0, 72, 144, 216, 288].map((a) => (
+                <Circle key={a} cx={x + Math.cos((a * Math.PI) / 180) * 4.2} cy={y + Math.sin((a * Math.PI) / 180) * 4.2} r={3.6} fill={c} />
+              ))}
+              <Circle cx={x} cy={y} r={2.6} fill={c === '#FFD84D' ? '#FF9A4D' : '#FFD84D'} />
+            </G>
+          ))}
+        </G>
+      );
+    }
+    case 'pirate':
+      return (
+        <G>
+          <Path d="M-22 -9C-20 -31 20 -31 22 -9Z" fill="#4A4660" />
+          <Path d="M-36 -1C-32 -25 32 -25 36 -1C22 -10 -22 -10 -36 -1Z" fill="#3D3A4F" />
+          <Path d="M-34 -3C-22 -11 22 -11 34 -3" stroke={p.gold} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+          <Circle cx={0} cy={-19} r={5} fill="#FFFFFF" />
+          <Circle cx={-1.8} cy={-19.5} r={1.2} fill="#3D3A4F" />
+          <Circle cx={1.8} cy={-19.5} r={1.2} fill="#3D3A4F" />
+          <Path d="M-6 -11.5L6 -14.5M-6 -14.5L6 -11.5" stroke="#FFFFFF" strokeWidth={1.8} strokeLinecap="round" />
+        </G>
+      );
+    case 'glasses':
+      return (
+        <G>
+          <Path d="M-32 -3L-36 -6M32 -3L36 -6" stroke="#3D3A4F" strokeWidth={2.6} strokeLinecap="round" />
+          <Circle cx={-19} cy={0} r={13} fill="#FFFFFF" opacity={0.22} stroke="#3D3A4F" strokeWidth={3} />
+          <Circle cx={19} cy={0} r={13} fill="#FFFFFF" opacity={0.22} stroke="#3D3A4F" strokeWidth={3} />
+          <Path d="M-6 -1Q0 -5 6 -1" stroke="#3D3A4F" strokeWidth={2.6} fill="none" strokeLinecap="round" />
+          <Path d="M-25 -6L-21 -9M13 -6L17 -9" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" opacity={0.8} />
+        </G>
+      );
+    case 'shades':
+      return (
+        <G>
+          <Path d="M-6 -3Q0 -6 6 -3" stroke="#2E2B3F" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <Rect x={-35} y={-9} width={29} height={19} rx={8} fill="#2E2B3F" />
+          <Rect x={6} y={-9} width={29} height={19} rx={8} fill="#2E2B3F" />
+          <Path d="M-29 -3L-22 -7M12 -3L19 -7" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" opacity={0.55} />
+          <Path d="M-27 2L-24 0.5M14 2L17 0.5" stroke="#FFFFFF" strokeWidth={1.8} strokeLinecap="round" opacity={0.4} />
+        </G>
+      );
+    case 'bowtie':
+      return (
+        <G>
+          <Path d="M-3 4L-16 -1.5Q-18.5 7 -16 15.5L-3 10Z" fill="#5B7CFA" />
+          <Path d="M3 4L16 -1.5Q18.5 7 16 15.5L3 10Z" fill="#5B7CFA" />
+          <Rect x={-4} y={2} width={8} height={10} rx={2.5} fill="#3F5BD6" />
+          {[
+            [-11, 3],
+            [-9, 10],
+            [11, 3],
+            [9, 10],
+          ].map(([x, y], i) => (
+            <Circle key={i} cx={x} cy={y} r={1.3} fill="#FFFFFF" opacity={0.8} />
+          ))}
+        </G>
+      );
+    case 'necklace':
+      return (
+        <G>
+          {Array.from({ length: 9 }, (_, i) => {
+            const x = (i - 4) * 7.2;
+            const y = 11 - 10 * Math.pow(x / 30, 2);
+            const mid = i === 4;
+            return <Circle key={i} cx={x} cy={mid ? y + 1.5 : y} r={mid ? 4.6 : 3.3} fill={mid ? '#FFE3EC' : p.pearl} stroke={p.pearlShade} strokeWidth={1.2} />;
+          })}
+          <Circle cx={-1.4} cy={11} r={1.3} fill="#FFFFFF" />
         </G>
       );
     case 'crown':
@@ -855,6 +946,70 @@ export function TankGlyph({ id, size = 20, color, cut }: { id: TankId | 'gift'; 
           <Path d="M4.5 12.5C4.5 7 8 4 12 4s7.5 3 7.5 8.5z" fill={color} />
           <Path d="M7 13.5c-1 3 1 4 0 7M10.3 13.5c-.6 3 .6 4 0 7.5M13.7 13.5c.6 3-.6 4 0 7.5M17 13.5c1 3-1 4 0 7" stroke={color} strokeWidth={1.6} strokeLinecap="round" fill="none" />
           {cut ? <Path d="M7.5 11c0-2.6 2-4.4 4.5-4.4s4.5 1.8 4.5 4.4" stroke={cut} strokeWidth={1.2} fill="none" /> : null}
+        </>
+      );
+      break;
+    case 'flowers':
+      body = (
+        <>
+          {[
+            [6, 14],
+            [12, 10.5],
+            [18, 14],
+          ].map(([x, y]) => (
+            <G key={x}>
+              <Circle cx={x} cy={y} r={3.6} fill={color} />
+              {cut ? <Circle cx={x} cy={y} r={1.2} fill={cut} /> : null}
+            </G>
+          ))}
+          <Path d="M3 18.5Q12 15 21 18.5" stroke={color} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+        </>
+      );
+      break;
+    case 'pirate':
+      body = (
+        <>
+          <Path d="M7 13C7.5 6 16.5 6 17 13Z" fill={color} />
+          <Path d="M2 17C3 9.5 21 9.5 22 17C17 14 7 14 2 17Z" fill={color} />
+          {cut ? <Circle cx={12} cy={10.5} r={1.8} fill={cut} /> : null}
+        </>
+      );
+      break;
+    case 'glasses':
+      body = (
+        <>
+          <Circle cx={7} cy={12.5} r={4.3} stroke={color} strokeWidth={1.8} fill="none" />
+          <Circle cx={17} cy={12.5} r={4.3} stroke={color} strokeWidth={1.8} fill="none" />
+          <Path d="M11.3 12Q12 10.8 12.7 12" stroke={color} strokeWidth={1.6} fill="none" />
+        </>
+      );
+      break;
+    case 'shades':
+      body = (
+        <>
+          <Rect x={2} y={9.5} width={8.6} height={6.4} rx={2.6} fill={color} />
+          <Rect x={13.4} y={9.5} width={8.6} height={6.4} rx={2.6} fill={color} />
+          <Path d="M10.6 11Q12 10 13.4 11" stroke={color} strokeWidth={1.4} fill="none" />
+        </>
+      );
+      break;
+    case 'bowtie':
+      body = (
+        <>
+          <Path d="M10.5 10.5 4 7v10l6.5-3.5zM13.5 10.5 20 7v10l-6.5-3.5z" fill={color} />
+          <Rect x={10} y={9.5} width={4} height={5} rx={1.3} fill={color} />
+          {cut ? <Path d="M10 12h4" stroke={cut} strokeWidth={0.8} /> : null}
+        </>
+      );
+      break;
+    case 'necklace':
+      body = (
+        <>
+          {Array.from({ length: 7 }, (_, i) => {
+            const x = 4 + i * 2.67;
+            const y = 15 - 7 * Math.pow((x - 12) / 8, 2);
+            return <Circle key={i} cx={x} cy={y} r={i === 3 ? 2.4 : 1.6} fill={color} />;
+          })}
         </>
       );
       break;

@@ -4,14 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, wonShort } from '../../core/format';
-import { GOLD, isGold, pendingGold, WALL } from '../../core/garlic';
+import { isGold, pendingGold, WALL } from '../../core/garlic';
 import type { Habit } from '../../core/model';
 import { nextTank, tankAt, tankItemOf } from '../../core/tank';
 import { formatKorean } from '../../lib/date';
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
 import { Buddy, buddyOf } from '../../ui/buddy';
-import { DayBoard } from '../../ui/DayBoard';
+import { GiftRoad } from '../../ui/GiftRoad';
 import { Face } from '../../ui/Face';
 import { HabitChips } from '../../ui/HabitChips';
 import { Icon } from '../../ui/Icon';
@@ -183,25 +183,8 @@ export default function Home() {
           <View style={s.section}>
             <View style={s.sectionHead}>
               <T v="title3">100일 채우기</T>
-              <T v="callout" color={c.ink3} style={{ fontVariant: ['tabular-nums'] }}>
-                {st.filled} / {WALL}
-              </T>
             </View>
-            <DayBoard key={`${habit.id}-${st.season}`} buddy={b} filled={st.filled} today={st.pending} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
-            <View style={s.legend}>
-              <View style={s.legendItem}>
-                <View style={[s.legendDot, { backgroundColor: b.deep }]} />
-                <T v="caption" color={c.ink3}>
-                  참은 날
-                </T>
-              </View>
-              <View style={s.legendItem}>
-                <TankGlyph id="shell" size={15} color={c.ink3} cut={c.bg} />
-                <T v="caption" color={c.ink3}>
-                  수조 선물 {GOLD.join('·')}일
-                </T>
-              </View>
-            </View>
+            <GiftRoad key={`${habit.id}-${st.season}`} buddy={b} filled={st.filled} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
           </View>
 
           <View style={s.rows}>
@@ -337,9 +320,6 @@ const s = StyleSheet.create({
   vline: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: '#D9D9E0' },
   section: { paddingHorizontal: 20, paddingTop: 30 },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 },
-  legend: { flexDirection: 'row', gap: 16, marginTop: 14 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
   rows: { marginHorizontal: 16, marginTop: 28, borderRadius: r.lg, backgroundColor: c.fill, overflow: 'hidden' },
   rowLine: { height: StyleSheet.hairlineWidth, backgroundColor: '#DEDEE5', marginLeft: 74 },
   sheetArt: { width: 168, height: 168, borderRadius: 84, alignItems: 'center', justifyContent: 'center' },

@@ -7,7 +7,7 @@ src/
                        storage(저장·백업·다듬기) · migrate(옛 간쉬는날 → 술 습관)
   state/Store.tsx      습관·기록 상태 (AsyncStorage 한 키)
   ui/                  디자인 v5: tokens(색·글자) · buddy(우파 4마리 그림·색) · Pond(물속 카드)
-                       DayBoard(100칸) · Pearl · Face · HabitChips · TabBar · Page · Sheet · Row · Button · T · Icon
+                       GiftRoad(100일 선물 길) · Tank · Face · HabitChips · TabBar · Page · Sheet · Row · Button · T · Icon
   content/             우파 한마디(upa.ts) · 습관별 팁 · 약관 글
   features/pro/        isPro 플래그 + 결제 어댑터 (adapter.native.ts = RevenueCat)
   features/coach/      우파 대화 (클라이언트·체험 답·위기 단어)

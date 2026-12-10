@@ -2,7 +2,6 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { BUDDY_IDS, BuddyId, isBuddyId } from '../core/buddy';
 import { BUDDY } from '../ui/buddy';
-import { GrowBuddy } from '../ui/GrowBuddy';
 import { Phase, Pond } from '../ui/Pond';
 import { T } from '../ui/T';
 import { TankGlyph, TankLayer } from '../ui/Tank';
@@ -46,7 +45,6 @@ export default function TankLab() {
                   height={H}
                   phase={phase}
                   scene={<TankLayer buddy={BUDDY[b]} width={W} height={H} phase={phase} kept={d} from={q.pop ? d - 1 : undefined} delay={300} />}
-                  art={(F) => <GrowBuddy buddy={b} day={d} size={F} />}
                 />
               </View>
             ))}

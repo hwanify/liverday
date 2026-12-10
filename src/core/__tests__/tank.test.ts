@@ -1,11 +1,9 @@
 import { GOLD } from '../garlic';
-import { GROW_KEYS } from '../growth';
 import { nextTank, TANK, tankAt, tankItemOf } from '../tank';
 
 describe('우파의 수조', () => {
-  it('수조 선물 날은 판의 선물 칸·특별한 성장 날과 같다', () => {
+  it('수조 선물 날은 판의 선물 칸과 같다', () => {
     expect(TANK.map((t) => t.day)).toEqual([...GOLD]);
-    expect(TANK.map((t) => t.day)).toEqual([...GROW_KEYS]);
     expect(new Set(TANK.map((t) => t.id)).size).toBe(TANK.length);
   });
 

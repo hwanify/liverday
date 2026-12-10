@@ -8,7 +8,6 @@ import { addDays, DateKey, diffDays, formatKorean, fromKey } from '../../lib/dat
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
 import { Buddy, buddyOf } from '../../ui/buddy';
-import { GrowBuddy } from '../../ui/GrowBuddy';
 import { HabitChips } from '../../ui/HabitChips';
 import { Page } from '../../ui/Page';
 import { Sheet } from '../../ui/Sheet';
@@ -280,7 +279,6 @@ function DayBody({ buddy, habit, state, n, memo, onKeep, onSlip }: { buddy: Budd
           <T v="captionStrong" color={buddy.ink} style={{ flex: 1 }}>
             {gift.head}
           </T>
-          <GrowBuddy buddy={habit.buddy} day={n} size={40} />
         </View>
       ) : null}
     </>
@@ -365,7 +363,7 @@ const s = StyleSheet.create({
   node: { width: 14, height: 14, borderRadius: 7 },
   chipBtn: { paddingHorizontal: 14, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   bubble: { marginTop: 8, alignSelf: 'flex-start', backgroundColor: c.fill, borderRadius: 14, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 8 },
-  gift: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingLeft: 10, paddingRight: 6, paddingVertical: 4 },
+  gift: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
   actions: { flexDirection: 'row', gap: 8 },
   memoInput: {
     marginTop: 14,

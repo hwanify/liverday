@@ -145,7 +145,7 @@ export function dayState(h: Habit, logs: Record<DateKey, DayLog> | undefined, da
 }
 
 /**
- * 참은 날들의 날짜 (오래된 것부터). [k-1] 이 'k일째'가 된 날 → 성장 앨범의 날짜.
+ * 참은 날들의 날짜 (오래된 것부터). [k-1] 이 'k일째'가 된 날.
  * habitStats 와 같은 규칙: 지난 날은 '했어'만 빼고, 오늘은 '참았어'를 눌렀을 때만.
  */
 export function keptDates(h: Habit, logs: Record<DateKey, DayLog> | undefined, today: DateKey = todayKey()): DateKey[] {

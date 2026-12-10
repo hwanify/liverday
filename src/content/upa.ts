@@ -1,7 +1,5 @@
 import type { HabitStats } from '../core/garlic';
 import { isGold } from '../core/garlic';
-import type { BuddyId } from '../core/buddy';
-import { GROW_DAYS, growthNote, keyPreview, keySoon, nextGrowKey } from '../core/growth';
 import type { HabitKind } from '../core/habits';
 import type { Phase } from '../ui/Pond';
 
@@ -32,25 +30,3 @@ export function upaSays(st: HabitStats, kind: HabitKind, phase: Phase): { pose: 
   return { pose: 'hello', line: pick(PENDING, st.today) };
 }
 
-/**
- * 홈 성장 줄: 오늘 자란 곳(또는 우파 한마디)과 다음 특별한 성장.
- * 했어인 날도 '자란 모습은 그대로'라고만 말한다 (줄어드는 말 없음).
- */
-export function growSays(st: HabitStats, kind: HabitKind, buddy: BuddyId, phase: Phase): { title: string; sub: string } {
-  const grown = st.garlic >= GROW_DAYS;
-  const next = nextGrowKey(st.garlic);
-  const sub = next ? `${next}일째엔 ${keyPreview(next, buddy)}` : '첫날 모습과 비교해 보세요';
-  if (!st.started) return { title: '곧 시작이야. 기다릴게', sub };
-  if (st.todayMark === 'slip') {
-    return { title: kind === 'alcohol' ? '해장 모드야. 물 많이 마셔' : '괜찮아, 다시 채우자', sub: '자란 모습은 그대로예요' };
-  }
-  if (st.todayMark === 'kept') {
-    return { title: st.garlic > GROW_DAYS ? pick(KEPT, st.today) : growthNote(st.garlic, buddy), sub };
-  }
-  if (grown) return { title: phase === 'night' ? '다 자란 우파와 오늘도 같이' : '다 자란 모습으로 오늘도 같이', sub };
-  if (next !== null && next - st.garlic === 1) return { title: keySoon(next, buddy), sub: `${next}일째 특별한 성장` };
-  if (st.comfort) return { title: '어제는 어제야. 오늘 또 자라 볼까?', sub };
-  if (st.garlic === 0) return { title: '첫 칸을 채우면 자라기 시작해요', sub };
-  if (phase === 'night') return { title: '자기 전에 참으면 또 자라요', sub };
-  return { title: '오늘 참으면 또 자라요', sub };
-}

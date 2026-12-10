@@ -1,12 +1,10 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { growSays } from '../../content/upa';
 import { duration, wonShort } from '../../core/format';
 import { GOLD, isGold, pendingGold, WALL } from '../../core/garlic';
-import { GROW_DAYS, growthNote } from '../../core/growth';
 import type { Habit } from '../../core/model';
 import { nextTank, tankAt, tankItemOf } from '../../core/tank';
 import { formatKorean } from '../../lib/date';
@@ -15,7 +13,6 @@ import { Btn } from '../../ui/Button';
 import { Buddy, buddyOf } from '../../ui/buddy';
 import { DayBoard } from '../../ui/DayBoard';
 import { Face } from '../../ui/Face';
-import { GrowBuddy } from '../../ui/GrowBuddy';
 import { HabitChips } from '../../ui/HabitChips';
 import { Icon } from '../../ui/Icon';
 import { phaseOf, Pond } from '../../ui/Pond';
@@ -45,8 +42,6 @@ export default function Home() {
   const [slipOpen, setSlipOpen] = useState(false);
   const [party, setParty] = useState<{ n: number; keys: string[] } | null>(null);
   const plus = useRef(new Animated.Value(0)).current;
-  /** 성장 줄 글자: 오늘도 참았어 직후엔 우파가 다 자란 뒤에 새로 나타난다 */
-  const note = useRef(new Animated.Value(1)).current;
 
   const habit = active;
   const st = habit ? stats[habit.id] : null;
@@ -71,9 +66,7 @@ export default function Home() {
   const dark = phase === 'night';
   const fg = dark ? N.text : c.ink;
   const fg2 = dark ? N.text2 : c.ink2;
-  const say = growSays(st, habit.kind, habit.buddy, phase);
   const seen = data.seen[habit.id] ?? st.garlic;
-  const album = () => router.navigate({ pathname: '/album', params: { id: habit.id } });
   const left = Math.max(0, WALL * st.season - st.garlic);
   const next = nextTank(st.garlic);
   /** 축하 시트의 새 물건 (두 번째 100일부터는 없음: 수조가 이미 다 참) */
@@ -85,10 +78,9 @@ export default function Home() {
     mark(habit.id, today, 'kept');
     plus.setValue(0);
     Animated.timing(plus, { toValue: 1, duration: 1100, useNativeDriver: native }).start();
-    if (n <= GROW_DAYS) note.setValue(0);
     if (isGold(n)) {
       const { keys } = pendingGold(habit.id, n, data.celebrated);
-      // 우파가 다 자라는 걸 본 다음에 수조 선물
+      // 새 물건이 톡 나타난 다음에 축하
       if (keys.length) setTimeout(() => setParty({ n, keys }), 1500);
     }
   };
@@ -111,16 +103,6 @@ export default function Home() {
               height={cardH}
               phase={phase}
               scene={<TankLayer key={habit.id} buddy={b} width={cardW} height={cardH} phase={phase} kept={st.garlic} from={Math.min(seen, st.garlic)} />}
-              art={(F) => (
-                <GrowBuddy
-                  key={habit.id}
-                  buddy={habit.buddy}
-                  day={st.garlic}
-                  from={Math.min(seen, st.garlic)}
-                  size={F}
-                  onGrown={() => Animated.timing(note, { toValue: 1, duration: 420, useNativeDriver: native }).start()}
-                />
-              )}
             >
               <View style={s.heroTop}>
                 <T v="calloutStrong" color={dark ? N.text2 : b.ink}>
@@ -184,29 +166,6 @@ export default function Home() {
             </Animated.View>
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${say.title}. ${say.sub}. 성장 앨범 보기`}
-            onPress={album}
-            style={({ pressed }) => [s.grow, { backgroundColor: pressed ? c.fill : c.bg }]}
-          >
-            <View style={[s.growIcon, { backgroundColor: b.tint }]}>
-              <Icon name="sparkle" size={18} color={b.ink} stroke={2} />
-            </View>
-            <Animated.View style={{ flex: 1, opacity: note.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1] }), transform: [{ translateY: note.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }}>
-              <T v="calloutStrong" numberOfLines={1}>
-                {say.title}
-              </T>
-              <T v="caption" color={c.ink2} style={{ marginTop: 1 }} numberOfLines={1}>
-                {say.sub}
-              </T>
-            </Animated.View>
-            <T v="captionStrong" color={b.ink}>
-              성장 앨범
-            </T>
-            <Icon name="chevronRight" size={16} color={b.ink} stroke={2.2} />
-          </Pressable>
-
           <View style={s.stats}>
             <Stat label="연속" value={`${st.streak}일`} />
             <View style={s.vline} />
@@ -265,13 +224,13 @@ export default function Home() {
       <Sheet open={slipOpen} onClose={() => setSlipOpen(false)}>
         <View style={{ alignItems: 'center' }}>
           <View style={[s.sheetArt, { backgroundColor: b.tint }]}>
-            <GrowBuddy buddy={habit.buddy} day={st.garlic} size={148} />
+            <Image source={b.hello} style={{ width: 148, height: 148 }} resizeMode="contain" />
           </View>
           <T v="title2" align="center" style={{ marginTop: 16 }}>
             괜찮아요, 그럴 수 있어요
           </T>
           <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
-            오늘 칸만 비워 둘게요.{'\n'}참은 {st.garlic}일도, 자란 모습도 그대로예요.
+            오늘 칸만 비워 둘게요.{'\n'}참은 {st.garlic}일도, 수조도 그대로예요.
           </T>
         </View>
         <View style={[s.actions, { marginTop: 24 }]}>
@@ -291,14 +250,13 @@ export default function Home() {
       <Sheet open={!!party} onClose={closeParty}>
         {party ? (
           <View style={{ alignItems: 'center' }}>
-            {/* 수조를 한 번 더 크게: 새 물건이 톡, 우파는 어제 모습에서 오늘 모습으로 */}
+            {/* 수조를 한 번 더 크게: 새 물건이 톡 */}
             <Pond
               buddy={b}
               width={sheetW}
               height={Math.round(sheetW * 0.6)}
               radius={24}
               scene={<TankLayer buddy={b} width={sheetW} height={Math.round(sheetW * 0.6)} kept={party.n} from={gift ? party.n - 1 : undefined} delay={650} />}
-              art={(F) => <GrowBuddy buddy={habit.buddy} day={party.n} from={party.n - 1} size={F} duration={1300} />}
             />
             <T v="captionStrong" color={b.ink} style={{ marginTop: 16 }}>
               {party.n}일째
@@ -309,25 +267,7 @@ export default function Home() {
             <T v="callout" color={c.ink2} align="center" style={{ marginTop: 6 }}>
               {gift?.line ?? AGAIN_LINE[((party.n - 1) % WALL) + 1] ?? '오늘도 한 칸 채웠어요.'}
             </T>
-            {party.n <= GROW_DAYS ? (
-              <View style={[s.growPill, { backgroundColor: b.tint }]}>
-                <Icon name="sparkle" size={15} color={b.ink} stroke={2} />
-                <T v="captionStrong" color={b.ink}>
-                  {growthNote(party.n, habit.buddy)}
-                </T>
-              </View>
-            ) : null}
             <Btn title="고마워" onPress={closeParty} style={{ marginTop: 24, alignSelf: 'stretch' }} />
-            <Btn
-              title="성장 앨범 보기"
-              kind="text"
-              size="md"
-              onPress={() => {
-                closeParty();
-                album();
-              }}
-              style={{ marginTop: 4 }}
-            />
           </View>
         ) : null}
       </Sheet>

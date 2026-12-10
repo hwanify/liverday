@@ -2,6 +2,7 @@ import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, wonShort } from '../../core/format';
 import { isGold, pendingGold, WALL } from '../../core/garlic';
@@ -19,7 +20,7 @@ import { phaseOf, Pond } from '../../ui/Pond';
 import { IconTile, Row } from '../../ui/Row';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
-import { GiftBox, TankGlyph, TankLayer } from '../../ui/Tank';
+import { GiftBox, Sparkles, starPath, TankGlyph, TankLayer } from '../../ui/Tank';
 import { c, MAX_W, night as N, r } from '../../ui/tokens';
 
 const native = Platform.OS !== 'web';
@@ -258,6 +259,23 @@ export default function Home() {
                   <GiftBox size={76} color={b.deep} />
                 </View>
               ) : null}
+              {gift?.rarity === 'epic' ? (
+                // 아주 희귀: 열리면 수조 테두리가 금빛으로, 수조 곳곳이 반짝
+                <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: reveal }]}>
+                  <View style={[StyleSheet.absoluteFill, { borderRadius: 24, borderWidth: 3, borderColor: '#FFC93D' }]} />
+                  {[
+                    [0.06, 0.12],
+                    [0.3, 0.05],
+                    [0.55, 0.22],
+                    [0.82, 0.08],
+                    [0.9, 0.55],
+                  ].map(([x, y], i) => (
+                    <View key={i} style={{ position: 'absolute', left: x * sheetW, top: y * sheetW * 0.6, width: 34, height: 34 }}>
+                      <Sparkles w={34} h={34} halo={false} k={0.8} />
+                    </View>
+                  ))}
+                </Animated.View>
+              ) : null}
             </View>
             <Animated.View style={{ alignItems: 'center', opacity: gift ? reveal : 1, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [gift ? 8 : 0, 0] }) }] }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 }}>
@@ -265,14 +283,19 @@ export default function Home() {
                   {party.n}일째
                 </T>
                 {gift ? (
-                  <View style={[s.rarity, gift.rarity === 'epic' ? { backgroundColor: '#FFF0C9' } : gift.rarity === 'rare' ? { backgroundColor: b.tint } : { backgroundColor: c.fill }]}>
-                    <T v="captionStrong" color={gift.rarity === 'epic' ? '#B57814' : gift.rarity === 'rare' ? b.ink : c.ink2}>
+                  <View style={[s.rarity, gift.rarity === 'epic' ? s.epicPill : gift.rarity === 'rare' ? { backgroundColor: b.tint } : { backgroundColor: c.fill }]}>
+                    {gift.rarity === 'epic' ? (
+                      <Svg width={12} height={12} viewBox="-10 -10 20 20">
+                        <Path d={starPath(0, 0, 10, 4, 5)} fill={c.white} />
+                      </Svg>
+                    ) : null}
+                    <T v="captionStrong" color={gift.rarity === 'epic' ? c.white : gift.rarity === 'rare' ? b.ink : c.ink2}>
                       {RARITY[gift.rarity].name}
                     </T>
                   </View>
                 ) : null}
               </View>
-              <T v="title1" align="center" style={{ marginTop: 4 }}>
+              <T v="title1" align="center" color={gift?.rarity === 'epic' ? '#B57814' : undefined} style={{ marginTop: 4 }}>
                 {gift ? gift.head : '수조가 오늘도 반짝여요'}
               </T>
               <T v="callout" color={c.ink2} align="center" style={{ marginTop: 6 }}>
@@ -350,6 +373,7 @@ const s = StyleSheet.create({
   section: { paddingHorizontal: 20, paddingTop: 30 },
   rows: { marginHorizontal: 16, marginTop: 28, borderRadius: r.lg, backgroundColor: c.fill, overflow: 'hidden' },
   rowLine: { height: StyleSheet.hairlineWidth, backgroundColor: '#DEDEE5', marginLeft: 74 },
-  rarity: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: r.pill },
+  rarity: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: r.pill },
+  epicPill: { backgroundColor: '#F2B12E', paddingHorizontal: 10 },
   sheetArt: { width: 168, height: 168, borderRadius: 84, alignItems: 'center', justifyContent: 'center' },
 });

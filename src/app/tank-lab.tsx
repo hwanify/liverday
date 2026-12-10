@@ -5,11 +5,11 @@ import { Rarity, RARITY, THINGS } from '../core/tank';
 import { BUDDY } from '../ui/buddy';
 import { Phase, Pond } from '../ui/Pond';
 import { T } from '../ui/T';
-import { TankGlyph, TankItemArt, TankLayer } from '../ui/Tank';
+import { BOX, Sparkles, TankGlyph, TankItemArt, TankLayer } from '../ui/Tank';
 
 /**
  * 개발용 (배포 빌드에서는 홈으로).
- * ?view=all : 깜짝 선물 16가지 도감
+ * ?view=all : 깜짝 선물 19가지 도감
  * ?seeds=a,b,c&days=100&b=pink&night=1&w=300 : 습관(seed)마다 다르게 채워진 수조
  */
 export default function TankLab() {
@@ -61,7 +61,7 @@ function Catalog() {
   return (
     <ScrollView contentContainerStyle={{ padding: 20, backgroundColor: '#FFFFFF', gap: 22, width: 420 }}>
       <View>
-        <T v="title2">깜짝 선물 16가지</T>
+        <T v="title2">깜짝 선물 19가지</T>
         <T v="callout" color="#6B6B78" style={{ marginTop: 4 }}>
           선물 날마다 하나씩 뽑아요. 100일째는 늘 아주 희귀.
         </T>
@@ -81,8 +81,17 @@ function Catalog() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {THINGS.filter((t) => t.rarity === r).map((t) => (
               <View key={t.id} style={[st.card, { backgroundColor: TONE[r].bg }]}>
-                <View style={{ height: 64, justifyContent: 'flex-end', alignItems: 'center' }}>
-                  <TankItemArt id={t.id} buddy={b} k={t.id === 'fish' ? 2.2 : t.id === 'cave' ? 0.85 : 1.45} />
+                <View style={{ height: r === 'epic' ? 86 : 64, justifyContent: 'flex-end', alignItems: 'center' }}>
+                  {(() => {
+                    const [, , w0, h0] = BOX[t.id];
+                    const sc = Math.min((r === 'epic' ? 96 : 84) / w0, (r === 'epic' ? 80 : 58) / h0, t.id === 'fish' ? 2.4 : r === 'epic' ? 2.2 : 1.6);
+                    return (
+                      <View style={{ width: w0 * sc, height: h0 * sc }}>
+                        {r === 'epic' ? <Sparkles w={w0 * sc} h={h0 * sc} k={0.85} /> : null}
+                        <TankItemArt id={t.id} buddy={b} k={sc} />
+                      </View>
+                    );
+                  })()}
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
                   <TankGlyph id={t.id} size={14} color={TONE[r].ink} cut={TONE[r].bg} />
@@ -107,6 +116,6 @@ function Catalog() {
 
 const st = StyleSheet.create({
   pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99 },
-  card: { width: 117, borderRadius: 18, paddingVertical: 12, alignItems: 'center' },
+  card: { width: 117, overflow: 'hidden', borderRadius: 18, paddingVertical: 12, alignItems: 'center' },
   box: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
 });

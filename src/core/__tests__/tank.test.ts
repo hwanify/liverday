@@ -28,16 +28,17 @@ describe('우파의 수조 · 깜짝 선물', () => {
     }
   });
 
-  it('바닥 물건은 자리가 겹치지 않고, 큰 물건이 넓은 자리로', () => {
+  it('바닥 물건은 자리가 겹치지 않고, 아주 희귀가 앞자리로', () => {
     for (const s of SEEDS) {
       const floor = giftsOf(s).filter((t) => t.kind === 'floor');
       expect(new Set(floor.map((t) => t.slot)).size).toBe(floor.length);
       for (const t of giftsOf(s)) expect(t.slot >= 0).toBe(t.kind === 'floor');
-      for (const t of floor) if (t.size === 4) expect([4, 1]).toContain(t.slot);
+      for (const t of floor) if (t.rarity === 'epic') expect([6, 4, 1]).toContain(t.slot);
+      if (floor.some((t) => t.rarity === 'epic')) expect(floor.find((t) => t.slot === 6)?.rarity).toBe('epic');
     }
   });
 
-  it('16가지가 다 한 번씩은 나온다', () => {
+  it('모든 선물이 한 번씩은 나온다', () => {
     const seen = new Set(SEEDS.flatMap((s) => giftsOf(s).map((t) => t.id)));
     expect(seen.size).toBe(THINGS.length);
   });

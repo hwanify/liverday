@@ -3,7 +3,7 @@ import { GOLD, WALL } from './garlic';
 /**
  * 우파의 수조 (v8 → v11 깜짝 선물).
  * 1·3·7·14·30·50·100일째마다 수조에 물건이 하나씩 생기는데, 무엇이 생길지는 미리 안 보여 주고
- * 16가지 중에서 뽑는다 (보통·희귀·아주 희귀). 100일째는 늘 '아주 희귀'.
+ * 19가지 중에서 뽑는다 (보통·희귀·아주 희귀). 100일째는 늘 '아주 희귀'.
  *
  * 뽑기는 습관 id 를 씨앗으로 한 순수 함수라서 저장하지 않아도 늘 같은 결과가 나오고,
  * '참은 날 합계'만 보고 정해서 '했어'로는 절대 줄지 않는다. 100일 뒤(다음 판)에도 수조는 그대로.
@@ -24,7 +24,10 @@ export type TankId =
   | 'castle'
   | 'clam'
   | 'duck'
-  | 'crown';
+  | 'crown'
+  | 'statue'
+  | 'ship'
+  | 'rjelly';
 
 export type Rarity = 'common' | 'rare' | 'epic';
 
@@ -65,9 +68,12 @@ export const THINGS: readonly TankThing[] = [
   { id: 'cave', size: 4, name: '돌 동굴', rarity: 'rare', kind: 'floor', head: '돌 동굴이 생겼어요', line: '우파가 쉴 곳이 생겼어요.' },
   { id: 'chest', size: 3, name: '보물 상자', rarity: 'rare', kind: 'floor', head: '보물 상자를 찾았어요', line: '안에 뭐가 들었는지는 우파만 알아요.' },
   { id: 'castle', size: 4, name: '작은 성', rarity: 'rare', kind: 'floor', head: '작은 성이 세워졌어요', line: '오늘부터 우파는 이 성의 주인이에요.' },
-  { id: 'clam', size: 3, name: '진주 조개', rarity: 'epic', kind: 'floor', head: '진주 조개가 나왔어요', line: '동그란 진주가 반짝반짝.' },
-  { id: 'duck', size: 0, name: '고무 오리', rarity: 'epic', kind: 'float', head: '고무 오리가 떠 있어요', line: '어디서 왔는지 아무도 몰라요. 꽥.' },
-  { id: 'crown', size: 3, name: '금왕관', rarity: 'epic', kind: 'floor', head: '금왕관이 떨어졌어요', line: '참는 왕에게 딱 어울려요.' },
+  { id: 'clam', size: 3, name: '진주 조개', rarity: 'epic', kind: 'floor', head: '커다란 진주 조개가 나왔어요', line: '바다에서도 몇 개 없는 진주예요. 반짝반짝.' },
+  { id: 'statue', size: 3, name: '황금 우파상', rarity: 'epic', kind: 'floor', head: '황금 우파상이 세워졌어요', line: '참고 또 참은 우파에게만 주는 상이에요.' },
+  { id: 'ship', size: 4, name: '난파선', rarity: 'epic', kind: 'floor', head: '난파선이 내려앉았어요', line: '옛날 옛적 보물선이래요. 오늘부터 우파 거예요.' },
+  { id: 'rjelly', size: 0, name: '무지개 해파리', rarity: 'epic', kind: 'swim', head: '무지개 해파리가 나타났어요', line: '일곱 빛깔 다리로 춤을 춰요. 아주 드문 손님이에요.' },
+  { id: 'duck', size: 0, name: '고무 오리', rarity: 'rare', kind: 'float', head: '고무 오리가 떠 있어요', line: '어디서 왔는지 아무도 몰라요. 꽥.' },
+  { id: 'crown', size: 3, name: '금왕관', rarity: 'rare', kind: 'floor', head: '금왕관이 떨어졌어요', line: '참는 왕에게 딱 어울려요.' },
 ];
 
 export function thingOf(id: TankId): TankThing {
@@ -81,8 +87,8 @@ export type TankGift = TankThing & {
   slot: number;
 };
 
-/** 바닥 자리를 넓은 순서로 (Tank.tsx 의 SLOT 과 짝) */
-const ROOMY = [4, 1, 5, 6, 0, 2, 3];
+/** 바닥 자리를 좋은 순서로 (Tank.tsx 의 SLOT 과 짝). 맨 앞은 앞줄 가운데(6): 아주 희귀 자리 */
+const ROOMY = [6, 4, 1, 5, 0, 2, 3];
 
 /** 문자열 → 32비트 씨앗 (FNV-1a) */
 function hash(s: string): number {
@@ -128,12 +134,13 @@ export function giftsOf(seed: string): TankGift[] {
     left.splice(left.indexOf(pick), 1);
     return pick;
   });
-  // 자리는 7개를 다 뽑은 뒤 한 번에 정한다: 큰 물건이 넓은 자리로 (나중에 생겨도 자리는 그대로)
+  // 자리는 7개를 다 뽑은 뒤 한 번에 정한다: 아주 희귀가 먼저 앞자리, 그다음 큰 물건이 넓은 자리로
+  // (나중에 생겨도 자리는 그대로)
   const slots = new Map<TankId, number>();
   picks
     .map((t, i) => ({ t, i }))
     .filter(({ t }) => t.kind === 'floor')
-    .sort((a, b) => b.t.size - a.t.size || a.i - b.i)
+    .sort((a, b) => Number(b.t.rarity === 'epic') - Number(a.t.rarity === 'epic') || b.t.size - a.t.size || a.i - b.i)
     .forEach(({ t }, k) => slots.set(t.id, ROOMY[k]));
   const out: TankGift[] = picks.map((t, i) => ({ ...t, day: GOLD[i], slot: slots.get(t.id) ?? -1 }));
   cache.set(seed, out);

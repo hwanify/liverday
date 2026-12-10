@@ -274,9 +274,9 @@ function DayBody({ buddy, habit, state, n, memo, onKeep, onSlip }: { buddy: Budd
         </View>
       ) : null}
       {gift ? (
-        <View style={[s.gift, { backgroundColor: buddy.tint }]}>
-          <TankItemArt id={gift.id} buddy={buddy} k={gift.id === 'fish' ? 1.3 : 0.9} />
-          <T v="captionStrong" color={buddy.ink} style={{ flex: 1 }}>
+        <View style={[s.gift, { backgroundColor: gift.rarity === 'epic' ? '#FFF0C9' : buddy.tint }]}>
+          <TankItemArt id={gift.id} buddy={buddy} k={gift.id === 'fish' ? 1.3 : gift.id === 'ship' ? 0.6 : 0.9} />
+          <T v="captionStrong" color={gift.rarity === 'epic' ? '#B57814' : buddy.ink} style={{ flex: 1 }}>
             {gift.head}
           </T>
         </View>

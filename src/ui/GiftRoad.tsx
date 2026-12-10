@@ -4,7 +4,8 @@ import { GOLD } from '../core/garlic';
 import { giftsOf, nextGift } from '../core/tank';
 import type { Buddy } from './buddy';
 import { T } from './T';
-import { TankGlyph } from './Tank';
+import Svg, { Path } from 'react-native-svg';
+import { starPath, TankGlyph } from './Tank';
 import { c, r } from './tokens';
 
 const PAD = 22; // 양 끝 정거장 반지름
@@ -101,7 +102,12 @@ export function GiftRoad({
                       <TankGlyph id="gift" size={20} color={isNext ? buddy.deep : '#CFCFD8'} cut={c.white} />
                     )}
                   </View>
-                  <T v="captionStrong" color={open || isNext ? buddy.ink : c.ink3} style={{ marginTop: 6 }}>
+                  {epic ? (
+                    <Svg width={14} height={14} viewBox="-10 -10 20 20" style={{ position: 'absolute', right: -1, top: -4 }}>
+                      <Path d={starPath(0, 0, 10, 3, 4)} fill="#F2B12E" />
+                    </Svg>
+                  ) : null}
+                  <T v="captionStrong" color={epic ? '#B57814' : open || isNext ? buddy.ink : c.ink3} style={{ marginTop: 6 }}>
                     {g.day}
                   </T>
                 </View>

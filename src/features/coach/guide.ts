@@ -102,7 +102,7 @@ export function guideStep(id: NodeId, c: GuideCtx, n = 0): GuideStep {
 
     case 'crave':
       return {
-        text: at(['말해 줘서 고마워. 당기는 마음은 파도 같아서 왔다가 가. 딱 10분만 같이 버텨 보자. 뭐부터 할까?', '또 왔구나, 잘 왔어. 이번에도 10분만 넘겨 보자. 뭐부터 할까?'], n),
+        text: at(['당기는 마음은 파도처럼 왔다가 가. 딱 10분만 같이 넘겨 보자. 뭐부터 할까?', '또 왔구나, 잘 왔어. 이번에도 10분만 넘겨 보자. 뭐부터 할까?'], n),
         choices: [BREATHE, { label: '지금 할 일 하나만', to: 'todo' }, { label: '내가 얼마나 왔는지', to: 'why' }],
       };
     case 'todo': {
@@ -117,7 +117,7 @@ export function guideStep(id: NodeId, c: GuideCtx, n = 0): GuideStep {
     case 'did':
       return { text: '잘했어! 방금 한 번 넘긴 거야. 지금은 좀 어때?', choices: [{ label: '나아졌어', to: 'better' }, { label: '아직 당겨', to: 'still' }] };
     case 'better':
-      return { text: at(['다행이다. 이런 순간을 하나씩 넘기는 게 참는 거야. 또 당기면 바로 와.', '역시! 오늘도 하나 넘겼네. 나 여기 있을게.'], n), choices: [HOME, MORE] };
+      return { text: at(['다행이다. 이런 순간을 하나씩 넘기는 게 참는 거야. 또 당기면 바로 와.', '역시! 오늘도 하나 넘겼네.'], n), choices: [HOME, MORE] };
     case 'still':
       return {
         text: '괜찮아, 한 번에 안 지나갈 때도 있어. 다음 걸로 가 보자.',
@@ -134,7 +134,7 @@ export function guideStep(id: NodeId, c: GuideCtx, n = 0): GuideStep {
 
     case 'slip':
       return {
-        text: c.kept > 0 ? `솔직하게 말해 줘서 고마워. 참은 ${c.kept}일은 그대로 있어, 하나도 안 없어져. 어떤 순간이었어?` : '솔직하게 말해 줘서 고마워. 괜찮아, 내일 다시 같이 하면 돼. 어떤 순간이었어?',
+        text: c.kept > 0 ? `말해 줘서 고마워. 참은 ${c.kept}일은 그대로 있어. 어떤 순간이었어?` : '말해 줘서 고마워. 내일 다시 같이 하면 돼. 어떤 순간이었어?',
         choices: [
           { label: '사람들이랑 있을 때', to: 'sPeople' },
           { label: '혼자 심심할 때', to: 'sBored' },
@@ -151,7 +151,7 @@ export function guideStep(id: NodeId, c: GuideCtx, n = 0): GuideStep {
     case 'sHabit':
       return plan(c, n, ['몸이 외워 둔 길이라 그래. 눈에 보이는 것부터 치워 두자. 안 보이면 한 번은 더 생각하게 돼.', '손이 가던 자리에 다른 걸 놓아두자. 물병이나 껌처럼 작은 거면 돼.'], 'sHabit');
     case 'plan':
-      return { text: '좋아, 약속! 다음에 그 순간이 오면 나도 옆에 있을게. 오늘은 푹 쉬어.', choices: [HOME, MORE] };
+      return { text: '좋아, 약속! 다음에 그 순간이 오면 여기로 먼저 와. 오늘은 푹 쉬어.', choices: [HOME, MORE] };
 
     case 'party':
       return {
@@ -173,14 +173,14 @@ export function guideStep(id: NodeId, c: GuideCtx, n = 0): GuideStep {
 
     case 'tired':
       return {
-        text: '많이 지쳤구나. 여기까지 온 것만으로도 애썼어. 어떻게 하고 싶어?',
+        text: '많이 지쳤구나. 오늘은 어떻게 하고 싶어?',
         choices: [{ label: '털어놓을래', to: 'write', act: 'write' }, { label: '조금 쉬고 싶어', to: 'rest' }, { label: '많이 힘들어', to: 'call' }],
       };
     case 'write':
-      return { text: c.ai ? '응, 아래에 편하게 적어 줘. 읽고 대답할게.' : '응, 아래에 편하게 적어 줘. 나는 대답은 서툴러도 듣는 건 잘해. 적은 말은 이 폰에만 남아.', choices: [] };
+      return { text: c.ai ? '응, 아래에 편하게 적어 줘. 읽고 대답할게.' : '응, 아래에 편하게 적어 줘. 나는 대답은 서툴러도 듣는 건 잘해.', choices: [] };
     case 'heard':
       return {
-        text: at(['그랬구나. 끝까지 잘 들었어. 더 적어도 되고, 아래에서 골라도 돼.', '응, 듣고 있어. 말해 줘서 고마워.', '그런 일이 있었구나. 오늘 진짜 애썼네.'], n),
+        text: at(['응, 끝까지 읽었어. 더 적어도 되고, 아래에서 골라도 돼.', '응, 듣고 있어. 계속 적어 줘.', '다 읽었어. 여기엔 뭐든 적어도 돼.'], n),
         choices: [{ label: '지금 너무 당겨', to: 'crave' }, { label: '조금 쉬고 싶어', to: 'rest' }, { label: '칭찬해 줘', to: 'praise' }, { label: '많이 힘들어', to: 'call' }],
       };
     case 'rest':
@@ -189,7 +189,7 @@ export function guideStep(id: NodeId, c: GuideCtx, n = 0): GuideStep {
         choices: [{ label: '그럴게', to: 'better' }, { label: '다른 것도', to: 'rest' }],
       };
     case 'call':
-      return { text: '혼자 버티지 않아도 돼. 지금 바로 사람 목소리를 들을 수 있는 곳이야. 나도 여기 있을게.', phones: true, choices: [MORE] };
+      return { text: '혼자 버티지 않아도 돼. 지금 바로 사람 목소리를 들을 수 있는 곳이야.', phones: true, choices: [MORE] };
 
     case 'praise':
       return { text: at(praise(c), n), choices: [{ label: '한 번 더 해 줘', to: 'praise' }, HOME] };
@@ -200,13 +200,14 @@ function plan(c: GuideCtx, n: number, lines: string[], self: NodeId): GuideStep 
   return { text: at(lines, n), choices: [{ label: '좋아, 그렇게 할게', to: 'plan' }, { label: '다른 방법은?', to: self }] };
 }
 
+/** 칭찬은 숫자와 한 일로. 누구한테나 할 수 있는 말("넌 단단해")은 쓰지 않는다 */
 function praise(c: GuideCtx): string[] {
   const out = [
-    c.kept > 0 ? `${c.kept}일이나 참았어! 말로 하면 쉬운데, 하루하루는 진짜 어려운 거잖아. 최고야.` : '시작한 것만으로도 최고야. 마음먹는 게 제일 어려운 거거든.',
+    c.kept > 0 ? `${c.kept}일이나 참았어! 하루하루가 다 쉽지 않았을 텐데.` : '시작한 게 제일 큰일이야. 마음먹기가 어렵거든.',
     '오늘 여기 들어온 것도 잘한 거야. 까먹지 않고 왔잖아.',
-    '너는 네가 생각하는 것보다 훨씬 단단해. 내가 매일 옆에서 봐서 알아.',
   ];
-  if (c.saved && c.kept > 0) out.splice(1, 0, `그동안 아낀 게 ${c.saved}이야. 그건 네가 너한테 준 선물이야.`);
+  if (c.kept > 0) out.push('네가 참은 날만큼 내 수조도 채워졌어. 다 네 덕이야.');
+  if (c.saved && c.kept > 0) out.splice(1, 0, `그동안 아낀 게 ${c.saved}이야. 적지 않아.`);
   if (c.streak >= 3) out.splice(1, 0, `${c.streak}일 내리 참고 있어. 이 정도면 나보다 끈기가 좋은데?`);
   return out;
 }

@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Redirect, router } from 'expo-router';
 import { ComponentRef, Fragment, useEffect, useRef, useState } from 'react';
 import { Animated, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import { duration, wonShort } from '../../core/format';
+import { duration, wonSay } from '../../core/format';
 import type { HabitKind } from '../../core/habits';
 import { waitingGifts } from '../../core/garlic';
 import { nextGift, seedOf, tankAt } from '../../core/tank';
@@ -74,7 +74,7 @@ export default function Upa() {
     name: active.name,
     kept: st.garlic,
     streak: st.streak,
-    saved: st.savedMoney > 0 ? wonShort(st.savedMoney) : st.savedMinutes > 0 ? duration(st.savedMinutes) : null,
+    saved: st.savedMoney > 0 ? wonSay(st.savedMoney) : st.savedMinutes > 0 ? duration(st.savedMinutes) : null,
     giftIn: nextGift(st.garlic)?.left ?? null,
     ai: smart,
   };

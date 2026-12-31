@@ -1,7 +1,7 @@
 import { CRISIS_REPLY, isCrisis } from './safety';
-import { demoReply } from './demo';
+import type { NodeId } from './guide';
 
-export type ChatMsg = { role: 'user' | 'assistant'; text: string; at: string; demo?: boolean; crisis?: boolean };
+export type ChatMsg = { role: 'user' | 'assistant'; text: string; at: string; crisis?: boolean; /** 고르는 대화의 갈래 (guide.ts) */ node?: NodeId; /** 복사해서 쓰는 말 */ quote?: string };
 /** 서버로 보내는 상태: 습관 이름과 숫자뿐 (메모·기분·날짜 같은 기록은 보내지 않음) */
 export type CoachContext = {
   /** 참고 있는 습관 이름들 */
@@ -15,20 +15,16 @@ export type CoachContext = {
   comfort: boolean;
 };
 
-/** 공개 주소만 (키 아님). 비어 있으면 체험용 답 */
+/** 공개 주소만 (키 아님). 비어 있으면 서버 없이 고르는 대화(guide.ts)로 */
 const COACH_URL = process.env.EXPO_PUBLIC_COACH_URL ?? '';
 export const COACH_LIVE = COACH_URL.length > 0;
 
-export type CoachReply = { text: string; demo: boolean; crisis: boolean };
+export type CoachReply = { text: string; crisis: boolean };
 
+/** 서버가 켜져 있을 때만 부른다 */
 export async function askCoach(history: ChatMsg[], ctx: CoachContext): Promise<CoachReply> {
   const last = history[history.length - 1];
-  if (last && isCrisis(last.text)) return { text: CRISIS_REPLY, demo: false, crisis: true };
-  const turn = history.filter((m) => m.role === 'user').length;
-  if (!COACH_LIVE) {
-    await new Promise((r) => setTimeout(r, 700));
-    return { text: demoReply(last?.text ?? '', ctx, turn), demo: true, crisis: false };
-  }
+  if (last && isCrisis(last.text)) return { text: CRISIS_REPLY, crisis: true };
   try {
     const r = await fetch(COACH_URL, {
       method: 'POST',
@@ -41,11 +37,10 @@ export async function askCoach(history: ChatMsg[], ctx: CoachContext): Promise<C
     if (!r.ok) throw new Error(String(r.status));
     const j = (await r.json()) as { reply?: string };
     if (!j.reply) throw new Error('empty');
-    return { text: j.reply, demo: false, crisis: false };
+    return { text: j.reply, crisis: false };
   } catch {
     return {
       text: '지금은 연결이 잘 안 돼. 잠깐 뒤에 다시 얘기하자. 그동안 ‘참기’ 탭에서 60초 숨 고르기 해 볼까?',
-      demo: true,
       crisis: false,
     };
   }

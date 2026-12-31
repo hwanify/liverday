@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
 import { useStore } from '../state/Store';
@@ -21,6 +21,8 @@ const CALM = BUDDY.lavender;
 
 export default function Breathe() {
   const { logUrge } = useStore();
+  /** chat: 루파와 얘기하다가 왔다 → 끝나면 대화로 */
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const [phase, setPhase] = useState<Phase>('ready');
   const [elapsed, setElapsed] = useState(0);
   const v = useRef(new Animated.Value(0)).current;
@@ -90,7 +92,7 @@ export default function Breathe() {
       />
     ) : (
       <View style={{ gap: 8 }}>
-        <Btn title="홈으로" onPress={() => router.dismissTo('/')} />
+        {from === 'chat' ? <Btn title="루파한테 돌아가기" onPress={close} /> : <Btn title="홈으로" onPress={() => router.dismissTo('/')} />}
         <Btn title="한 번 더" kind="secondary" onPress={start} />
       </View>
     );

@@ -1,9 +1,10 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { won } from '../core/format';
 import { FREE_HABITS } from '../core/habits';
+import { COACH_LIVE } from '../features/coach/client';
 import { FREE_PER_DAY } from '../features/coach/store';
 import { usePro } from '../features/pro/ProProvider';
 import { PlanId, PLANS } from '../features/pro/purchases';
@@ -16,14 +17,15 @@ import { c, MAX_W, r } from '../ui/tokens';
 /** 지금 실제로 Pro 로 열리는 것만 적는다 */
 const BENEFITS: { icon: IconName; t: string; d: string }[] = [
   { icon: 'plus', t: '습관 무제한', d: `무료는 ${FREE_HABITS}개까지, Pro는 몇 개든 같이 참아요` },
-  { icon: 'chat', t: '루파와 무제한 대화', d: `무료는 하루 ${FREE_PER_DAY}번, Pro는 참기 힘들 때 언제든` },
+  // 고르는 대화는 원래 제한이 없다. AI 대화가 켜져 있을 때만 파는 것
+  ...(COACH_LIVE ? [{ icon: 'chat' as IconName, t: '루파와 무제한 대화', d: `무료는 하루 ${FREE_PER_DAY}번, Pro는 참기 힘들 때 언제든` }] : []),
   { icon: 'heart', t: '루파 네 마리 모두와 함께', d: '습관마다 친구가 한 마리씩 붙어요' },
 ];
 
 /** 유료 화면 (결제 아직 미연결). 닫기 쉽게, 가짜 긴박감 없이. */
 export default function Paywall() {
   const { from } = useLocalSearchParams<{ from?: string }>();
-  const { adapter, isPro } = usePro();
+  const { adapter, isPro, selling } = usePro();
   const [plan, setPlan] = useState<PlanId>('annual');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,6 +62,9 @@ export default function Paywall() {
   const monthly = PLANS.find((p) => p.id === 'monthly')!;
   const annual = PLANS.find((p) => p.id === 'annual')!;
   const off = Math.round((1 - annual.price / (monthly.price * 12)) * 100);
+
+  // 살 수 없을 땐 파는 화면을 보여 주지 않는다
+  if (!selling) return <Redirect href="/" />;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}>

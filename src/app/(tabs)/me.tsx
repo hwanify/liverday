@@ -21,7 +21,7 @@ import { c, r } from '../../ui/tokens';
 /** 나: 내 습관 · Pro · 알림 · 백업 · 약관 */
 export default function Me() {
   const { loaded, habits, data, stats, today, setArchived } = useStore();
-  const { isPro, preview, togglePreview } = usePro();
+  const { isPro, selling, preview, togglePreview } = usePro();
   const { standalone } = useInstall();
   const taps = useRef<number[]>([]);
   const [devMsg, setDevMsg] = useState<string | null>(null);
@@ -57,26 +57,28 @@ export default function Me() {
         </T>
       </View>
 
-      <Pressable accessibilityRole="button" onPress={() => router.push('/paywall?from=me')} style={({ pressed }) => [s.pro, pressed && { opacity: 0.92 }]}>
-        <View style={{ flex: 1 }}>
-          <T v="captionStrong" color={c.gold}>
-            Pro{preview ? ' · 미리보기(개발용)' : ''}
-          </T>
-          <T v="title3" color={c.white} style={{ marginTop: 4 }}>
-            {isPro ? 'Pro를 쓰고 있어요' : '습관도 대화도 무제한'}
-          </T>
-          <T v="caption" color="rgba(255,255,255,0.72)" style={{ marginTop: 2 }}>
-            {isPro ? '고마워요. 백일까지 같이 가요' : '7일 무료 체험 · 언제든 해지'}
-          </T>
-        </View>
-        <View style={s.proFaces}>
-          {BUDDY_LIST.map((b, i) => (
-            <View key={b.id} style={{ marginLeft: i ? -12 : 0 }}>
-              <Face buddy={b} size={34} ring={c.ink} />
-            </View>
-          ))}
-        </View>
-      </Pressable>
+      {selling ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/paywall?from=me')} style={({ pressed }) => [s.pro, pressed && { opacity: 0.92 }]}>
+          <View style={{ flex: 1 }}>
+            <T v="captionStrong" color={c.gold}>
+              Pro{preview ? ' · 미리보기(개발용)' : ''}
+            </T>
+            <T v="title3" color={c.white} style={{ marginTop: 4 }}>
+              {isPro ? 'Pro를 쓰고 있어요' : '습관도 대화도 무제한'}
+            </T>
+            <T v="caption" color="rgba(255,255,255,0.72)" style={{ marginTop: 2 }}>
+              {isPro ? '고마워요. 백일까지 같이 가요' : '7일 무료 체험 · 언제든 해지'}
+            </T>
+          </View>
+          <View style={s.proFaces}>
+            {BUDDY_LIST.map((b, i) => (
+              <View key={b.id} style={{ marginLeft: i ? -12 : 0 }}>
+                <Face buddy={b} size={34} ring={c.ink} />
+              </View>
+            ))}
+          </View>
+        </Pressable>
+      ) : null}
 
       <Group title="내 습관">
         {habits.map((h) => (

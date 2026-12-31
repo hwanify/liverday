@@ -10,7 +10,7 @@ src/
                        GiftRoad(100일 선물 길) · Tank · Face · HabitChips · TabBar · Page · Sheet · Row · Button · T · Icon
   content/             우파 한마디(upa.ts) · 습관별 팁 · 약관 글
   features/pro/        isPro 플래그 + 결제 어댑터 (adapter.native.ts = RevenueCat)
-  features/coach/      우파 대화 (클라이언트·체험 답·위기 단어)
+  features/coach/      루파 대화 (guide.ts 고르는 대화 · 서버가 있으면 client.ts · 위기 단어)
   features/habits/     습관 고르기 흐름(HabitSetup) · 칸 · 금액 입력
   features/notify/     알림 (notify.native.ts = 로컬 예약 알림, 웹은 숨김)
 server/coach/          코치 서버 (Cloudflare Worker, 앱과 따로 배포)

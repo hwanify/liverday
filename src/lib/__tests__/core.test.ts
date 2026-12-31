@@ -16,21 +16,52 @@ describe('date', () => {
 });
 
 import { isCrisis } from '../../features/coach/safety';
-import { demoReply } from '../../features/coach/demo';
+import { GuideCtx, guideStep, NodeId, routeText } from '../../features/coach/guide';
 
 describe('coach', () => {
-  const ctx = { habits: ['술', '담배'], focus: '술', garlic: 20, streak: 5, comfort: false };
+  const ctx: GuideCtx = { kind: 'alcohol', name: '술', kept: 20, streak: 5, saved: '14만원', giftIn: 10 };
   it('위험 신호는 기기에서 먼저 잡는다', () => {
     expect(isCrisis('요즘 죽고 싶어')).toBe(true);
     expect(isCrisis('사라지고싶다')).toBe(true);
     expect(isCrisis('회식 너무 싫어')).toBe(false);
   });
-  it('체험용 답은 상황에 맞게', () => {
-    expect(demoReply('지금 너무 당겨', ctx, 0)).toContain('5일');
-    expect(demoReply('내일 회식 있어', ctx, 0)).toContain('사이다');
-    expect(demoReply('어제 못 참았어', ctx, 0)).toContain('괜찮아');
-    expect(demoReply('담배 생각나', ctx, 0)).toContain('1544-9030');
-    expect(demoReply('그냥', ctx, 1)).toContain('20일');
+  it('적은 말은 알맞은 갈래로, 모르면 아는 척하지 않는다', () => {
+    const r = (s: string) => routeText(s, 'alcohol');
+    expect(r('지금 너무 당겨')).toBe('crave');
+    expect(r('더는 못 참겠어')).toBe('crave');
+    expect(r('어제 못 참았어')).toBe('slip');
+    expect(r('어제 마셨어')).toBe('slip');
+    expect(r('오늘은 안 마셨어')).toBe('praise');
+    expect(r('커피 마셨어')).toBe('heard');
+    expect(r('내일 회식 있어')).toBe('party');
+    expect(routeText('내일 회식 있어', 'shortform')).toBe('heard');
+    expect(r('퇴사하고 싶다')).toBe('heard');
+    expect(r('너 이름이 뭐야')).toBe('heard');
+  });
+  it('루파의 첫 화면에서 어디로 가도 막다른 길이 없고, 말이 비지 않는다', () => {
+    const ctxs: GuideCtx[] = [ctx, { kind: 'custom', name: '커피', kept: 0, streak: 0, saved: null, giftIn: 1 }, { kind: 'smoking', name: '담배', kept: 120, streak: 120, saved: '54만원', giftIn: null }];
+    for (const c of ctxs) {
+      const seen = new Set<NodeId>();
+      const queue: NodeId[] = ['root', 'heard'];
+      while (queue.length) {
+        const id = queue.pop()!;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        for (let n = 0; n < 9; n++) {
+          const st = guideStep(id, c, n);
+          expect(st.text.length).toBeGreaterThan(5);
+          expect(st.text).not.toMatch(/undefined|null|false|NaN|우파|칸/);
+          // '적어 줘'만 고를 게 없다 (아래 입력창에 적는 갈래)
+          if (id !== 'write') expect(st.choices.length).toBeGreaterThan(0);
+          for (const x of st.choices) queue.push(x.to);
+        }
+      }
+      expect(seen.has('party')).toBe(c.kind === 'alcohol');
+    }
+  });
+  it('참은 날과 아낀 것을 알려 준다', () => {
+    expect(guideStep('why', ctx).text).toBe('벌써 20일 참았어. 그동안 14만원을 아꼈고, 전부 네가 해낸 거야. 10일만 더 가면 깜짝 선물도 와.');
+    expect(guideStep('slip', ctx).text).toContain('20일은 그대로');
   });
 });
 

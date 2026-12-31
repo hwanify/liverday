@@ -19,7 +19,7 @@
     "android": {
       "package": "com.hwanify.liverday",
       "adaptiveIcon": {
-        "backgroundColor": "#176F65",
+        "backgroundColor": "#D8EBF2",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

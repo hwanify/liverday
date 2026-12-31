@@ -15,11 +15,10 @@ const EVENING_LINES = [
   '오늘도 참았다면 한 번만 눌러 줘요.',
   '루파가 오늘 이야기를 기다리고 있어요. 10초면 돼요.',
   '했어도 괜찮아요. 기록만 해도 잘한 거예요.',
-  '오늘은 수조에 누가 놀러 왔을까요? 한 번 눌러 봐요.',
   '오늘도 수고했어요. 자기 전에 오늘 하루를 남겨요!',
 ];
 
-export const FRIDAY_LINE = '금요일이에요. 주말에 흔들리면 참기 탭에서 60초만 같이 숨 쉬어요.';
+export const FRIDAY_LINE = '금요일이에요. 주말에 흔들리면 60초만 같이 숨 쉬어요.';
 
 export function eveningLine(i: number): string {
   return EVENING_LINES[((i % EVENING_LINES.length) + EVENING_LINES.length) % EVENING_LINES.length];

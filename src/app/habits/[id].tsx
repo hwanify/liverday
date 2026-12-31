@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { BuddyId } from '../../core/buddy';
 import { NAME_MAX } from '../../core/habits';
 import type { Habit } from '../../core/model';
@@ -9,13 +9,12 @@ import { AmountField } from '../../features/habits/AmountField';
 import { useStore } from '../../state/Store';
 import { BUDDY_LIST } from '../../ui/buddy';
 import { Btn } from '../../ui/Button';
-import { Face } from '../../ui/Face';
 import { Page } from '../../ui/Page';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
-import { c, f, r } from '../../ui/tokens';
+import { c, f } from '../../ui/tokens';
 
-/** 습관 고치기: 이름 · 같이 하는 루파 · 하루 비용 · 시작한 날 · 보관 */
+/** 습관 고치기: 이름 · 같이 하는 루파 · 하루 비용 · 시작한 날 · 쉬기(보관) */
 export default function EditHabit() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { loaded, data } = useStore();
@@ -51,102 +50,66 @@ function Form({ habit }: { habit: Habit }) {
   }
 
   return (
-    <Page onBack={back} title={habit.name} bottom={<Btn title="저장하기" disabled={!name.trim()} onPress={save} />}>
+    <Page onBack={back} bottom={<Btn title="저장" disabled={!name.trim()} onPress={save} />}>
       <View style={s.pad}>
-        <T v="captionStrong" color={c.ink3}>
-          이름
-        </T>
-        <TextInput
-          value={name}
-          onChangeText={(t) => setName(t.slice(0, NAME_MAX))}
-          style={s.input}
-          accessibilityLabel="습관 이름"
-          placeholder="이름"
-          placeholderTextColor={c.mute}
-        />
+        <TextInput value={name} onChangeText={(t) => setName(t.slice(0, NAME_MAX))} style={s.input} accessibilityLabel="습관 이름" placeholder="이름" placeholderTextColor={c.mute} />
 
-        <T v="captionStrong" color={c.ink3} style={{ marginTop: 24 }}>
-          같이 하는 루파
-        </T>
         <View style={s.buddies} accessibilityRole="radiogroup">
           {BUDDY_LIST.map((b) => {
             const on = b.id === buddy;
             return (
-              <Pressable
-                key={b.id}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={b.name}
-                onPress={() => setBuddy(b.id)}
-                style={[s.buddy, on && { borderColor: b.deep, backgroundColor: b.tint }]}
-              >
-                <Face buddy={b} size={48} />
-                <T v="captionStrong" color={on ? b.ink : c.ink3} style={{ marginTop: 6 }}>
-                  {b.name.split(' ')[0]}
-                </T>
+              <Pressable key={b.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={b.name} onPress={() => setBuddy(b.id)} style={s.buddy}>
+                <Image source={b.hello} style={[s.art, !on && { opacity: 0.38 }]} accessibilityIgnoresInvertColors />
+                <View style={[s.on, on && { backgroundColor: c.ink }]} />
               </Pressable>
             );
           })}
         </View>
 
-        <View style={{ marginTop: 24 }}>
-          <AmountField
-            kind={habit.kind}
-            name={name || habit.name}
-            unit={unit}
-            value={unit === 'time' ? minutes : perDay}
-            onChange={(n) => (unit === 'time' ? setMinutes(n) : setPerDay(n))}
-            buddy={BUDDY_LIST.find((b) => b.id === buddy)}
-          />
+        <View style={{ marginTop: 34 }}>
+          <AmountField name={unit === 'time' ? '하루에 쓰던 시간' : '하루에 쓰던 돈'} unit={unit} value={unit === 'time' ? minutes : perDay} onChange={(n) => (unit === 'time' ? setMinutes(n) : setPerDay(n))} />
         </View>
 
-        <T v="captionStrong" color={c.ink3} style={{ marginTop: 24 }}>
+        <T v="calloutStrong" color={c.ink2} style={{ marginTop: 30 }}>
           시작한 날
         </T>
-        <T v="title3" style={{ marginTop: 4 }}>
+        <T v="title2" style={{ marginTop: 6 }}>
           {formatKorean(start)}
         </T>
-        <View style={s.chips}>
+        <View style={s.starts} accessibilityRole="radiogroup">
           {starts.map((o) => {
             const on = o.key === start;
             return (
-              <Pressable
-                key={o.label}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                onPress={() => setStart(o.key)}
-                style={[s.chip, on && { backgroundColor: c.ink }]}
-              >
-                <T v="captionStrong" color={on ? c.white : c.ink2}>
+              <Pressable key={o.label} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setStart(o.key)} hitSlop={4} style={s.start}>
+                <T v="body" color={on ? c.ink : c.ink3} style={on ? { fontFamily: f.semibold } : null}>
                   {o.label}
                 </T>
               </Pressable>
             );
           })}
         </View>
-        <T v="caption" color={c.ink3} style={{ marginTop: 8 }}>
-          시작한 날을 바꾸면 기록 없는 지난 날은 참은 날로 다시 세요.
-        </T>
+        {start !== habit.startDate ? (
+          <T v="callout" color={c.ink2}>
+            기록이 없는 지난 날은 참은 날로 다시 세요.
+          </T>
+        ) : null}
 
         <Pressable accessibilityRole="button" onPress={() => setAsk(true)} style={s.archive}>
-          <T v="calloutStrong" color={c.ink2}>
-            이 습관 보관하기
-          </T>
-          <T v="caption" color={c.ink3} style={{ marginTop: 2 }}>
-            홈에서 빠지고 기록은 남아요. 나중에 다시 시작할 수 있어요.
+          <T v="body" color={c.ink2} style={{ textDecorationLine: 'underline' }}>
+            이 습관 쉬기
           </T>
         </Pressable>
       </View>
 
       <Sheet open={ask} onClose={() => setAsk(false)}>
-        <T v="title2">{habit.name}, 보관할까요?</T>
+        <T v="title2">{habit.name}, 쉴까요?</T>
         <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-          참은 {stats[habit.id]?.garlic ?? 0}일과 기록은 그대로 남아요.
+          홈에서 빠지고 참은 {stats[habit.id]?.garlic ?? 0}일은 그대로 남아요. ‘나’에서 언제든 다시 시작해요.
         </T>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 22 }}>
           <Btn title="취소" kind="secondary" onPress={() => setAsk(false)} style={{ flex: 1 }} />
           <Btn
-            title="보관하기"
+            title="쉬기"
             kind="dark"
             onPress={async () => {
               setAsk(false);
@@ -162,19 +125,22 @@ function Form({ habit }: { habit: Habit }) {
 }
 
 const s = StyleSheet.create({
-  pad: { paddingHorizontal: 20, paddingTop: 12 },
+  pad: { paddingHorizontal: 24 },
   input: {
-    fontFamily: f.semibold,
-    fontSize: 20,
+    fontFamily: f.bold,
+    fontSize: 26,
+    height: 60,
     color: c.ink,
+    padding: 0,
     borderBottomWidth: 1.5,
-    borderBottomColor: c.line,
-    paddingVertical: 10,
+    borderBottomColor: c.ink,
     outlineStyle: 'none',
   } as object,
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
-  buddies: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  buddy: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: r.lg, borderWidth: 1.5, borderColor: c.line },
-  chip: { height: 34, paddingHorizontal: 14, borderRadius: r.pill, backgroundColor: c.fill, justifyContent: 'center' },
-  archive: { marginTop: 32, padding: 18, borderRadius: r.lg, backgroundColor: c.fill },
+  buddies: { flexDirection: 'row', marginTop: 22, marginHorizontal: -8 },
+  buddy: { flex: 1, alignItems: 'center' },
+  art: { width: 76, height: 76 },
+  on: { width: 20, height: 3, borderRadius: 2, marginTop: 4 },
+  starts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 },
+  start: { height: 44, justifyContent: 'center' },
+  archive: { marginTop: 26, height: 48, justifyContent: 'center', alignSelf: 'flex-start' },
 });

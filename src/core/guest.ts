@@ -27,8 +27,6 @@ export type GuestId =
 export type Guest = {
   id: GuestId;
   name: string;
-  /** 이름 + 이/가 */
-  ga: string;
   rarity: Rarity;
   /** 처음 온 날 한 줄 + 다시 올 때마다 돌아가는 네 줄. 손님 책에서 나중에도 보니까 '오늘'은 안 쓴다 */
   lines: readonly string[];
@@ -38,7 +36,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'turtle',
     name: '거북이',
-    ga: '거북이가',
     rarity: 'common',
     lines: [
       '제일 느린데, 제일 멀리서 왔대요.',
@@ -51,7 +48,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'seahorse',
     name: '해마',
-    ga: '해마가',
     rarity: 'common',
     lines: [
       '꼬리로 물풀을 꼭 잡고 인사했어요.',
@@ -64,7 +60,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'octopus',
     name: '문어',
-    ga: '문어가',
     rarity: 'common',
     lines: [
       '여덟 팔로 박수를 쳐 줬어요.',
@@ -77,7 +72,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'puffer',
     name: '복어',
-    ga: '복어가',
     rarity: 'common',
     lines: [
       '깜짝 놀라 빵빵해졌다가 금방 웃었어요.',
@@ -90,7 +84,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'ray',
     name: '가오리',
-    ga: '가오리가',
     rarity: 'common',
     lines: [
       '넓은 날개로 시원한 물결을 보내 줬어요.',
@@ -103,7 +96,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'shrimp',
     name: '새우',
-    ga: '새우가',
     rarity: 'common',
     lines: [
       '등은 굽었어도 마음은 곧대요.',
@@ -116,7 +108,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'squid',
     name: '오징어',
-    ga: '오징어가',
     rarity: 'common',
     lines: [
       '부끄러워서 먹물을 조금 뿜었어요.',
@@ -129,7 +120,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'angel',
     name: '열대어',
-    ga: '열대어가',
     rarity: 'common',
     lines: [
       '제일 아끼는 줄무늬 옷을 입고 왔대요.',
@@ -142,7 +132,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'penguin',
     name: '펭귄',
-    ga: '펭귄이',
     rarity: 'rare',
     lines: [
       '남극에서 헤엄쳐 왔대요. 정말 멀리서요.',
@@ -155,7 +144,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'otter',
     name: '수달',
-    ga: '수달이',
     rarity: 'rare',
     lines: [
       '제일 아끼는 조개를 보여 줬어요.',
@@ -168,7 +156,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'frog',
     name: '개구리',
-    ga: '개구리가',
     rarity: 'rare',
     lines: [
       '연못인 줄 알고 들어왔대요. 온 김에 놀다 가요.',
@@ -181,7 +168,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'sub',
     name: '잠수함',
-    ga: '잠수함이',
     rarity: 'rare',
     lines: [
       '작은 창문으로 누가 손을 흔들었어요.',
@@ -194,7 +180,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'whale',
     name: '고래',
-    ga: '고래가',
     rarity: 'epic',
     lines: [
       '몸을 잔뜩 웅크리고 겨우 들어왔어요.',
@@ -207,7 +192,6 @@ export const GUESTS: readonly Guest[] = [
   {
     id: 'narwhal',
     name: '외뿔고래',
-    ga: '외뿔고래가',
     rarity: 'epic',
     lines: [
       '뿔로 물방울을 콕콕 터뜨려 줬어요.',
@@ -328,10 +312,4 @@ export function metGuests(seed: string, kept: number): Met[] {
 /** times 번째 만났을 때의 한 줄 */
 export function guestLine(g: Guest, times: number): string {
   return times <= 1 ? g.lines[0] : g.lines[1 + ((times - 2) % (g.lines.length - 1))];
-}
-
-/** 수조 밖에서 부르는 말 (참은 날 수마다 돌아가며) */
-const KNOCKS = ['똑똑!', '누구게?', '놀러 왔어!', '들어가도 돼?'];
-export function knockLine(n: number): string {
-  return KNOCKS[Math.max(0, n) % KNOCKS.length];
 }

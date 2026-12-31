@@ -1,11 +1,10 @@
 import { ReactNode, useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import type { GuestId } from '../core/guest';
 import { mix } from './Pond';
-import { T } from './T';
 import { Glow, starPath } from './Tank';
-import { c, night as N } from './tokens';
+import { water } from './tokens';
 
 const native = Platform.OS !== 'web';
 
@@ -324,7 +323,7 @@ function Art({ id, t }: { id: GuestId; t: (c: string) => string }) {
 
 /** 손님 그림. size 는 폭 (높이는 0.8배) */
 export function GuestArt({ id, size, dark = false }: { id: GuestId; size: number; dark?: boolean }) {
-  const t = (col: string) => (dark ? mix(col, N.bottom, 0.16) : col);
+  const t = (col: string) => (dark ? mix(col, water.night.water, 0.16) : col);
   return (
     <Svg width={size} height={(size * H0) / W0} viewBox={`${-W0 / 2} ${-H0 / 2} ${W0} ${H0}`}>
       <Art id={id} t={t} />
@@ -423,35 +422,3 @@ export function GuestSwim({
     </Animated.View>
   );
 }
-
-/** 수조 밖에서 부르는 소리: 벽(또는 물 위)에 붙은 작은 말풍선. 누르면 어떻게 들어오는지 알려 준다 */
-export function Knock({ text, label, from = 'right', right, top, onPress }: { text: string; label: string; from?: 'right' | 'top'; right: number; top: number; onPress: () => void }) {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const beat = (to: number, ms: number) => Animated.timing(v, { toValue: to, duration: ms, easing: Easing.inOut(Easing.quad), useNativeDriver: native });
-    // 똑, 똑 … 잠깐 쉬고 다시
-    const loop = Animated.loop(Animated.sequence([beat(1, 90), beat(0, 130), beat(1, 90), beat(0, 160), Animated.delay(3200)]));
-    const t = setTimeout(() => loop.start(), 1200);
-    return () => {
-      clearTimeout(t);
-      loop.stop();
-    };
-  }, [v]);
-  return (
-    <Animated.View style={{ position: 'absolute', right, top, transform: [from === 'top' ? { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) } : { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }) }] }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={10}>
-        <View style={s.say}>
-          <T v="captionStrong" color={c.ink} align="center">
-            {text}
-          </T>
-        </View>
-        <View style={[s.tail, from === 'top' ? { top: -4, right: '50%', marginRight: -5 } : { top: '50%', marginTop: -5, right: -4 }]} />
-      </Pressable>
-    </Animated.View>
-  );
-}
-
-const s = StyleSheet.create({
-  say: { backgroundColor: c.white, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 8, boxShadow: '0 4px 14px rgba(24, 24, 40, 0.10)' },
-  tail: { position: 'absolute', width: 10, height: 10, borderRadius: 2, backgroundColor: c.white, transform: [{ rotate: '45deg' }] },
-});

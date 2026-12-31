@@ -7,7 +7,7 @@ import { BUDDY } from '../ui/buddy';
 import { GuestArt } from '../ui/Guest';
 import { Phase, Pond } from '../ui/Pond';
 import { T } from '../ui/T';
-import { BOX, Glow, TankGlyph, TankItemArt, TankLayer } from '../ui/Tank';
+import { BOX, Glow, TankItemArt, TankLayer } from '../ui/Tank';
 import { WornBuddy } from '../ui/Wear';
 
 /**
@@ -148,7 +148,6 @@ function Catalog() {
                   })()}
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
-                  <TankGlyph id={t.id} size={14} color={TONE[r].ink} cut={TONE[r].bg} />
                   <T v="captionStrong">{t.name}</T>
                 </View>
               </View>
@@ -156,14 +155,6 @@ function Catalog() {
           </View>
         </View>
       ))}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={[st.box, { borderColor: b.deep }]}>
-          <TankGlyph id="gift" size={22} color={b.deep} cut="#FFFFFF" />
-        </View>
-        <T v="callout" color="#6B6B78">
-          받기 전엔 선물 상자로만 보여요
-        </T>
-      </View>
     </ScrollView>
   );
 }

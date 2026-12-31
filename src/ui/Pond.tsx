@@ -1,9 +1,8 @@
 import { ReactNode, useEffect, useId, useRef } from 'react';
-import { Animated, Easing, Image, ImageSourcePropType, Platform, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
+import Svg, { Ellipse, Path } from 'react-native-svg';
 import type { Buddy } from './buddy';
-import { T } from './T';
-import { c, night as N } from './tokens';
+import { water } from './tokens';
 
 const native = Platform.OS !== 'web';
 
@@ -22,22 +21,14 @@ export function mix(a: string, b: string, t: number): string {
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** 올라가는 물방울: 가로 위치(비율) · 크기 · 걸리는 시간 · 처음 기다림 */
+/** 올라가는 물방울 셋: 가로 위치(비율) · 크기 · 걸리는 시간 · 처음 기다림 */
 const BUBBLES = [
-  { x: 0.07, s: 9, dur: 9000, delay: 0 },
-  { x: 0.19, s: 6, dur: 7000, delay: 2600 },
-  { x: 0.31, s: 13, dur: 11000, delay: 5200 },
-  { x: 0.46, s: 7, dur: 8000, delay: 900 },
-  { x: 0.6, s: 10, dur: 10000, delay: 6400 },
-  { x: 0.74, s: 12, dur: 12000, delay: 3400 },
-  { x: 0.9, s: 6, dur: 7600, delay: 1800 },
+  { x: 0.13, s: 8, dur: 9000, delay: 400 },
+  { x: 0.37, s: 12, dur: 11000, delay: 4200 },
+  { x: 0.9, s: 7, dur: 8000, delay: 2400 },
 ];
 
-const PLANKTON = [
-  [0.12, 0.18], [0.27, 0.42], [0.38, 0.12], [0.55, 0.3], [0.7, 0.1], [0.86, 0.22], [0.2, 0.62], [0.62, 0.52], [0.9, 0.46],
-];
-
-function Bubble({ x, s, dur, delay, width, height, color, line }: { x: number; s: number; dur: number; delay: number; width: number; height: number; color: string; line: string }) {
+function Bubble({ x, s, dur, delay, width, height, color }: { x: number; s: number; dur: number; delay: number; width: number; height: number; color: string }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(
@@ -56,14 +47,13 @@ function Bubble({ x, s, dur, delay, width, height, color, line }: { x: number; s
     height: s,
     borderRadius: s / 2,
     backgroundColor: color,
-    borderColor: line,
     opacity: v.interpolate({ inputRange: [0, 0.08, 0.78, 1], outputRange: [0, 1, 1, 0] }),
     transform: [
-      { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -(height + s * 2)] }) },
+      { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -(height * 0.88 - 24)] }) },
       { translateX: v.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, 4, 0, -4, 0] }) },
     ],
   };
-  return <Animated.View pointerEvents="none" style={[st.bubble, { bottom: -s }, style]} />;
+  return <Animated.View pointerEvents="none" style={[st.bubble, { bottom: Math.round(height * 0.12) }, style]} />;
 }
 
 /** 위아래로 살짝 떠 있는 움직임 */
@@ -96,119 +86,64 @@ function blade(x: number, base: number, h: number, lean: number, w: number): str
 }
 
 /**
- * 홈 물속 카드: 친구 색 물 · 올라가는 물방울 · 수초 · 모래, 오른쪽 아래에 루파.
+ * 수조: 단색 물 · 모래 · 수초 몇 가닥, 오른쪽 아래에 루파. 그라데이션도 그림자도 없다.
+ * 화면 폭을 꽉 채우고 위는 물결(wave). 시트 안에서는 radius 를 주고 wave 를 끈다.
  * figure 를 주면 루파 대신 그것을 그린다 (처음 화면의 네 친구처럼).
- * art 를 주면 루파 자리(크기 F)에 그림 대신 그것을 그린다 (자라는 루파).
+ * art 를 주면 루파 자리(크기 F)에 그림 대신 그것을 그린다 (선물을 쓴 루파).
  * scene 은 물방울과 루파 사이에 그린다 (수조 물건).
- * children 은 카드 위에 겹쳐 그린다 (숫자·막대).
  */
 export function Pond({
   buddy,
-  width,
-  height,
+  width: W,
+  height: H,
   phase = 'day',
-  image,
-  line,
   figure,
   art,
   scene,
-  radius = 28,
+  wave = true,
+  radius = 0,
   children,
 }: {
   buddy: Buddy;
   width: number;
   height: number;
   phase?: Phase;
-  /** 루파 그림 (buddy.hello / buddy.pose) */
-  image?: ImageSourcePropType;
-  /** 루파 말풍선 */
-  line?: string;
   figure?: ReactNode;
   /** 루파 자리에 그릴 것. 정사각형 한 변 길이를 받는다 */
   art?: (size: number) => ReactNode;
   /** 물속 물건 층 (수조). 물방울 위, 루파 뒤에 그린다 */
   scene?: ReactNode;
+  wave?: boolean;
   radius?: number;
   children?: ReactNode;
 }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const dark = phase === 'night';
-  const W = width;
-  const H = height;
-  const top = dark ? N.top : buddy.tint;
-  const bottom = dark ? N.bottom : mix(buddy.tint, buddy.body, 0.42);
-  const weed = dark ? '#4A4F96' : mix(buddy.body, buddy.deep, 0.3);
-  const sand = dark ? '#262A58' : mix(buddy.tint, buddy.body, 0.55);
-
+  const p = water[phase];
   const F = Math.round(Math.min(W * 0.56, H * 0.72));
-  const right = Math.round(W * 0.03);
+  const right = Math.round(W * 0.04);
   const feet = Math.round(H * 0.045);
-  const figTop = H - feet - F;
-  // 말풍선은 오른쪽에 붙이고 폭을 줄여서 왼쪽 숫자와 겹치지 않게, 꼬리는 루파 머리 위로
-  const sayRight = right + Math.round(F * 0.08);
-  const tailRight = Math.round(F * 0.42 - 5);
+  const x = (n: number) => (n * W).toFixed(1);
+  const sandY = H * 0.9;
 
   return (
-    <View style={{ width: W, height: H, borderRadius: radius, overflow: 'hidden', backgroundColor: top }}>
+    <View style={{ width: W, height: H, borderRadius: radius, overflow: 'hidden' }}>
       <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id={`w${id}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={top} />
-            <Stop offset="1" stopColor={bottom} />
-          </LinearGradient>
-          <RadialGradient id={`l${id}`} cx={dark ? '0.85' : '0.12'} cy="0" r="0.9">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={dark ? 0.16 : 0.75} />
-            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect x={0} y={0} width={W} height={H} fill={`url(#w${id})`} />
-        <Rect x={0} y={0} width={W} height={H} fill={`url(#l${id})`} />
-        {dark ? PLANKTON.map(([x, y], i) => <Circle key={i} cx={x * W} cy={y * H} r={i % 3 === 0 ? 1.6 : 1.1} fill="#FFFFFF" opacity={0.45} />) : null}
-        {/* 수초: 루파 뒤쪽과 가운데 */}
-        <Path d={blade(W * 0.5, H, H * 0.22, -6, 7)} fill={weed} opacity={dark ? 0.7 : 0.5} />
-        <Path d={blade(W * 0.535, H, H * 0.15, 5, 6)} fill={weed} opacity={dark ? 0.55 : 0.38} />
-        <Path d={blade(W * 0.93, H, H * 0.36, -10, 9)} fill={weed} opacity={dark ? 0.7 : 0.5} />
-        <Path d={blade(W * 0.965, H, H * 0.24, 6, 7)} fill={weed} opacity={dark ? 0.55 : 0.38} />
-        {/* 모래 */}
-        <Path
-          d={`M0 ${H - H * 0.1}C${W * 0.25} ${H - H * 0.14} ${W * 0.5} ${H - H * 0.06} ${W * 0.75} ${H - H * 0.1}S${W} ${H - H * 0.09} ${W} ${H - H * 0.09}V${H}H0Z`}
-          fill={sand}
-          opacity={dark ? 1 : 0.55}
-        />
-        {figure ? null : <Ellipse cx={W - right - F * 0.5} cy={H - feet + 2} rx={F * 0.26} ry={5} fill="#000000" opacity={dark ? 0.22 : 0.06} />}
-        <Ellipse cx={W * 0.58} cy={H - H * 0.045} rx={6} ry={3.5} fill={weed} opacity={0.35} />
-        <Ellipse cx={W * 0.62} cy={H - H * 0.03} rx={4} ry={2.6} fill={weed} opacity={0.28} />
+        <Path d={wave ? `M0 13C${x(0.12)} 1 ${x(0.22)} 1 ${x(0.34)} 10S${x(0.58)} 20 ${x(0.7)} 10S${x(0.9)} 1 ${x(1)} 9V${H}H0Z` : `M0 0H${W}V${H}H0Z`} fill={p.water} />
+        <Path d={blade(W * 0.52, H * 0.94, H * 0.2, -6, 7)} fill={p.weed} />
+        <Path d={blade(W * 0.94, H * 0.94, H * 0.3, -9, 9)} fill={p.weed} />
+        <Path d={`M0 ${sandY + 2}C${x(0.2)} ${sandY - 9} ${x(0.42)} ${sandY + 7} ${x(0.66)} ${sandY - 1}S${x(0.92)} ${sandY - 5} ${W} ${sandY}V${H}H0Z`} fill={p.sand} />
+        {figure ? null : <Ellipse cx={W - right - F * 0.5} cy={H - feet + 1} rx={F * 0.24} ry={5} fill={p.shade} />}
       </Svg>
 
       {BUBBLES.map((b, i) => (
-        <Bubble
-          key={i}
-          {...b}
-          width={W}
-          height={H}
-          color={dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.55)'}
-          line={dark ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.95)'}
-        />
+        <Bubble key={i} {...b} width={W} height={H} color={p.bubble} />
       ))}
 
       {scene}
 
       {figure ?? (
-        <>
-          <View style={{ position: 'absolute', right, top: figTop, width: F, height: F }} pointerEvents="none">
-            <Bob>
-              {art ? art(F) : <Image source={image ?? buddy.hello} style={{ width: F, height: F }} resizeMode="contain" accessibilityIgnoresInvertColors />}
-            </Bob>
-          </View>
-          {line ? (
-            <View style={[st.say, { right: sayRight, bottom: H - figTop - F * 0.04, maxWidth: W * 0.42 }]}>
-              <T v="captionStrong" color={c.ink}>
-                {line}
-              </T>
-              <View style={[st.tail, { right: tailRight }]} />
-            </View>
-          ) : null}
-        </>
+        <View style={{ position: 'absolute', right, top: H - feet - F, width: F, height: F }} pointerEvents="none">
+          <Bob>{art ? art(F) : <Image source={buddy.hello} style={{ width: F, height: F }} resizeMode="contain" accessibilityIgnoresInvertColors />}</Bob>
+        </View>
       )}
 
       {children ? (
@@ -221,22 +156,5 @@ export function Pond({
 }
 
 const st = StyleSheet.create({
-  bubble: { position: 'absolute', borderWidth: 1 },
-  say: {
-    position: 'absolute',
-    backgroundColor: c.white,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    boxShadow: '0 4px 14px rgba(24, 24, 40, 0.10)',
-  },
-  tail: {
-    position: 'absolute',
-    bottom: -4,
-    width: 10,
-    height: 10,
-    backgroundColor: c.white,
-    transform: [{ rotate: '45deg' }],
-    borderRadius: 2,
-  },
+  bubble: { position: 'absolute' },
 });

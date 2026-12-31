@@ -1,20 +1,12 @@
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useAiChat } from '../features/coach/access';
 import { AI_PER_DAY, checkWho, Why } from '../features/coach/client';
 import { Btn } from '../ui/Button';
-import { MAIN } from '../ui/buddy';
-import { Icon, IconName } from '../ui/Icon';
 import { Page } from '../ui/Page';
 import { T } from '../ui/T';
 import { c, f, r } from '../ui/tokens';
-
-const POINTS: { icon: IconName; t: string; d: string }[] = [
-  { icon: 'chat', t: '적은 말에 맞춰 답해요', d: '고르기 버튼 말고, 하고 싶은 말을 그대로 적어요' },
-  { icon: 'heart', t: '내 습관을 이미 알아요', d: '무엇을 며칠째 참는지 처음부터 설명하지 않아도 돼요' },
-  { icon: 'clock', t: `하루 ${AI_PER_DAY}번까지`, d: '밤 12시에 다시 채워져요' },
-];
 
 /** 켜기 전에 꼭 보여 주는 것 (무엇이 어디로 가는지) */
 const KNOW: { h: string; d: string }[] = [
@@ -89,50 +81,19 @@ export default function AiChat() {
   return (
     <Page onBack={back} title={ai.on ? 'AI 대화' : undefined} bottom={bottom}>
       <View style={s.pad}>
-        {asking ? null : (
-          <View style={s.hero}>
-            <View style={s.talk}>
-              <View style={[s.bubble, s.mine]}>
-                <T v="callout" color={c.white}>
-                  내일 회식인데 벌써 걱정돼
-                </T>
-              </View>
-              <View style={[s.bubble, s.theirs]}>
-                <T v="callout">첫 잔은 사이다로 정하자. 누가 제일 많이 권해?</T>
-              </View>
-            </View>
-            <Image source={MAIN.hello} style={s.lupa} accessibilityIgnoresInvertColors />
-            <T v="micro" color={MAIN.ink} style={s.sample}>
-              예시
-            </T>
-          </View>
-        )}
-
-        <T v="title1" style={{ marginTop: asking ? 8 : 22 }}>
-          {ai.on ? 'AI 대화가 켜져 있어요' : asking ? 'AI 대화를 켤까요?' : '루파랑 진짜로\n이야기해요'}
+        <T v="title1">
+          {ai.on ? 'AI 대화가 켜져 있어요' : asking ? 'AI 대화를 켤까요?' : '루파랑 이야기해요'}
         </T>
         {ai.on && left !== null ? (
-          <T v="calloutStrong" color={c.brandInk} style={{ marginTop: 6 }}>
+          <T v="body" color={c.ink2} style={{ marginTop: 6 }}>
             오늘 {left}번 더 얘기할 수 있어요
           </T>
         ) : null}
 
         {!ai.on && !asking ? (
-          <View style={{ gap: 16, marginTop: 20 }}>
-            {POINTS.map((p) => (
-              <View key={p.t} style={s.point}>
-                <View style={s.icon}>
-                  <Icon name={p.icon} size={20} color={c.brandInk} stroke={2} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <T v="bodyStrong">{p.t}</T>
-                  <T v="caption" color={c.ink3} style={{ marginTop: 1 }}>
-                    {p.d}
-                  </T>
-                </View>
-              </View>
-            ))}
-          </View>
+          <T v="body" color={c.ink2} style={{ marginTop: 6 }}>
+            하고 싶은 말을 그대로 적으면 루파가 답해요. 하루 {AI_PER_DAY}번까지예요.
+          </T>
         ) : null}
 
         {!ai.member && ai.codes ? (
@@ -194,17 +155,8 @@ export default function AiChat() {
 }
 
 const s = StyleSheet.create({
-  pad: { paddingHorizontal: 20 },
-  hero: { height: 208, borderRadius: 28, backgroundColor: MAIN.tint, overflow: 'hidden' },
-  talk: { position: 'absolute', left: 18, right: 18, top: 20, gap: 8 },
-  bubble: { maxWidth: 236, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 },
-  mine: { alignSelf: 'flex-end', backgroundColor: c.brand, borderTopRightRadius: 6 },
-  theirs: { alignSelf: 'flex-start', backgroundColor: c.white, borderBottomRightRadius: 6, maxWidth: 196 },
-  lupa: { position: 'absolute', right: 6, bottom: -22, width: 150, height: 150 },
-  sample: { position: 'absolute', left: 20, bottom: 14 },
-  point: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icon: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' },
-  card: { marginTop: 24, borderRadius: r.lg, backgroundColor: c.band, padding: 18 },
+  pad: { paddingHorizontal: 24 },
+  card: { marginTop: 34 },
   codeRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  input: { flex: 1, minWidth: 0, height: 48, borderRadius: r.md, backgroundColor: c.white, paddingHorizontal: 14, fontFamily: f.regular, fontSize: 16, color: c.ink, outlineStyle: 'none' } as object,
+  input: { flex: 1, minWidth: 0, height: 48, borderRadius: r.md, backgroundColor: c.fill, paddingHorizontal: 14, fontFamily: f.regular, fontSize: 16, color: c.ink, outlineStyle: 'none' } as object,
 });

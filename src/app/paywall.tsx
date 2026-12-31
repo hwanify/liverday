@@ -7,18 +7,17 @@ import { FREE_HABITS } from '../core/habits';
 import { AI_PER_DAY, COACH_LIVE } from '../features/coach/client';
 import { usePro } from '../features/pro/ProProvider';
 import { PlanId, PLANS } from '../features/pro/purchases';
-import { BUDDY_LIST, WATER } from '../ui/buddy';
+import { BUDDY_LIST } from '../ui/buddy';
 import { Btn } from '../ui/Button';
-import { Icon, IconName } from '../ui/Icon';
+import { Icon } from '../ui/Icon';
 import { T } from '../ui/T';
-import { c, MAX_W, r } from '../ui/tokens';
+import { c, MAX_W } from '../ui/tokens';
 
 /** 지금 실제로 Pro 로 열리는 것만 적는다 */
-const BENEFITS: { icon: IconName; t: string; d: string }[] = [
+const BENEFITS: string[] = [
   // 고르는 대화는 모두 무료. 서버가 연결돼 있을 때만 파는 것
-  ...(COACH_LIVE ? [{ icon: 'chat' as IconName, t: '루파와 AI 대화', d: `적은 말에 맞춰 루파가 답해요. 하루 ${AI_PER_DAY}번까지` }] : []),
-  { icon: 'plus', t: '습관 무제한', d: `무료는 ${FREE_HABITS}개까지, Pro는 몇 개든 같이 참아요` },
-  { icon: 'heart', t: '루파 네 마리 모두와 함께', d: '습관마다 친구가 한 마리씩 붙어요' },
+  ...(COACH_LIVE ? [`하고 싶은 말을 적으면 루파가 답해요. 하루 ${AI_PER_DAY}번까지예요.`] : []),
+  `습관을 몇 개든 같이 참아요. 무료는 ${FREE_HABITS}개까지예요.`,
 ];
 
 /** 유료 화면 (결제 아직 미연결). 닫기 쉽게, 가짜 긴박감 없이. */
@@ -71,46 +70,27 @@ export default function Paywall() {
         <View style={s.page}>
           <View style={s.topRow}>
             <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={close} style={s.close} hitSlop={10}>
-              <Icon name="close" size={20} color={c.ink} stroke={2.2} />
+              <Icon name="close" size={24} color={c.ink} stroke={2} />
             </Pressable>
           </View>
 
-          <View style={s.hero}>
-            <View style={s.group}>
-              {BUDDY_LIST.map((b, i) => (
-                <Image
-                  key={b.id}
-                  source={b.hello}
-                  style={{ width: 92, height: 92, marginLeft: i ? -22 : 0, marginBottom: i % 3 ? 0 : 8 }}
-                  accessibilityIgnoresInvertColors
-                />
-              ))}
-            </View>
-            <T v="captionStrong" color={c.brandInk} style={{ marginTop: 18 }}>
-              PRO
-            </T>
-            <T v="title1" align="center" style={{ marginTop: 4, fontSize: 28, lineHeight: 37 }}>
-              루파랑 끝까지,{'\n'}더 든든하게
-            </T>
+          <View style={s.group}>
+            {BUDDY_LIST.map((b, i) => (
+              <Image key={b.id} source={b.hello} style={{ width: 104, height: 104, marginLeft: i ? -24 : 0 }} accessibilityIgnoresInvertColors />
+            ))}
           </View>
-
-          <View style={s.list}>
-            {BENEFITS.map((b) => (
-              <View key={b.t} style={s.benefit}>
-                <View style={s.benefitIcon}>
-                  <Icon name={b.icon} size={18} color={c.brandInk} stroke={2.2} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <T v="bodyStrong">{b.t}</T>
-                  <T v="caption" color={c.ink3} style={{ marginTop: 1 }}>
-                    {b.d}
-                  </T>
-                </View>
-              </View>
+          <T v="title1" style={{ marginTop: 20 }}>
+            백일루파 Pro
+          </T>
+          <View style={{ gap: 6, marginTop: 8 }}>
+            {BENEFITS.map((t) => (
+              <T key={t} v="body" color={c.ink2}>
+                {t}
+              </T>
             ))}
           </View>
 
-          <View style={{ gap: 10, marginTop: 20 }} accessibilityRole="radiogroup">
+          <View style={{ marginTop: 26 }} accessibilityRole="radiogroup">
             {[annual, monthly].map((p) => {
               const on = plan === p.id;
               return (
@@ -120,29 +100,19 @@ export default function Paywall() {
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={`${p.label} ${won(p.price)}`}
                   onPress={() => setPlan(p.id)}
-                  style={[s.plan, on && s.planOn]}
+                  style={s.plan}
                 >
-                  <View style={[s.radio, on && s.radioOn]}>{on ? <View style={s.radioDot} /> : null}</View>
+                  <View style={[s.radio, on && s.radioOn]} />
                   <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <T v="title3">{p.label}</T>
-                      {p.id === 'annual' ? (
-                        <View style={s.save}>
-                          <T v="micro" color={c.brandInk}>
-                            월간보다 {off}% 저렴
-                          </T>
-                        </View>
-                      ) : null}
-                    </View>
-                    <T v="caption" color={c.ink3} style={{ marginTop: 2 }}>
-                      {p.id === 'annual' ? `월 ${won(Math.round(p.price / 12 / 10) * 10)}꼴 · ${p.trialDays}일 무료 체험` : `${p.trialDays}일 무료 체험`}
-                    </T>
+                    <T v="title3">{p.label}</T>
+                    {p.id === 'annual' ? (
+                      <T v="callout" color={c.ink2}>
+                        한 달 {won(Math.round(p.price / 12 / 10) * 10)}꼴, 월간보다 {off}% 싸요
+                      </T>
+                    ) : null}
                   </View>
                   <T v="title3" style={{ fontVariant: ['tabular-nums'] }}>
                     {storePrice[p.id] ?? won(p.price)}
-                    <T v="caption" color={c.ink3}>
-                      /{p.per}
-                    </T>
                   </T>
                 </Pressable>
               );
@@ -151,7 +121,7 @@ export default function Paywall() {
 
           <Btn title={isPro ? 'Pro 사용 중' : '7일 무료로 시작하기'} onPress={start} disabled={busy || isPro} busy={busy} style={{ marginTop: 18 }} />
           {msg ? (
-            <T v="calloutStrong" color={c.brandInk} align="center" style={{ marginTop: 12 }}>
+            <T v="bodyStrong" align="center" style={{ marginTop: 12 }}>
               {msg}
             </T>
           ) : null}
@@ -167,9 +137,6 @@ export default function Paywall() {
                 구매 복원
               </T>
             </Pressable>
-            <T v="caption" color={c.mute}>
-              ·
-            </T>
             <Pressable accessibilityRole="button" onPress={close} hitSlop={8}>
               <T v="captionStrong" color={c.ink2} style={s.underline}>
                 무료로 계속 쓰기
@@ -182,9 +149,6 @@ export default function Paywall() {
                 이용약관
               </T>
             </Pressable>
-            <T v="caption" color={c.mute}>
-              ·
-            </T>
             <Pressable accessibilityRole="link" onPress={() => router.push('/legal/privacy')} hitSlop={8}>
               <T v="caption" color={c.ink3} style={s.underline}>
                 개인정보처리방침
@@ -198,39 +162,13 @@ export default function Paywall() {
 }
 
 const s = StyleSheet.create({
-  page: { width: '100%', maxWidth: MAX_W, paddingHorizontal: 20 },
+  page: { width: '100%', maxWidth: MAX_W, paddingHorizontal: 24 },
   topRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: 6 },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' },
-  hero: { alignItems: 'center' },
-  group: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    alignSelf: 'stretch',
-    backgroundColor: WATER.tint,
-    borderRadius: 28,
-    paddingTop: 22,
-    paddingBottom: 12,
-    marginTop: 4,
-  },
-  list: { marginTop: 22, gap: 16, backgroundColor: c.fill, borderRadius: r.lg, padding: 18 },
-  benefit: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  benefitIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' },
-  plan: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: r.lg,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderWidth: 1.5,
-    borderColor: c.line,
-  },
-  planOn: { borderColor: c.ink, borderWidth: 2 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: c.mute, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { borderColor: c.ink },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.ink },
-  save: { backgroundColor: c.brandSoft, borderRadius: r.pill, paddingHorizontal: 8, paddingVertical: 3 },
-  links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 16 },
+  close: { width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
+  group: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DCDCE2' },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: '#D0D0D7' },
+  radioOn: { borderColor: c.ink, borderWidth: 7 },
+  links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20, marginTop: 16 },
   underline: { textDecorationLine: 'underline' },
 });

@@ -71,11 +71,11 @@ export function Page({
 }
 
 const s = StyleSheet.create({
-  header: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, width: '100%', maxWidth: MAX_W, alignSelf: 'center' },
+  header: { height: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, width: '100%', maxWidth: MAX_W, alignSelf: 'center' },
   side: { width: 64, justifyContent: 'center' },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   scroll: { flexGrow: 1, alignItems: 'center' },
   inner: { width: '100%', maxWidth: MAX_W, paddingBottom: 24 },
   bottomWrap: { alignItems: 'center', backgroundColor: 'transparent' },
-  bottom: { width: '100%', maxWidth: MAX_W, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
+  bottom: { width: '100%', maxWidth: MAX_W, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 12 },
 });

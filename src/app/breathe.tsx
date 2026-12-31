@@ -14,7 +14,7 @@ const OUT = 6000;
 const CYCLE = IN + OUT;
 const TOTAL = 60000;
 
-type Phase = 'ready' | 'run' | 'done';
+type Phase = 'run' | 'done';
 
 /** 숨 고르기는 차분한 보라 루파가 같이 한다 */
 const CALM = BUDDY.lavender;
@@ -23,7 +23,7 @@ export default function Breathe() {
   const { logUrge } = useStore();
   /** chat: 루파와 얘기하다가 왔다 → 끝나면 대화로 */
   const { from } = useLocalSearchParams<{ from?: string }>();
-  const [phase, setPhase] = useState<Phase>('ready');
+  const [phase, setPhase] = useState<Phase>('run');
   const [elapsed, setElapsed] = useState(0);
   const v = useRef(new Animated.Value(0)).current;
   const anim = useRef<Animated.CompositeAnimation | null>(null);
@@ -35,7 +35,12 @@ export default function Breathe() {
     if (tick.current) clearInterval(tick.current);
     tick.current = null;
   };
-  useEffect(() => stop, []);
+  // '시작하기'를 누르고 들어왔으니 바로 시작한다
+  const begin = useRef(() => {});
+  useEffect(() => {
+    begin.current();
+    return stop;
+  }, []);
 
   function start() {
     stop();
@@ -65,6 +70,8 @@ export default function Breathe() {
     }, 200);
   }
 
+  begin.current = start;
+
   const close = () => {
     stop();
     if (router.canGoBack()) router.back();
@@ -79,17 +86,8 @@ export default function Breathe() {
   const face = v.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.08] });
 
   const bottom =
-    phase === 'ready' ? (
-      <Btn title="시작하기" onPress={start} />
-    ) : phase === 'run' ? (
-      <Btn
-        title="그만하기"
-        kind="secondary"
-        onPress={() => {
-          stop();
-          setPhase('ready');
-        }}
-      />
+    phase === 'run' ? (
+      <Btn title="그만하기" kind="secondary" onPress={close} />
     ) : (
       <View style={{ gap: 8 }}>
         {from === 'chat' ? <Btn title="루파한테 돌아가기" onPress={close} /> : <Btn title="홈으로" onPress={() => router.dismissTo('/')} />}
@@ -100,49 +98,28 @@ export default function Breathe() {
   return (
     <Page onBack={close} bg={c.bg} scroll={false} bottom={bottom}>
       <View style={s.wrap}>
-        {phase === 'ready' ? (
-          <>
-            <T v="title1" align="center">
-              딱 60초만{'\n'}같이 숨 쉬자
-            </T>
-            <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
-              원이 커지면 코로 들이쉬고,{'\n'}작아지면 입으로 천천히 내쉬어요.
-            </T>
-            <View style={s.stage}>
-              <View style={s.ring} />
-              <Image source={CALM.pose} style={s.art} accessibilityIgnoresInvertColors />
-            </View>
-          </>
-        ) : null}
-
         {phase === 'run' ? (
           <>
-            <T v="captionStrong" color={c.brandInk} style={{ fontVariant: ['tabular-nums'] }} accessibilityLiveRegion="polite">
-              남은 시간 0:{String(remain).padStart(2, '0')}
-            </T>
-            <T v="title1" style={{ marginTop: 6 }} accessibilityLiveRegion="polite">
+            <T v="display" accessibilityLiveRegion="polite">
               {inhale ? '들이쉬고' : '내쉬고'} {phaseLeft}
+            </T>
+            <T v="body" color={c.ink2} style={{ marginTop: 4, fontVariant: ['tabular-nums'] }}>
+              {inhale ? '코로 천천히' : '입으로 길게'}, {remain}초 남았어요
             </T>
             <View style={s.stage}>
               <Animated.View style={[s.ring, { transform: [{ scale: ring }] }]} />
-              <Animated.View style={[s.ringInner, { transform: [{ scale: ring }] }]} />
-              <Animated.View style={[s.face, { transform: [{ scale: face }] }]}>
-                <Image source={CALM.face} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
-              </Animated.View>
+              <Animated.Image source={CALM.pose} style={[s.art, { transform: [{ scale: face }] }]} accessibilityIgnoresInvertColors />
             </View>
           </>
         ) : null}
 
         {phase === 'done' ? (
           <>
-            <T v="captionStrong" color={c.brandInk}>
-              60초 완료
+            <T v="title1" align="center">
+              방금 60초를 넘겼어요
             </T>
-            <T v="title1" align="center" style={{ marginTop: 6 }}>
-              방금 60초를 버텼어요
-            </T>
-            <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
-              당기는 마음도 파도처럼 왔다가 가요.{'\n'}그 한 번을 넘긴 거, 진짜 대단한 거예요.
+            <T v="body" color={c.ink2} align="center" style={{ marginTop: 8 }}>
+              또 당기면 또 같이 해요.
             </T>
             <View style={s.stage}>
               <View style={s.ring} />
@@ -160,6 +137,4 @@ const s = StyleSheet.create({
   art: { width: 208, height: 208 },
   stage: { width: 280, height: 280, alignItems: 'center', justifyContent: 'center', marginTop: 28 },
   ring: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: CALM.tint },
-  ringInner: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: '#E4DCFB' },
-  face: { width: 132, height: 132, borderRadius: 66, overflow: 'hidden', backgroundColor: CALM.tint, borderWidth: 4, borderColor: c.white },
 });

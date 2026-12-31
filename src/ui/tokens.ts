@@ -1,14 +1,12 @@
 /**
- * 디자인 v5 — 루파 친구 4마리.
- * 흰 바탕 + 먹색 버튼 + 습관마다 친구 색 하나(초록·보라·노랑·분홍, ui/buddy.ts). 메인은 초록.
- * 그림자·그라데이션은 홈의 물속 카드에만.
+ * 디자인 v13 — 흰 종이 + 수조 하나 + 글자 (docs/v13/CLEAN.md).
+ * 상자·알약·아이콘 칸으로 나누지 않는다. 글자 크기와 여백, 가는 선으로만 나눈다.
+ * 색은 수조 안에만. 그라데이션·그림자는 쓰지 않는다.
  * 글자색 대비(흰 바탕): ink 17.7:1, ink2 7.7:1, ink3 5.3:1
  */
 export const c = {
   bg: '#FFFFFF',
-  /** 목록 화면 바탕 */
-  band: '#F5F5F8',
-  /** 칩·입력칸·빈 칸·부드러운 카드 */
+  /** 보조 버튼·말풍선·눌렀을 때 */
   fill: '#F2F2F5',
   line: '#E8E8EE',
   ink: '#18181B',
@@ -21,33 +19,16 @@ export const c = {
   /** 주요 버튼: 먹색. 흰 글자 17:1 */
   brand: '#18181B',
   brandPress: '#000000',
-  /** 앱 공통 부드러운 강조 = 메인 초록 루파 */
-  brandSoft: '#E6F7F1',
-  brandInk: '#17725F',
 
-  /** 진주 (1·3·7·14·30·50·100일) */
-  pearl: '#F7F2FD',
-  pearlShade: '#DACCEF',
-  pearlLine: '#B7A4DA',
-
-  /** Pro · 잠금 */
-  gold: '#FCD06C',
-  goldSoft: '#FFF5DA',
-  goldInk: '#8F5400',
-
-  /** 지우기처럼 되돌리기 어려운 것만 */
-  warm: '#E5484D',
-  warmSoft: '#FDECEC',
+  /** 안 됐다는 알림 글자에만 */
   warmInk: '#B4232A',
 };
 
-/** 밤(20시~6시) 물속 카드 */
-export const night = {
-  top: '#1C1F3D',
-  bottom: '#2E3266',
-  text: '#FFFFFF',
-  text2: 'rgba(255,255,255,0.74)',
-  track: 'rgba(255,255,255,0.16)',
+/** 수조: 물·모래·수초. 습관이 무엇이든 같은 물이라 루파 색이 또렷하다 */
+export const water = {
+  day: { water: '#D8EBF2', sand: '#F1E6D2', shade: '#E3D5BB', weed: '#A3D0BF', bubble: 'rgba(255,255,255,0.75)' },
+  /** 밤 20시~6시 */
+  night: { water: '#262B52', sand: '#3A4071', shade: '#2F355F', weed: '#4B5593', bubble: 'rgba(255,255,255,0.22)' },
 };
 
 /** 커스텀 폰트는 굵기마다 이름이 따로 있다 (fontWeight 대신 family) */
@@ -59,10 +40,11 @@ export const f = {
 
 /** 글자 크기 체계. letterSpacing 은 한글이 너무 벌어져 보이지 않게 살짝 좁힌다 */
 export const type = {
-  hero: { fontFamily: f.bold, fontSize: 64, lineHeight: 68, letterSpacing: -2.4 },
-  display: { fontFamily: f.bold, fontSize: 44, lineHeight: 52, letterSpacing: -1.4 },
+  hero: { fontFamily: f.bold, fontSize: 92, lineHeight: 100, letterSpacing: -4 },
+  display: { fontFamily: f.bold, fontSize: 38, lineHeight: 50, letterSpacing: -1.2 },
   title1: { fontFamily: f.bold, fontSize: 26, lineHeight: 35, letterSpacing: -0.7 },
   title2: { fontFamily: f.bold, fontSize: 20, lineHeight: 28, letterSpacing: -0.5 },
+  button: { fontFamily: f.semibold, fontSize: 18, lineHeight: 26, letterSpacing: -0.3 },
   title3: { fontFamily: f.semibold, fontSize: 17, lineHeight: 24, letterSpacing: -0.3 },
   body: { fontFamily: f.regular, fontSize: 16, lineHeight: 24, letterSpacing: -0.2 },
   bodyStrong: { fontFamily: f.semibold, fontSize: 16, lineHeight: 24, letterSpacing: -0.2 },
@@ -75,9 +57,7 @@ export const type = {
 
 export type TypeName = keyof typeof type;
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, page: 20 };
-
-export const r = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 };
+export const r = { sm: 10, md: 14 };
 
 /** 화면 최대 폭 (웹에서 넓은 화면일 때 가운데 정렬) */
 export const MAX_W = 480;

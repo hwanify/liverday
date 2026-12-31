@@ -66,7 +66,6 @@ describe('오늘의 손님', () => {
       expect(guestLine(g, 2)).toBe(g.lines[1]);
       expect(guestLine(g, 5)).toBe(g.lines[4]);
       expect(guestLine(g, 6)).toBe(g.lines[1]);
-      expect(g.ga.startsWith(g.name)).toBe(true);
       // 나중에 손님 책에서 다시 봐도 맞는 말
       expect(g.lines.join()).not.toContain('오늘');
     }

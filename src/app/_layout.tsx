@@ -42,6 +42,7 @@ export default function RootLayout() {
             <Stack.Screen name="onboarding" />
             <Stack.Screen name="habits/add" />
             <Stack.Screen name="habits/[id]" />
+            <Stack.Screen name="sos" />
             <Stack.Screen name="breathe" options={{ animation: 'fade' }} />
             <Stack.Screen name="data" />
             <Stack.Screen name="install" />

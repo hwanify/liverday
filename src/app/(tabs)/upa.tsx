@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { Redirect, router } from 'expo-router';
 import { ComponentRef, Fragment, useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { duration, wonShort } from '../../core/format';
 import type { HabitKind } from '../../core/habits';
 import { waitingGifts } from '../../core/garlic';
@@ -16,10 +16,9 @@ import { formatKorean, toKey } from '../../lib/date';
 import { useStore } from '../../state/Store';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
-import { Buddy, buddyOf } from '../../ui/buddy';
-import { Face } from '../../ui/Face';
+import { buddyOf } from '../../ui/buddy';
 import { T } from '../../ui/T';
-import { c, f, r } from '../../ui/tokens';
+import { c, f } from '../../ui/tokens';
 import { WornBuddy } from '../../ui/Wear';
 
 const dayOf = (at: string) => toKey(new Date(at));
@@ -47,6 +46,7 @@ export default function Upa() {
   const [left, setLeft] = useState<number | null>(null);
   const [fail, setFail] = useState<Why | null>(null);
   const [report, setReport] = useState<string | null>(null);
+  const short = useWindowDimensions().height < 640;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -179,7 +179,7 @@ export default function Upa() {
             ref={input}
             value={text}
             onChangeText={setText}
-            placeholder={smart ? '루파에게 무슨 말이든' : '루파에게 털어놓기'}
+            placeholder="루파에게 말하기"
             placeholderTextColor={c.ink3}
             style={s.input}
             maxLength={300}
@@ -202,39 +202,28 @@ export default function Upa() {
       }
     >
       <View style={s.head}>
-        <Face buddy={b} size={42} />
-        <View style={{ flex: 1 }}>
-          <T v="title3">루파</T>
-          <T v="caption" color={c.ink3}>
-            {!on
-              ? '적은 말은 이 폰에만 남아요'
-              : left === 0
-                ? '오늘 AI 대화를 다 썼어요'
-                : left !== null && left <= 10
-                  ? `AI가 답해요 · 오늘 ${left}번 남았어요`
-                  : 'AI가 답해요 · 틀릴 수 있어요'}
-          </T>
-        </View>
-        {ai.live && ai.ready ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={on ? 'AI 대화 설정' : 'AI 대화 켜기'}
-            onPress={() => router.push('/ai-chat')}
-            hitSlop={8}
-            style={({ pressed }) => [s.aiPill, { backgroundColor: on ? c.fill : b.tint }, pressed && { opacity: 0.7 }]}
-          >
-            {!on ? <Icon name="sparkle" size={15} color={b.ink} stroke={2} /> : null}
-            <T v="captionStrong" color={on ? c.ink2 : b.ink}>
-              {on ? 'AI 켜짐' : 'AI 대화'}
+        <T v="title1" style={{ flex: 1 }}>
+          루파
+        </T>
+        {log.length ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="대화 지우기" onPress={() => (setFail(null), clear())} hitSlop={8} style={s.headBtn}>
+            <T v="body" color={c.ink3}>
+              지우기
             </T>
           </Pressable>
         ) : null}
-        {log.length ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="대화 지우기" onPress={() => (setFail(null), clear())} hitSlop={8} style={s.clear}>
-            <Icon name="trash" size={20} color={c.ink3} />
+        {ai.live && ai.ready ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={on ? 'AI 대화 설정' : 'AI 대화 켜기'} onPress={() => router.push('/ai-chat')} hitSlop={8} style={s.headBtn}>
+            <T v="bodyStrong">{on ? 'AI 켜짐' : 'AI 대화'}</T>
           </Pressable>
         ) : null}
       </View>
+      {/* AI 가 답할 때는 늘 알린다. 아닐 때는 처음 한 번만 */}
+      {on || !log.length ? (
+        <T v="callout" color={c.ink3} style={{ paddingHorizontal: 24 }}>
+          {!on ? '적은 말은 이 폰에만 남아요.' : left === 0 ? '오늘 AI 대화를 다 썼어요.' : left !== null && left <= 10 ? `AI가 답해요. 오늘 ${left}번 남았어요.` : 'AI가 답해요. 틀릴 수 있어요.'}
+        </T>
+      ) : null}
 
       <ScrollView
         ref={scroll}
@@ -245,8 +234,8 @@ export default function Upa() {
         onContentSizeChange={() => log.length && scroll.current?.scrollToEnd({ animated: true })}
       >
         {ready && !log.length ? (
-          <View style={[s.hi, { backgroundColor: b.tint }]}>
-            <WornBuddy buddy={b} size={168} wear={worn} />
+          <View style={[s.hi, { minHeight: short ? 108 : 176 }]}>
+            <WornBuddy buddy={b} size={short ? 104 : 168} wear={worn} />
           </View>
         ) : null}
         {log.map((m, i) => {
@@ -255,12 +244,12 @@ export default function Upa() {
           return (
             <Fragment key={i}>
               {newDay ? <DayLine label={day === today ? '오늘' : formatKorean(day)} /> : null}
-              <Bubble buddy={b} role={m.role} text={m.text} quote={m.quote} first={m.role === 'assistant' && (newDay || log[i - 1]?.role !== 'assistant')} />
+              <Bubble role={m.role} text={m.text} quote={m.quote} />
               {m.crisis || m.node === 'call' ? <Phones kind={active.kind} /> : null}
               {m.ai && i === log.length - 1 ? (
                 <Pressable accessibilityRole="button" accessibilityLabel="이 답 신고하기" onPress={() => setReport(m.text)} hitSlop={10} style={s.aiFoot}>
                   <T v="caption" color={c.ink3}>
-                    AI가 만든 답 · <T v="captionStrong" color={c.ink3}>신고</T>
+                    AI가 만든 답이에요. <T v="captionStrong" color={c.ink3} style={{ textDecorationLine: 'underline' }}>신고</T>
                   </T>
                 </Pressable>
               ) : null}
@@ -270,10 +259,10 @@ export default function Upa() {
         {ready && fresh ? (
           <>
             {log.length ? <DayLine label="오늘" /> : null}
-            <Bubble buddy={b} role="assistant" text={hello} first />
+            <Bubble role="assistant" text={hello} />
           </>
         ) : null}
-        {busy ? <Typing buddy={b} /> : null}
+        {busy ? <Typing /> : null}
         {fail && !busy ? (
           <View style={s.fail} accessibilityLiveRegion="polite">
             <T v="calloutStrong" align="center">
@@ -289,7 +278,7 @@ export default function Upa() {
                 onPress={() => (fail === 'not_pro' ? router.push('/ai-chat') : answer(log))}
                 style={({ pressed }) => [s.again, pressed && { opacity: 0.7 }]}
               >
-                <T v="captionStrong" color={c.white}>
+                <T v="bodyStrong" style={{ textDecorationLine: 'underline' }}>
                   {fail === 'not_pro' ? '확인하러 가기' : '다시 보내기'}
                 </T>
               </Pressable>
@@ -299,16 +288,8 @@ export default function Upa() {
         {ready && !busy && choices.length ? (
           <View style={s.choices}>
             {choices.map((x) => (
-              <Pressable
-                key={x.label}
-                accessibilityRole="button"
-                onPress={() => pick(x)}
-                style={({ pressed }) => [s.choice, { borderColor: b.body }, x.act === 'breathe' && { backgroundColor: b.tint }, pressed && { backgroundColor: b.tint, opacity: 0.8 }]}
-              >
-                {x.act === 'breathe' ? <Icon name="wind" size={18} color={b.ink} stroke={2} /> : null}
-                <T v="calloutStrong" color={b.ink}>
-                  {x.label}
-                </T>
+              <Pressable key={x.label} accessibilityRole="button" onPress={() => pick(x)} style={({ pressed }) => [s.choice, pressed && { backgroundColor: c.fill }]}>
+                <T v="title3">{x.label}</T>
               </Pressable>
             ))}
           </View>
@@ -320,7 +301,7 @@ export default function Upa() {
 }
 
 /** 루파가 답을 생각하는 중: 점 세 개가 차례로 */
-function Typing({ buddy }: { buddy: Buddy }) {
+function Typing() {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1100, useNativeDriver: Platform.OS !== 'web' }));
@@ -328,18 +309,10 @@ function Typing({ buddy }: { buddy: Buddy }) {
     return () => loop.stop();
   }, [v]);
   return (
-    <View style={s.bubbleRow} accessible accessibilityLabel="루파가 답하는 중">
-      <View style={s.avatarSm}>
-        <Face buddy={buddy} size={30} />
-      </View>
-      <View style={[s.bubble, s.theirs, s.typing, { backgroundColor: buddy.tint }]}>
-        {[0, 1, 2].map((i) => (
-          <Animated.View
-            key={i}
-            style={[s.dot, { backgroundColor: buddy.deep, opacity: v.interpolate({ inputRange: [0, 0.15 + i * 0.2, 0.35 + i * 0.2, 1], outputRange: [0.3, 1, 0.3, 0.3] }) }]}
-          />
-        ))}
-      </View>
+    <View style={[s.bubble, s.theirs, s.typing]} accessible accessibilityLabel="루파가 답하는 중">
+      {[0, 1, 2].map((i) => (
+        <Animated.View key={i} style={[s.dot, { opacity: v.interpolate({ inputRange: [0, 0.15 + i * 0.2, 0.35 + i * 0.2, 1], outputRange: [0.25, 1, 0.25, 0.25] }) }]} />
+      ))}
     </View>
   );
 }
@@ -352,25 +325,22 @@ function DayLine({ label }: { label: string }) {
   );
 }
 
-function Bubble({ buddy, role, text, quote, first }: { buddy: Buddy; role: ChatMsg['role']; text: string; quote?: string; first?: boolean }) {
+function Bubble({ role, text, quote }: { role: ChatMsg['role']; text: string; quote?: string }) {
   const me = role === 'user';
   return (
-    <View style={[s.bubbleRow, me && { justifyContent: 'flex-end' }]}>
-      {!me ? <View style={s.avatarSm}>{first ? <Face buddy={buddy} size={30} /> : null}</View> : null}
-      <View style={{ maxWidth: '78%', gap: 6 }}>
-        <View style={[s.bubble, me ? s.mine : [s.theirs, { backgroundColor: buddy.tint }]]}>
-          <T v="body" color={me ? c.white : c.ink}>
-            {text}
-          </T>
-        </View>
-        {quote ? <Quote buddy={buddy} text={quote} /> : null}
+    <View style={{ maxWidth: '84%', gap: 6, alignSelf: me ? 'flex-end' : 'flex-start' }}>
+      <View style={[s.bubble, me ? s.mine : s.theirs]}>
+        <T v="body" color={me ? c.white : c.ink}>
+          {text}
+        </T>
       </View>
+      {quote ? <Quote text={quote} /> : null}
     </View>
   );
 }
 
 /** 그대로 쓰는 말. 누르면 복사 */
-function Quote({ buddy, text }: { buddy: Buddy; text: string }) {
+function Quote({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <Pressable
@@ -381,11 +351,11 @@ function Quote({ buddy, text }: { buddy: Buddy; text: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      style={({ pressed }) => [s.quote, { borderColor: buddy.body }, pressed && { backgroundColor: c.fill }]}
+      style={({ pressed }) => [s.bubble, s.theirs, pressed && { opacity: 0.7 }]}
     >
       <T v="bodyStrong">“{text}”</T>
-      <T v="captionStrong" color={buddy.ink} style={{ marginTop: 6 }}>
-        {copied ? '복사했어요' : '눌러서 복사'}
+      <T v="callout" color={c.ink3} style={{ marginTop: 2, textDecorationLine: copied ? 'none' : 'underline' }}>
+        {copied ? '복사했어요' : '복사하기'}
       </T>
     </Pressable>
   );
@@ -398,15 +368,14 @@ function Phones({ kind }: { kind: HabitKind }) {
     ...(kind === 'smoking' ? ([['금연상담전화', '1544-9030', '']] as [string, string, string][]) : []),
   ];
   return (
-    <View style={s.crisis}>
-      <T v="calloutStrong">지금 바로 이야기할 수 있는 곳</T>
+    <View style={s.phones}>
       {lines.map(([name, tel, when]) => (
-        <Pressable key={tel} accessibilityRole="button" accessibilityLabel={`${name} ${tel} 전화`} onPress={() => Linking.openURL(`tel:${tel}`)} style={s.call}>
-          <Icon name="phone" size={18} color={c.brandInk} />
-          <T v="calloutStrong" color={c.brandInk} style={{ flex: 1 }}>
+        <Pressable key={tel} accessibilityRole="button" accessibilityLabel={`${name} ${tel} 전화`} onPress={() => Linking.openURL(`tel:${tel}`)} style={({ pressed }) => [s.call, pressed && { opacity: 0.6 }]}>
+          <Icon name="phone" size={18} color={c.ink} stroke={2} />
+          <T v="bodyStrong" style={{ flex: 1 }}>
             {name} {tel}
           </T>
-          <T v="caption" color={c.ink3}>
+          <T v="callout" color={c.ink3}>
             {when}
           </T>
         </Pressable>
@@ -416,19 +385,16 @@ function Phones({ kind }: { kind: HabitKind }) {
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
-  clear: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  list: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 10 },
-  // 연한 바탕 위에: 흰 꽃·흰 모자가 흰 화면에 묻히지 않게
-  hi: { alignItems: 'center', borderRadius: r.xl, paddingTop: 18, paddingBottom: 6, marginBottom: 6 },
-  bubbleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  avatarSm: { width: 30, height: 30 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: 24, paddingTop: 18 },
+  headBtn: { height: 37, justifyContent: 'center' },
+  list: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16, gap: 8, flexGrow: 1 },
+  hi: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  phones: { alignSelf: 'stretch' },
   bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
-  theirs: { borderTopLeftRadius: 6 },
-  mine: { backgroundColor: c.brand, borderTopRightRadius: 6 },
-  quote: { borderWidth: 1.5, borderRadius: 18, backgroundColor: c.white, paddingHorizontal: 14, paddingVertical: 12 },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, paddingLeft: 38 },
-  choice: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 15, height: 42, borderRadius: r.pill, borderWidth: 1.5, backgroundColor: c.bg },
+  theirs: { alignSelf: 'flex-start', backgroundColor: c.fill, borderBottomLeftRadius: 5 },
+  mine: { backgroundColor: c.ink, borderBottomRightRadius: 5 },
+  choices: { marginTop: 10, marginHorizontal: -24 },
+  choice: { height: 52, justifyContent: 'center', marginHorizontal: 24, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#D4D4DB' },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   input: {
     flex: 1,
@@ -447,12 +413,10 @@ const s = StyleSheet.create({
     fieldSizing: 'content',
   } as object,
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' },
-  aiPill: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 34, paddingHorizontal: 12, borderRadius: r.pill },
-  aiFoot: { alignSelf: 'flex-start', marginLeft: 52, marginTop: -4 },
+  aiFoot: { alignSelf: 'flex-start', marginLeft: 4 },
   typing: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 44, paddingHorizontal: 16 },
-  dot: { width: 7, height: 7, borderRadius: 4 },
-  fail: { alignItems: 'center', backgroundColor: c.band, borderRadius: r.lg, padding: 14, marginTop: 4 },
-  again: { marginTop: 10, height: 34, justifyContent: 'center', paddingHorizontal: 16, borderRadius: r.pill, backgroundColor: c.brand },
-  crisis: { marginLeft: 38, borderRadius: r.lg, backgroundColor: c.brandSoft, padding: 14, gap: 8 },
-  call: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.white, borderRadius: r.md, paddingHorizontal: 12, paddingVertical: 12 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: c.ink },
+  fail: { alignItems: 'center', paddingVertical: 14 },
+  again: { marginTop: 6, height: 44, justifyContent: 'center' },
+  call: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DCDCE2' },
 });

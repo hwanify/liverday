@@ -5,18 +5,18 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HabitSetup } from '../features/habits/HabitSetup';
 import { usePro } from '../features/pro/ProProvider';
 import { useStore } from '../state/Store';
-import { BUDDY, MAIN, WATER } from '../ui/buddy';
+import { BUDDY, MAIN } from '../ui/buddy';
 import { Btn } from '../ui/Button';
 import { Bob, Pond } from '../ui/Pond';
 import { T } from '../ui/T';
-import { c, MAX_W } from '../ui/tokens';
+import { c, MAX_W, water } from '../ui/tokens';
 
 /** 가운데 앞에 메인(초록)을 크게, 친구 셋은 작게 뒤와 옆에. feet: 바닥에서 띄우는 높이(그림 높이의 비율) */
 const GROUP = [
-  { b: BUDDY.lavender, x: 0.19, k: 0.33, feet: 0.4, delay: 300 },
-  { b: BUDDY.gold, x: 0.8, k: 0.33, feet: 0.42, delay: 900 },
-  { b: BUDDY.pink, x: 0.83, k: 0.31, feet: 0.05, delay: 1200 },
-  { b: MAIN, x: 0.43, k: 0.64, feet: 0.05, delay: 0 },
+  { b: BUDDY.lavender, x: 0.2, k: 0.36, feet: 0.46, delay: 300 },
+  { b: BUDDY.gold, x: 0.79, k: 0.36, feet: 0.5, delay: 900 },
+  { b: BUDDY.pink, x: 0.83, k: 0.32, feet: 0.05, delay: 1200 },
+  { b: MAIN, x: 0.42, k: 0.7, feet: 0.05, delay: 0 },
 ];
 /** 작은 폰: 겹치지 않게 넷이 한 줄로, 메인만 크게 */
 const GROUP_LOW = [
@@ -73,34 +73,20 @@ export default function Onboarding() {
   }
 
   const width = Math.min(winW, MAX_W);
-  const cardW = width - 32;
-  // 남는 높이를 그림이 채운다 (아래 글·버튼 자리 216)
-  const cardH = Math.round(Math.max(cardW * 0.9, Math.min(cardW * 1.4, winH - insets.top - insets.bottom - 216)));
+  // 제목(위)과 버튼(아래)을 뺀 만큼을 수조가 채운다
+  const H = Math.round(Math.max(width * 0.8, Math.min(width * 1.45, winH - insets.top - insets.bottom - 286)));
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom', 'left', 'right']}>
-      <View style={{ flex: 1, alignItems: 'center' }}>
-        <View style={{ width, paddingHorizontal: 16, paddingTop: 8 }}>
-          <Pond buddy={WATER} width={cardW} height={cardH} figure={<Group w={cardW} h={cardH} />}>
-            <View style={s.title}>
-              <T v="captionStrong" color="#4A6FB5">
-                루파 친구들과 함께
-              </T>
-              <T v="title1" align="center" style={{ fontSize: 30, lineHeight: 40, marginTop: 6 }}>
-                100일, 루파랑{'\n'}같이 참아요
-              </T>
-            </View>
-          </Pond>
+      <View style={{ flex: 1, width, alignSelf: 'center' }}>
+        <View style={s.title}>
+          <T v="display">100일,{'\n'}루파랑 같이 참아요</T>
         </View>
-        <View style={[s.body, { width }]}>
-          <T v="body" color={c.ink2} align="center">
-            술 · 담배 · 야식 · 숏폼, 끊고 싶은 걸 고르면{'\n'}습관마다 루파 한 마리가 같이 버텨 줘요.
-          </T>
-        </View>
+        <Pond buddy={MAIN} width={width} height={H} figure={<Group w={width} h={H} />} />
       </View>
       <View style={[s.bottom, { width, alignSelf: 'center' }]}>
         <Btn title="시작하기" onPress={() => setStarted(true)} />
-        <T v="caption" color={c.ink3} align="center" style={{ marginTop: 12 }}>
-          가입 없이 바로 · 기록은 이 폰에만 저장돼요
+        <T v="callout" color={c.ink3} align="center" style={{ marginTop: 10 }}>
+          가입 없이 바로 써요
         </T>
       </View>
     </SafeAreaView>
@@ -108,8 +94,7 @@ export default function Onboarding() {
 }
 
 const s = StyleSheet.create({
-  shadow: { position: 'absolute', bottom: -3, height: 9, borderRadius: 5, backgroundColor: 'rgba(0, 0, 0, 0.06)' },
-  title: { position: 'absolute', top: 30, left: 0, right: 0, alignItems: 'center' },
-  body: { paddingHorizontal: 28, paddingTop: 22 },
-  bottom: { paddingHorizontal: 20, paddingBottom: 12 },
+  shadow: { position: 'absolute', bottom: -2, height: 9, borderRadius: '50%', backgroundColor: water.day.shade },
+  title: { paddingHorizontal: 24, paddingTop: 26, paddingBottom: 18 },
+  bottom: { paddingHorizontal: 24, paddingBottom: 12 },
 });

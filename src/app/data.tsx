@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { Data } from '../core/model';
 import { fromBackup, toBackup } from '../core/storage';
 import { canPickBackup, pickBackupText, saveBackupFile } from '../lib/backupFile';
@@ -10,15 +10,14 @@ import { Btn } from '../ui/Button';
 import { Page } from '../ui/Page';
 import { Sheet } from '../ui/Sheet';
 import { T } from '../ui/T';
-import { c, r } from '../ui/tokens';
+import { c } from '../ui/tokens';
 
 /** 기록 관리: 백업 저장/불러오기, 전체 지우기 (확인은 화면 안 시트로, 웹에서도 동작) */
 export default function DataScreen() {
-  const { data, stats, replaceAll, resetAll } = useStore();
+  const { data, replaceAll, resetAll } = useStore();
   const [msg, setMsg] = useState<string | null>(null);
   const [incoming, setIncoming] = useState<Data | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const garlic = data.habits.reduce((n, h) => n + (stats[h.id]?.garlic ?? 0), 0);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/me'));
 
   async function save() {
@@ -45,35 +44,24 @@ export default function DataScreen() {
   }
 
   return (
-    <Page onBack={back} title="백업 · 불러오기" bg={c.band}>
-      <View style={[s.card, { backgroundColor: c.brandSoft }]}>
-        <T v="title3" color={c.brandInk}>
-          기록은 이 폰에만 있어요
+    <Page onBack={back}>
+      <View style={s.pad}>
+        <T v="title1">백업</T>
+        <T v="body" color={c.ink2} style={{ marginTop: 6 }}>
+          기록은 이 폰에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 파일로 저장해 두세요.
         </T>
-        <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-          서버로 보내지 않고 회원가입도 없어요. 대신 브라우저 데이터를 지우거나 폰을 바꾸면 기록도 사라져요. 가끔 백업 파일로 저장해 두세요.
-        </T>
-      </View>
-
-      <View style={s.card}>
-        <T v="title3">
-          습관 {data.habits.length}개 · 참은 날 {garlic}일
-        </T>
-        <Btn title="백업 파일로 저장" kind="dark" onPress={save} style={{ marginTop: 16 }} />
-        {canPickBackup ? <Btn title="백업 불러오기" kind="secondary" onPress={pick} style={{ marginTop: 8 }} /> : null}
+        <Btn title="파일로 저장" onPress={save} style={{ marginTop: 26 }} />
+        {canPickBackup ? <Btn title="파일에서 불러오기" kind="secondary" onPress={pick} style={{ marginTop: 8 }} /> : null}
         {msg ? (
-          <T v="calloutStrong" color={c.brandInk} style={{ marginTop: 12 }}>
+          <T v="body" style={{ marginTop: 16 }}>
             {msg}
           </T>
         ) : null}
-      </View>
-
-      <View style={s.card}>
-        <T v="title3">처음부터 다시</T>
-        <T v="callout" color={c.ink2} style={{ marginTop: 4 }}>
-          습관과 기록을 모두 지우고 첫 화면으로 돌아가요.
-        </T>
-        <Btn title="모든 기록 지우기" kind="secondary" onPress={() => setConfirmReset(true)} style={{ marginTop: 14 }} />
+        <Pressable accessibilityRole="button" onPress={() => setConfirmReset(true)} style={s.reset}>
+          <T v="body" color={c.ink2} style={{ textDecorationLine: 'underline' }}>
+            모든 기록 지우고 처음부터
+          </T>
+        </Pressable>
       </View>
 
       <Sheet open={!!incoming} onClose={() => setIncoming(null)}>
@@ -99,7 +87,7 @@ export default function DataScreen() {
       <Sheet open={confirmReset} onClose={() => setConfirmReset(false)}>
         <T v="title2">정말 다 지울까요?</T>
         <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-          지운 기록은 되돌릴 수 없어요. 먼저 백업 파일로 저장해 두는 걸 추천해요.
+          지운 기록은 되돌릴 수 없어요.
         </T>
         <View style={s.row}>
           <Btn title="취소" kind="secondary" onPress={() => setConfirmReset(false)} style={{ flex: 1 }} />
@@ -120,6 +108,7 @@ export default function DataScreen() {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: c.bg, borderRadius: r.lg, marginHorizontal: 16, marginTop: 12, padding: 20 },
+  pad: { paddingHorizontal: 24 },
+  reset: { marginTop: 40, height: 48, justifyContent: 'center', alignSelf: 'center' },
   row: { flexDirection: 'row', gap: 8, marginTop: 22 },
 });

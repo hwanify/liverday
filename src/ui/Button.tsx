@@ -6,7 +6,7 @@ import { c, r } from './tokens';
 type Kind = 'primary' | 'secondary' | 'dark' | 'text';
 type Size = 'lg' | 'md' | 'sm';
 
-const H: Record<Size, number> = { lg: 56, md: 48, sm: 36 };
+const H: Record<Size, number> = { lg: 58, md: 48, sm: 36 };
 
 /** 버튼: primary(먹색) · secondary(회색) · dark(검정) · text(글자만) */
 export function Btn({
@@ -55,7 +55,7 @@ export function Btn({
       ) : (
         <View style={s.row}>
           {left}
-          <T v={size === 'sm' ? 'captionStrong' : size === 'md' ? 'calloutStrong' : 'title3'} color={fg}>
+          <T v={size === 'sm' ? 'captionStrong' : size === 'md' ? 'calloutStrong' : 'button'} color={fg}>
             {title}
           </T>
         </View>

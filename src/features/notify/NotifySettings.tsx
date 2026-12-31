@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { T } from '../../ui/T';
-import { c, r } from '../../ui/tokens';
+import { c } from '../../ui/tokens';
 import { disableNotify, enableNotify, notifySupported, openNotifySettings } from './notify';
 import { NotifyKey } from './plan';
 import { setPref, useNotifyPrefs } from './prefs';
 
 const ROWS: { key: NotifyKey; title: string; sub: string }[] = [
-  { key: 'evening', title: '저녁 기록 알림', sub: '밤 9시 · 오늘 다 기록했으면 안 울려요' },
-  { key: 'friday', title: '금요일 응원', sub: '금요일 오후 5시 반 · 주말 전에 한마디' },
+  { key: 'evening', title: '저녁 알림', sub: '밤 9시, 아직 안 적은 날만' },
+  { key: 'friday', title: '금요일 알림', sub: '오후 5시 반, 주말 앞두고 한마디' },
 ];
 
 /** 나 탭 '알림' 묶음. 웹에선 예약 알림이 없어서 숨긴다 */
@@ -33,15 +33,11 @@ export function NotifySettings() {
   }
 
   return (
-    <View style={{ marginTop: 20 }}>
-      <T v="captionStrong" color={c.ink3} style={{ marginLeft: 28, marginBottom: 8 }}>
-        알림
-      </T>
-      <View style={s.card}>
+    <View>
         {ROWS.map((row) => (
           <View key={row.key} style={s.row}>
             <View style={{ flex: 1 }}>
-              <T v="bodyStrong">{row.title}</T>
+              <T v="title3">{row.title}</T>
               <T v="caption" color={c.ink3} style={{ marginTop: 1 }}>
                 {row.sub}
               </T>
@@ -56,7 +52,6 @@ export function NotifySettings() {
             />
           </View>
         ))}
-      </View>
       {msg ? (
         <View style={s.msg}>
           <T v="caption" color={c.ink2} style={{ flex: 1 }}>
@@ -64,7 +59,7 @@ export function NotifySettings() {
           </T>
           {msg.settings ? (
             <Pressable accessibilityRole="button" onPress={openNotifySettings} hitSlop={8}>
-              <T v="captionStrong" color={c.brandInk}>
+              <T v="captionStrong" style={{ textDecorationLine: 'underline' }}>
                 설정 열기
               </T>
             </Pressable>
@@ -76,7 +71,6 @@ export function NotifySettings() {
 }
 
 const s = StyleSheet.create({
-  card: { marginHorizontal: 16, borderRadius: r.lg, backgroundColor: c.bg, paddingVertical: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 20, paddingVertical: 10 },
-  msg: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, marginHorizontal: 28 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 24, paddingVertical: 10 },
+  msg: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, marginHorizontal: 24 },
 });

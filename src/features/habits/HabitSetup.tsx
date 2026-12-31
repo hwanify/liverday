@@ -1,30 +1,27 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { duration, won } from '../../core/format';
+import { duration, wonSay } from '../../core/format';
 import { BuddyId, pickBuddies } from '../../core/buddy';
 import { CUSTOM_PRESET, FREE_HABITS, HabitKind, NAME_MAX, presetOf, PRESETS } from '../../core/habits';
 import { addDays, todayKey } from '../../lib/date';
 import type { NewHabit } from '../../state/Store';
 import { Btn } from '../../ui/Button';
-import { Icon } from '../../ui/Icon';
+import { BUDDY, Buddy, MAIN } from '../../ui/buddy';
 import { Page } from '../../ui/Page';
-import { BUDDY, Buddy, MAIN, WATER } from '../../ui/buddy';
-import { Face } from '../../ui/Face';
+import { Pick } from '../../ui/Pick';
 import { T } from '../../ui/T';
-import { TankGlyph } from '../../ui/Tank';
-import { c, f, r } from '../../ui/tokens';
+import { c, f } from '../../ui/tokens';
 import { usePro } from '../pro/ProProvider';
 import { AmountField } from './AmountField';
-import { HabitTile } from './HabitTile';
 
 type Draft = { kind: HabitKind; name: string; perDay: number; minutes: number };
 
 const STARTS = [
-  { label: '오늘부터', sub: '오늘이 1일째가 돼요', days: 0 },
-  { label: '어제부터', sub: '1일부터 시작해요', days: -1 },
-  { label: '일주일 전부터', sub: '7일부터 시작해요', days: -7 },
-  { label: '한 달 전부터', sub: '30일부터 시작해요', days: -30 },
+  { label: '오늘부터', days: 0 },
+  { label: '어제부터', days: -1 },
+  { label: '일주일 전부터', days: -7 },
+  { label: '한 달 전부터', days: -30 },
 ];
 
 /**
@@ -113,51 +110,50 @@ export function HabitSetup({
     return (
       <Page
         onBack={onBackFirst ? back : undefined}
-        bottom={<Btn title={picked.length ? `다음 · ${picked.length}개` : '다음'} disabled={!pickValid} onPress={() => setStep(1)} />}
+        bottom={<Btn title="다음" disabled={!pickValid} onPress={() => setStep(1)} />}
       >
         {progress}
         <View style={s.pad}>
           <T v="title1">무엇을 참아 볼까요?</T>
-          <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-            {isPro ? '고를 때마다 루파 한 마리가 같이해요.' : `고를 때마다 루파 한 마리가 같이해요. 무료는 ${FREE_HABITS}개까지예요.`}
-          </T>
-          <View style={s.grid}>
-            {[...PRESETS, CUSTOM_PRESET].map((p) => (
-              <HabitTile
-                key={p.kind}
-                kind={p.kind}
-                name={p.kind === 'custom' ? '직접 만들기' : p.name}
-                hint={p.hint}
-                on={picked.includes(p.kind)}
-                buddy={picked.includes(p.kind) ? buddyFor(p.kind) : undefined}
-                locked={p.kind !== 'custom' && existing.includes(p.kind)}
-                onPress={() => toggle(p.kind)}
-              />
-            ))}
+          <View style={{ marginTop: 14 }}>
+            {[...PRESETS, CUSTOM_PRESET].map((p) => {
+              const on = picked.includes(p.kind);
+              const name = p.kind === 'custom' ? '직접 적기' : p.name;
+              return (
+                <Pick
+                  key={p.kind}
+                  many
+                  title={name}
+                  label={on ? `${name}, ${buddyFor(p.kind).name}와 함께` : undefined}
+                  note={p.kind !== 'custom' && existing.includes(p.kind) ? '하고 있어요' : undefined}
+                  locked={p.kind !== 'custom' && existing.includes(p.kind)}
+                  on={on}
+                  // 고르면 같이 할 루파가 나타난다
+                  art={<Image source={buddyFor(p.kind).hello} style={s.buddy} accessibilityIgnoresInvertColors />}
+                  onPress={() => toggle(p.kind)}
+                />
+              );
+            })}
           </View>
           {picked.includes('custom') ? (
-            <View style={s.customBox}>
-              <T v="captionStrong" color={c.ink2}>
-                참고 싶은 것의 이름
-              </T>
-              <TextInput
-                value={customName}
-                onChangeText={(t) => setCustomName(t.slice(0, NAME_MAX))}
-                placeholder="예: 커피, 군것질, 늦잠"
-                placeholderTextColor={c.mute}
-                style={s.nameInput}
-                accessibilityLabel="직접 만들 습관 이름"
-                autoFocus
-              />
-            </View>
+            <TextInput
+              value={customName}
+              onChangeText={(t) => setCustomName(t.slice(0, NAME_MAX))}
+              placeholder="예: 커피, 늦잠"
+              placeholderTextColor={c.mute}
+              style={s.nameInput}
+              accessibilityLabel="직접 만들 습관 이름"
+              autoFocus
+            />
           ) : null}
           {limitHit ? (
             <Pressable accessibilityRole="button" onPress={() => router.push('/paywall?from=habits')} style={s.limit}>
-              <Icon name="lock" size={18} color={c.goldInk} />
-              <T v="calloutStrong" color={c.goldInk} style={{ flex: 1 }}>
-                무료는 {FREE_HABITS}개까지예요. Pro면 몇 개든 함께해요
+              <T v="body">
+                무료는 {FREE_HABITS}개까지예요.{' '}
+                <T v="bodyStrong" style={{ textDecorationLine: 'underline' }}>
+                  Pro 알아보기
+                </T>
               </T>
-              <Icon name="chevronRight" size={18} color={c.goldInk} />
             </Pressable>
           ) : null}
         </View>
@@ -171,21 +167,19 @@ export function HabitSetup({
         {progress}
         <View style={s.pad}>
           <T v="title1">하루에 얼마나 썼어요?</T>
-          <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-            참은 날마다 이만큼 아낀 걸로 쌓아 드려요.{'\n'}대충 적어도 괜찮아요. 나중에 바꿀 수 있어요.
+          <T v="body" color={c.ink2} style={{ marginTop: 4 }}>
+            참은 날마다 이만큼 아낀 걸로 셀게요. 대충 적어도 돼요.
           </T>
-          <View style={{ gap: 12, marginTop: 24 }}>
+          <View style={{ gap: 30, marginTop: 34 }}>
             {list.map((d) => {
               const unit = d.minutes > 0 && d.perDay === 0 ? 'time' : 'money';
               return (
                 <AmountField
                   key={d.kind}
-                  kind={d.kind}
-                  name={d.name || '직접 만들기'}
+                  name={d.name}
                   unit={unit}
                   value={unit === 'time' ? d.minutes : d.perDay}
                   onChange={(n) => setDraft(d.kind, unit === 'time' ? { minutes: n } : { perDay: n })}
-                  buddy={buddyFor(d.kind)}
                 />
               );
             })}
@@ -205,130 +199,61 @@ export function HabitSetup({
         {progress}
         <View style={s.pad}>
           <T v="title1">언제부터 셀까요?</T>
-          <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-            이미 참고 있었다면 그날부터 셀 수 있어요.
-          </T>
-          <View style={{ gap: 10, marginTop: 24 }} accessibilityRole="radiogroup">
-            {STARTS.map((o) => {
-              const on = o.days === startDays;
-              return (
-                <Pressable
-                  key={o.days}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: on }}
-                  onPress={() => setStartDays(o.days)}
-                  style={[s.option, on && s.optionOn]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <T v="bodyStrong">{o.label}</T>
-                    <T v="caption" color={c.ink3} style={{ marginTop: 1 }}>
-                      {o.sub}
-                    </T>
-                  </View>
-                  <View style={[s.radio, on && s.radioOn]}>{on ? <View style={s.radioDot} /> : null}</View>
-                </Pressable>
-              );
-            })}
+          <View style={{ marginTop: 14 }} accessibilityRole="radiogroup">
+            {STARTS.map((o) => (
+              <Pick key={o.days} title={o.label} on={o.days === startDays} onPress={() => setStartDays(o.days)} />
+            ))}
           </View>
         </View>
       </Page>
     );
   }
 
-  // 100일 계획
+  // 100일 뒤
+  const gain = [per100 > 0 ? wonSay(per100) : '', min100 > 0 ? duration(min100) : ''].filter(Boolean).join('과 ');
   return (
-    <Page onBack={back} bottom={<Btn title="좋아요, 시작할게요" busy={saving} onPress={finish} />}>
+    <Page onBack={back} scroll={false} bottom={<Btn title="시작하기" busy={saving} onPress={finish} />}>
       {progress}
-      <View style={[s.pad, { alignItems: 'center' }]}>
-        <PlanArt list={picked.map(buddyFor)} />
-        <T v="title3" color={c.ink2} align="center" style={{ marginTop: 12 }}>
-          {list.map((d) => d.name).join(' · ')}, 100일 참으면
+      <View style={s.plan}>
+        <Crew list={picked.map(buddyFor)} />
+        <T v="title1" align="center" style={{ marginTop: 20 }}>
+          {gain ? `100일을 참으면\n${gain}을 아껴요` : '이제 100일을 세어 볼게요'}
         </T>
-        <T v="display" align="center" style={{ marginTop: 6, fontVariant: ['tabular-nums'] }}>
-          {per100 > 0 ? won(per100) : min100 > 0 ? duration(min100) : '100일'}
+        <T v="body" color={c.ink2} align="center" style={{ marginTop: 10 }}>
+          못 참은 날이 있어도{'\n'}참은 날은 그대로 남아요.
         </T>
-        {per100 > 0 && min100 > 0 ? (
-          <T v="title2" align="center" color={c.ink2} style={{ marginTop: 2 }}>
-            + {duration(min100)}
-          </T>
-        ) : null}
-        <T v="title3" color={c.ink2} align="center" style={{ marginTop: 6 }}>
-          {per100 > 0 || min100 > 0 ? '아낄 수 있어요' : '루파랑 같이해요'}
-        </T>
-        <View style={s.planBox}>
-          {[
-            ['참은 날마다', '하루씩 쌓여요'],
-            ['했어도 괜찮아요', '참은 날은 그대로예요'],
-            ['1·3·7·14·30·50·100일', '깜짝 선물이 와요'],
-            ['100일을 채우면', '졸업!'],
-          ].map(([a, b], i) => (
-            <View key={a} style={s.planRow}>
-              {i === 2 ? <TankGlyph id="gift" size={16} color={buddyFor(picked[0]).ink} /> : <View style={[s.planDot, { backgroundColor: buddyFor(picked[0]).deep }]} />}
-              <T v="calloutStrong">{a}</T>
-              <T v="callout" color={c.ink2} style={{ flex: 1 }}>
-                {b}
-              </T>
-            </View>
-          ))}
-        </View>
       </View>
     </Page>
   );
 }
 
 const s = StyleSheet.create({
-  pad: { paddingHorizontal: 20, paddingTop: 20 },
-  progress: { height: 3, backgroundColor: c.fill, marginHorizontal: 20, borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: 3, backgroundColor: c.brand, borderRadius: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 24 },
-  customBox: { marginTop: 14, borderRadius: r.lg, backgroundColor: c.band, padding: 16 },
+  pad: { paddingHorizontal: 24, paddingTop: 22 },
+  progress: { height: 3, backgroundColor: c.fill, marginHorizontal: 24 },
+  progressFill: { height: 3, backgroundColor: c.ink },
+  buddy: { width: 48, height: 48, marginRight: -8 },
   nameInput: {
-    fontFamily: f.semibold,
-    fontSize: 18,
+    fontFamily: f.bold,
+    fontSize: 20,
     color: c.ink,
     borderBottomWidth: 1.5,
-    borderBottomColor: c.brand,
-    paddingVertical: 8,
-    marginTop: 6,
+    borderBottomColor: c.ink,
+    height: 56,
+    marginTop: 10,
     outlineStyle: 'none',
   } as object,
-  limit: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, padding: 14, borderRadius: r.md, backgroundColor: c.goldSoft },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: r.lg, borderWidth: 1.5, borderColor: c.line, paddingHorizontal: 18, paddingVertical: 16 },
-  optionOn: { borderColor: c.ink, backgroundColor: c.bg },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: c.mute, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { borderColor: c.brand },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.brand },
-  planArt: { width: 176, height: 176, borderRadius: 88, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  planRowArt: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', alignSelf: 'stretch', borderRadius: 28, paddingTop: 18, paddingBottom: 10, marginTop: 8 },
-  planBox: { alignSelf: 'stretch', marginTop: 28, borderRadius: r.lg, backgroundColor: c.band, padding: 18, gap: 12 },
-  planRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 22 },
-  planDot: { width: 10, height: 10, borderRadius: 5, marginHorizontal: 3 },
+  limit: { paddingVertical: 16 },
+  plan: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingBottom: 40 },
 });
 
-/** 100일 계획 화면 위쪽: 고른 습관의 루파들 (넷까지 그림, 더 있으면 얼굴) */
-function PlanArt({ list }: { list: Buddy[] }) {
-  if (list.length <= 1) {
-    const b = list[0] ?? MAIN;
-    return (
-      <View style={[s.planArt, { backgroundColor: b.tint }]}>
-        <Image source={b.pose} style={{ width: 150, height: 150 }} accessibilityIgnoresInvertColors />
-      </View>
-    );
-  }
-  if (list.length <= 4) {
-    const size = list.length === 2 ? 132 : list.length === 3 ? 108 : 92;
-    return (
-      <View style={[s.planRowArt, { backgroundColor: WATER.tint }]}>
-        {list.map((b, i) => (
-          <Image key={i} source={b.hello} style={{ width: size, height: size, marginLeft: i ? -size * 0.18 : 0 }} accessibilityIgnoresInvertColors />
-        ))}
-      </View>
-    );
-  }
+/** 고른 습관의 루파들 (넷까지) */
+function Crew({ list }: { list: Buddy[] }) {
+  const few = list.slice(0, 4);
+  const size = [0, 200, 150, 124, 106][few.length] ?? 200;
   return (
-    <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-      {list.map((b, i) => (
-        <Face key={i} buddy={b} size={48} />
+    <View style={{ flexDirection: 'row' }}>
+      {few.map((b, i) => (
+        <Image key={i} source={few.length === 1 ? b.pose : b.hello} style={{ width: size, height: size, marginLeft: i ? -size * 0.18 : 0 }} accessibilityIgnoresInvertColors />
       ))}
     </View>
   );

@@ -5,7 +5,7 @@ import { TankGift, tankAt, TankId } from '../core/tank';
 import type { Buddy } from './buddy';
 import { mix, Phase } from './Pond';
 import { T } from './T';
-import { night as N } from './tokens';
+import { water } from './tokens';
 
 const native = Platform.OS !== 'web';
 
@@ -15,7 +15,7 @@ const native = Platform.OS !== 'web';
  */
 type Pal = ReturnType<typeof palette>;
 function palette(b: Buddy, dark: boolean) {
-  const t = (col: string, k = 0.42) => (dark ? mix(col, N.bottom, k) : col);
+  const t = (col: string, k = 0.42) => (dark ? mix(col, water.night.water, k) : col);
   const rock = mix(b.tint, '#8E8AA4', 0.46);
   return {
     rock: t(rock),
@@ -341,7 +341,7 @@ function ItemArt({ id, p }: { id: TankId; p: Pal }) {
     case 'flowers': {
       const spots: [number, number, string][] = [
         [-28, -5, '#FF9EB5'],
-        [-14, -10, '#FFFFFF'],
+        [-14, -10, '#A9D3F5'],
         [0, -12.5, '#FFD84D'],
         [14, -10, '#C9B3F2'],
         [28, -5, '#FF9EB5'],
@@ -862,266 +862,6 @@ export function GiftBubble({ size, color, dark = false, count, onPress }: { size
         ) : null}
       </Pressable>
     </Animated.View>
-  );
-}
-
-/** 칸·알약에 쓰는 한 가지 색 그림 (24×24). cut 은 바탕색: 무늬를 파낼 때. gift 는 아직 모르는 선물 */
-export function TankGlyph({ id, size = 20, color, cut }: { id: TankId | 'gift'; size?: number; color: string; cut?: string }) {
-  const sw = 1.5;
-  let body: React.ReactNode;
-  switch (id) {
-    case 'gift':
-      body = (
-        <>
-          <Rect x={4.5} y={11} width={15} height={9.5} rx={2} fill={color} />
-          <Rect x={3} y={7.5} width={18} height={4.5} rx={1.6} fill={color} />
-          <Path d="M12 7.5C10 3.5 6.5 3.5 6.8 5.6C7 7 9.5 7.5 12 7.5C14.5 7.5 17 7 17.2 5.6C17.5 3.5 14 3.5 12 7.5Z" fill={color} />
-          {cut ? <Path d="M12 8V20.5M4.5 12H19.5" stroke={cut} strokeWidth={sw} /> : null}
-        </>
-      );
-      break;
-    case 'pebble':
-      body = (
-        <>
-          <Ellipse cx={9.5} cy={14.5} rx={6.5} ry={4.6} fill={color} />
-          <Ellipse cx={17} cy={16.2} rx={4.4} ry={3.2} fill={color} />
-          <Ellipse cx={13} cy={8.6} rx={3.2} ry={2.4} fill={color} />
-        </>
-      );
-      break;
-    case 'bubbler':
-      body = (
-        <>
-          <Rect x={6} y={14} width={12} height={6.5} rx={3.2} fill={color} />
-          <Circle cx={12} cy={9.6} r={2.1} fill={color} />
-          <Circle cx={14.6} cy={4.8} r={1.5} fill={color} />
-        </>
-      );
-      break;
-    case 'shell':
-      body = (
-        <>
-          <Path d="M4.5 17C4 10.5 7.8 5 12 5s8 5.5 7.5 12z" fill={color} />
-          <Path d="M10 17h4l-.6 2.5h-2.8z" fill={color} />
-          {cut ? <Path d="M12 16.5V8M8.6 16.5 7.4 10M15.4 16.5l1.2-6.5" stroke={cut} strokeWidth={sw} strokeLinecap="round" /> : null}
-        </>
-      );
-      break;
-    case 'moss':
-      body = (
-        <>
-          <Circle cx={12} cy={12.5} r={7.5} fill={color} />
-          {cut
-            ? [
-                [9.5, 10.5],
-                [14.5, 11.5],
-                [11.5, 15.5],
-              ].map(([x, y], i) => <Circle key={i} cx={x} cy={y} r={1.1} fill={cut} />)
-            : null}
-        </>
-      );
-      break;
-    case 'starfish':
-      body = <Path d={starPath(12, 12.8, 9, 4)} fill={color} stroke={color} strokeWidth={1.6} strokeLinejoin="round" />;
-      break;
-    case 'weed':
-      body = (
-        <>
-          <Path d="M8 21C6 16 10 13 7.5 7" stroke={color} strokeWidth={2.6} strokeLinecap="round" fill="none" />
-          <Path d="M12.5 21C14.5 15 10.5 10 13 3.5" stroke={color} strokeWidth={2.6} strokeLinecap="round" fill="none" />
-          <Path d="M17 21C18.5 17 16 15 17.5 11" stroke={color} strokeWidth={2.6} strokeLinecap="round" fill="none" />
-        </>
-      );
-      break;
-    case 'coral':
-      body = (
-        <Path
-          d="M12 21V13M12 14C12 10 8 9 7.5 5.5M12 12C14 9 16.5 9 17 5.5M12 17C9 16 6 15 5.5 11.5M12 16C15 15 18 14.5 18.5 11"
-          stroke={color}
-          strokeWidth={2.8}
-          strokeLinecap="round"
-          fill="none"
-        />
-      );
-      break;
-    case 'fish':
-      body = (
-        <>
-          <Path d="M15.5 12l5.5-4.5v9z" fill={color} />
-          <Ellipse cx={10.5} cy={12} rx={7} ry={4.6} fill={color} />
-          {cut ? <Circle cx={7.2} cy={11.2} r={1.1} fill={cut} /> : null}
-        </>
-      );
-      break;
-    case 'jelly':
-      body = (
-        <>
-          <Path d="M4.5 12.5C4.5 7 8 4 12 4s7.5 3 7.5 8.5z" fill={color} />
-          <Path d="M8 13.5c-1 3 1 4 0 7M12 13.5v7.5M16 13.5c1 3-1 4 0 7" stroke={color} strokeWidth={1.8} strokeLinecap="round" fill="none" />
-        </>
-      );
-      break;
-    case 'snail':
-      body = (
-        <>
-          <Path d="M3 19.5C3 17 5 16 7 16h12c1.5 0 2 1.5 2 3.5z" fill={color} />
-          <Path d="M6.5 16 4.8 11M8.8 16V11" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
-          <Circle cx={14} cy={11} r={6} fill={color} />
-          {cut ? <Circle cx={14} cy={11} r={2.6} stroke={cut} strokeWidth={sw} fill="none" /> : null}
-        </>
-      );
-      break;
-    case 'cave':
-      body = <Path d="M3.5 19.5C3.5 10 7.5 5 12 5s8.5 5 8.5 14.5H15c0-3.6-1.2-6-3-6s-3 2.4-3 6z" fill={color} />;
-      break;
-    case 'chest':
-      body = (
-        <>
-          <Path d="M4 10.5V9C4 5.5 20 5.5 20 9v1.5z" fill={color} />
-          <Rect x={4} y={11.5} width={16} height={8.5} rx={1.5} fill={color} />
-          {cut ? <Rect x={10.6} y={9.5} width={2.8} height={4} rx={0.8} fill={cut} /> : null}
-        </>
-      );
-      break;
-    case 'castle':
-      body = (
-        <>
-          <Path d="M3.5 20.5V6.5h1.8v1.8h1.4V6.5h1.8v1.8h1.4V6.5h1.6v4.5h1v4.5h-1V11h-.5z" fill={color} />
-          <Path d="M20.5 20.5V6.5h-1.8v1.8h-1.4V6.5h-1.8v1.8h-1.4V6.5h-1.6v4.5h-1v4.5h1V11h.5z" fill={color} />
-          <Rect x={8} y={10.5} width={8} height={10} fill={color} />
-          {cut ? <Path d="M10.5 20.5V17.5a1.5 1.5 0 0 1 3 0v3z" fill={cut} /> : null}
-        </>
-      );
-      break;
-    case 'clam':
-      body = (
-        <>
-          <Path d="M5.2 10.4C4.6 5.2 8.4 2.6 12.6 3.2c3.8.6 6.6 3.4 6.4 7.2z" fill={color} />
-          <Path d="M3.5 13c1 6.6 16 6.6 17 0z" fill={color} />
-          <Circle cx={12} cy={11.6} r={3.3} fill={color} stroke={cut ?? 'none'} strokeWidth={cut ? 1.5 : 0} />
-        </>
-      );
-      break;
-    case 'duck':
-      body = (
-        <>
-          <Path d="M3.5 12 5 16.5 8 14z" fill={color} />
-          <Ellipse cx={11} cy={15.5} rx={8} ry={4.8} fill={color} />
-          <Circle cx={15.5} cy={8.8} r={4} fill={color} />
-          <Path d="M19 8.2 22.5 9.2 19 10.8z" fill={color} />
-          {cut ? <Circle cx={16.4} cy={8} r={0.9} fill={cut} /> : null}
-        </>
-      );
-      break;
-    case 'statue':
-      body = (
-        <>
-          <Ellipse cx={12} cy={8.5} rx={5.2} ry={4.2} fill={color} />
-          <Path d="M6.8 7 3.8 5M6.8 9H3.2M6.9 10.6 4 12.4M17.2 7l3-2M17.2 9h3.6M17.1 10.6l2.9 1.8" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
-          <Path d="M9 12.5h6l.8 4H8.2z" fill={color} />
-          <Rect x={6} y={17} width={12} height={4} rx={1} fill={color} />
-          {cut ? <Path d="M10.4 8.3h.1M13.5 8.3h.1" stroke={cut} strokeWidth={1.6} strokeLinecap="round" /> : null}
-        </>
-      );
-      break;
-    case 'ship':
-      body = (
-        <>
-          <Path d="M2.5 15 21 12.5l-2 7H5z" fill={color} />
-          <Path d="M11.5 13V3" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
-          <Path d="M12 3.5 19 5l-1.5 2.5 1.5 2.5-7 1z" fill={color} />
-          {cut ? <Circle cx={9} cy={16} r={1.1} fill={cut} /> : null}
-          {cut ? <Circle cx={14} cy={15.4} r={1.1} fill={cut} /> : null}
-        </>
-      );
-      break;
-    case 'rjelly':
-      body = (
-        <>
-          <Path d="M4.5 12.5C4.5 7 8 4 12 4s7.5 3 7.5 8.5z" fill={color} />
-          <Path d="M7 13.5c-1 3 1 4 0 7M10.3 13.5c-.6 3 .6 4 0 7.5M13.7 13.5c.6 3-.6 4 0 7.5M17 13.5c1 3-1 4 0 7" stroke={color} strokeWidth={1.6} strokeLinecap="round" fill="none" />
-          {cut ? <Path d="M7.5 11c0-2.6 2-4.4 4.5-4.4s4.5 1.8 4.5 4.4" stroke={cut} strokeWidth={1.2} fill="none" /> : null}
-        </>
-      );
-      break;
-    case 'flowers':
-      body = (
-        <>
-          {[
-            [6, 14],
-            [12, 10.5],
-            [18, 14],
-          ].map(([x, y]) => (
-            <G key={x}>
-              <Circle cx={x} cy={y} r={3.6} fill={color} />
-              {cut ? <Circle cx={x} cy={y} r={1.2} fill={cut} /> : null}
-            </G>
-          ))}
-          <Path d="M3 18.5Q12 15 21 18.5" stroke={color} strokeWidth={1.6} strokeLinecap="round" fill="none" />
-        </>
-      );
-      break;
-    case 'pirate':
-      body = (
-        <>
-          <Path d="M7 13C7.5 6 16.5 6 17 13Z" fill={color} />
-          <Path d="M2 17C3 9.5 21 9.5 22 17C17 14 7 14 2 17Z" fill={color} />
-          {cut ? <Circle cx={12} cy={10.5} r={1.8} fill={cut} /> : null}
-        </>
-      );
-      break;
-    case 'glasses':
-      body = (
-        <>
-          <Circle cx={7} cy={12.5} r={4.3} stroke={color} strokeWidth={1.8} fill="none" />
-          <Circle cx={17} cy={12.5} r={4.3} stroke={color} strokeWidth={1.8} fill="none" />
-          <Path d="M11.3 12Q12 10.8 12.7 12" stroke={color} strokeWidth={1.6} fill="none" />
-        </>
-      );
-      break;
-    case 'shades':
-      body = (
-        <>
-          <Rect x={2} y={9.5} width={8.6} height={6.4} rx={2.6} fill={color} />
-          <Rect x={13.4} y={9.5} width={8.6} height={6.4} rx={2.6} fill={color} />
-          <Path d="M10.6 11Q12 10 13.4 11" stroke={color} strokeWidth={1.4} fill="none" />
-        </>
-      );
-      break;
-    case 'bowtie':
-      body = (
-        <>
-          <Path d="M10.5 10.5 4 7v10l6.5-3.5zM13.5 10.5 20 7v10l-6.5-3.5z" fill={color} />
-          <Rect x={10} y={9.5} width={4} height={5} rx={1.3} fill={color} />
-          {cut ? <Path d="M10 12h4" stroke={cut} strokeWidth={0.8} /> : null}
-        </>
-      );
-      break;
-    case 'necklace':
-      body = (
-        <>
-          {Array.from({ length: 7 }, (_, i) => {
-            const x = 4 + i * 2.67;
-            const y = 15 - 7 * Math.pow((x - 12) / 8, 2);
-            return <Circle key={i} cx={x} cy={y} r={i === 3 ? 2.4 : 1.6} fill={color} />;
-          })}
-        </>
-      );
-      break;
-    case 'crown':
-      body = (
-        <>
-          <Path d="M4 17.5 3 7.5l5 4.5L12 4.5l4 7.5 5-4.5-1 10z" fill={color} stroke={color} strokeWidth={1} strokeLinejoin="round" />
-          <Rect x={4} y={17.8} width={16} height={2.6} rx={1} fill={color} />
-          {cut ? <Circle cx={12} cy={14.5} r={1.4} fill={cut} /> : null}
-        </>
-      );
-      break;
-  }
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      {body}
-    </Svg>
   );
 }
 

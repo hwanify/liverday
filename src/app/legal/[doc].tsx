@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { contactLine, isLegalId, LEGAL, LEGAL_UPDATED } from '../../lib/legal';
 import { Page } from '../../ui/Page';
 import { T } from '../../ui/T';
-import { c, r } from '../../ui/tokens';
+import { c } from '../../ui/tokens';
 
 /** 개인정보처리방침 / 이용약관 */
 export default function Legal() {
@@ -14,8 +14,11 @@ export default function Legal() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/me'));
 
   return (
-    <Page onBack={back} title={d.title}>
+    <Page onBack={back}>
       <View style={s.pad}>
+        <T v="title1" style={{ marginBottom: 8 }}>
+          {d.title}
+        </T>
         <T v="callout" color={c.ink2}>
           {d.intro}
         </T>
@@ -52,7 +55,7 @@ export default function Legal() {
         </View>
 
         <Pressable accessibilityRole="link" onPress={() => router.replace(`/legal/${other}`)} style={s.other} hitSlop={8}>
-          <T v="calloutStrong" color={c.brandInk}>
+          <T v="calloutStrong" style={{ textDecorationLine: 'underline' }}>
             {LEGAL[other].title} 보기
           </T>
         </Pressable>
@@ -62,10 +65,10 @@ export default function Legal() {
 }
 
 const s = StyleSheet.create({
-  pad: { paddingHorizontal: 20, paddingTop: 8 },
-  summary: { marginTop: 16, padding: 18, gap: 10, borderRadius: r.lg, backgroundColor: c.fill },
+  pad: { paddingHorizontal: 24 },
+  summary: { marginTop: 20, gap: 8 },
   bulletRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.ink, marginTop: 8 },
+  bullet: { width: 4, height: 4, borderRadius: 2, backgroundColor: c.ink, marginTop: 9 },
   section: { marginTop: 26, gap: 8 },
   other: { alignSelf: 'center', marginTop: 28, paddingVertical: 10 },
 });

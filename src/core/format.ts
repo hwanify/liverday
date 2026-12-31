@@ -14,6 +14,15 @@ export function wonShort(n: number): string {
   return `${trim(Math.floor(v / 10000000) / 10)}억원`;
 }
 
+/** 말하듯이: 133000 → '13만 3천원' · 700000 → '70만원' · 4500 → '4,500원' */
+export function wonSay(n: number): string {
+  const v = Math.max(0, Math.round(n));
+  if (v < 10000 || v >= 100000000) return wonShort(v);
+  const man = Math.floor(v / 10000);
+  const chon = Math.floor((v % 10000) / 1000);
+  return `${man.toLocaleString('ko-KR')}만${chon ? ` ${chon}천` : ''}원`;
+}
+
 /** 분 → '45분' · '3시간' · '3시간 20분' · '120시간' */
 export function duration(min: number): string {
   const m = Math.max(0, Math.round(min));

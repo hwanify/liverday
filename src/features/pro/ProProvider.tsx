@@ -15,6 +15,8 @@ const PREVIEW_KEY = 'liverday:pro-preview';
  */
 type ProState = {
   isPro: boolean;
+  /** 진짜로 구독 중인지. 쓸 때마다 돈이 드는 AI 대화만 이걸 본다 (isPro 는 결제 전엔 모두 true) */
+  subscribed: boolean;
   /** Pro 를 팔고 있는지. 결제가 연결되기 전엔 false → 모든 기능 무료, Pro 카드·유료 화면은 숨긴다 */
   selling: boolean;
   ready: boolean;
@@ -26,6 +28,7 @@ type ProState = {
 
 const Ctx = createContext<ProState>({
   isPro: false,
+  subscribed: false,
   selling: false,
   ready: false,
   adapter: noopPurchases,
@@ -67,7 +70,7 @@ export function ProProvider({
 
   const on = PRO_PREVIEW_ENABLED && preview;
   const value = useMemo(
-    () => ({ isPro: isPro || on || !adapter.live, selling: adapter.live || on, ready, adapter, preview: on, togglePreview }),
+    () => ({ isPro: isPro || on || !adapter.live, subscribed: isPro, selling: adapter.live || on, ready, adapter, preview: on, togglePreview }),
     [isPro, on, ready, adapter, togglePreview],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -4,8 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { won } from '../core/format';
 import { FREE_HABITS } from '../core/habits';
-import { COACH_LIVE } from '../features/coach/client';
-import { FREE_PER_DAY } from '../features/coach/store';
+import { AI_PER_DAY, COACH_LIVE } from '../features/coach/client';
 import { usePro } from '../features/pro/ProProvider';
 import { PlanId, PLANS } from '../features/pro/purchases';
 import { BUDDY_LIST, WATER } from '../ui/buddy';
@@ -16,9 +15,9 @@ import { c, MAX_W, r } from '../ui/tokens';
 
 /** 지금 실제로 Pro 로 열리는 것만 적는다 */
 const BENEFITS: { icon: IconName; t: string; d: string }[] = [
+  // 고르는 대화는 모두 무료. 서버가 연결돼 있을 때만 파는 것
+  ...(COACH_LIVE ? [{ icon: 'chat' as IconName, t: '루파와 AI 대화', d: `적은 말에 맞춰 루파가 답해요. 하루 ${AI_PER_DAY}번까지` }] : []),
   { icon: 'plus', t: '습관 무제한', d: `무료는 ${FREE_HABITS}개까지, Pro는 몇 개든 같이 참아요` },
-  // 고르는 대화는 원래 제한이 없다. AI 대화가 켜져 있을 때만 파는 것
-  ...(COACH_LIVE ? [{ icon: 'chat' as IconName, t: '루파와 무제한 대화', d: `무료는 하루 ${FREE_PER_DAY}번, Pro는 참기 힘들 때 언제든` }] : []),
   { icon: 'heart', t: '루파 네 마리 모두와 함께', d: '습관마다 친구가 한 마리씩 붙어요' },
 ];
 

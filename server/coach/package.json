@@ -6,7 +6,8 @@
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types test/*.test.ts"
+    "test": "node --test --experimental-strip-types test/*.test.ts",
+    "samples": "node --experimental-strip-types samples.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0"

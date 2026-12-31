@@ -34,7 +34,7 @@ jobs:
 
       - name: Build web (expo export)
         env:
-          # 코치 서버 공개 주소 (키 아님). 비어 있으면 앱은 체험용 답
+          # AI 대화 서버 공개 주소 (키 아님). 비어 있으면 앱에 AI 대화가 안 보인다
           EXPO_PUBLIC_COACH_URL: ${{ vars.COACH_URL }}
         run: npx expo export -p web
 

@@ -11,7 +11,9 @@
 - [x] 루파 대화 탭: 정해진 답 '체험판' → 상황을 고르면 바로 할 일을 주는 대화(`src/features/coach/guide.ts`). 횟수 제한 없음, 폰에만 남음. 서버 주소를 넣으면 예전 AI 대화로 바뀜
 - [x] 유료 화면: 결제가 연결되기 전엔 모든 기능 무료, Pro 카드·유료 화면 숨김(`usePro().selling`). RevenueCat 키를 넣으면 저절로 다시 나옴
 - [x] 선물 날을 지나쳐 들어오면 선물이 조용히 놓이던 것 → 수조에 뜬 상자를 직접 열기, 받은 선물은 선물 길에서 다시 보기, 사람마다 다른 선물(씨앗)
-- [ ] AI 대화를 켜는 날: legal.json 2번(대화)·약관 2번을 서버 쓰는 내용으로 다시(이전 글은 커밋 a7834f3), 무료 횟수 안내 같이
+- [x] 메인 캐릭터를 초록 루파로: 아이콘·스플래시·공유 그림·첫 화면·새 습관의 첫 친구·공통 강조색. 예전 기록은 분홍 ↔ 초록을 한 번 바꿈
+- [x] 구독자용 AI 대화: 서버(구독 확인·하루 30번·신고)와 앱 화면(`/ai-chat`, 루파 탭). 서버 주소가 없으면 앱에 안 보임. **켜려면 4번의 비밀값 필요**
+- [ ] AI 대화를 켠 날: Actions 로그의 'Sample replies'에서 두 모델 답을 읽고 말투·모델 정하기 → 주소를 deploy-web.yml(과 EAS 환경변수)에 넣기 → 폰에서 확인
 
 ### 2. 다시 열 이유
 - [ ] 선물 날 사이(8~13일, 31~49일)가 비어 있음: 매일 볼 작은 변화(루파 한마디·물속 변화)
@@ -29,7 +31,7 @@
 - [ ] 이름 '백일루파' 확인 (번들 ID `com.hwanify.liverday`는 출시하면 못 바꿈 → 이름 정해지면 같이 바꾸기)
 - [ ] 문의 이메일 (src/content/legal.json `contact`)
 - [ ] 애플 개발자·구글 플레이 계정, 스토어 제출
-- [ ] 결제를 붙이려면 RevenueCat 키, 대화 서버를 켜려면 Cloudflare·Anthropic 비밀값(GitHub Secrets)
+- [ ] 결제를 붙이려면 RevenueCat 키, AI 대화를 켜려면 GitHub Secrets 4개(server/coach/README.md 'AI 대화 켜는 법')
 
 ## 매 실행 순서
 1. 동기화: `/home/user/liverday`, 브랜치 `claude/keen-galileo-4m34q6` (없으면 clone 후 checkout, `npm ci`).

@@ -16,6 +16,7 @@ describe('date', () => {
 });
 
 import { isCrisis } from '../../features/coach/safety';
+import { ChatMsg, toSend, whyOf } from '../../features/coach/client';
 import { GuideCtx, guideStep, NodeId, routeText } from '../../features/coach/guide';
 
 describe('coach', () => {
@@ -103,5 +104,23 @@ describe('legal', () => {
       expect(text).toContain(`${p.price.toLocaleString('ko-KR')}원`);
       expect(text).toContain(`${p.trialDays}일 무료 체험`);
     }
+  });
+});
+
+describe('AI 대화로 보내는 것', () => {
+  const m = (text: string, at: string, p: Partial<ChatMsg> = {}): ChatMsg => ({ role: 'user', text, at, ...p });
+  it('켜기 전에 이 폰에만 남긴다고 한 말은 보내지 않는다', () => {
+    const log = [m('비밀 얘기', '2026-12-30T10:00:00.000Z'), m('안녕', '2026-12-31T10:00:01.000Z'), m('이렇게 말해 봐.', '2026-12-31T10:00:02.000Z', { role: 'assistant', quote: '저 운전해요', node: 'pSeat' })];
+    expect(toSend(log, '2026-12-31T10:00:00.000Z')).toEqual([
+      { role: 'user', content: '안녕' },
+      { role: 'assistant', content: '이렇게 말해 봐. “저 운전해요”' },
+    ]);
+  });
+  it('최근 10개까지만', () => {
+    const log = Array.from({ length: 14 }, (_, i) => m(String(i), '2026-12-31T10:00:00.000Z'));
+    expect(toSend(log, '2026-12-31T00:00:00.000Z').map((x) => x.content)).toEqual(['4', '5', '6', '7', '8', '9', '10', '11', '12', '13']);
+  });
+  it('서버가 거절한 이유', () => {
+    expect([whyOf(402, 'not_pro'), whyOf(429, 'daily_limit'), whyOf(429, 'slow_down'), whyOf(503, 'busy')]).toEqual(['not_pro', 'limit', 'slow', 'net']);
   });
 });

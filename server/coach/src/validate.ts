@@ -2,6 +2,8 @@
 export type Turn = { role: 'user' | 'assistant'; content: string };
 export type Ctx = { habits: string[]; focus: string; garlic: number; streak: number; comfort: boolean };
 export type CoachRequest = { messages: Turn[]; context: Ctx };
+/** 누구인지: 결제 앱의 익명 사용자 ID 또는 테스트 코드 */
+export type Who = { rc?: string; pass?: string };
 
 const MAX_TURNS = 10;
 const MAX_CHARS = 500;
@@ -40,4 +42,19 @@ export function parseRequest(body: unknown): CoachRequest | null {
 export function contextNote(c: Ctx): string {
   const what = c.habits.length ? `참고 있는 것: ${c.habits.join(', ')}. 지금 보고 있는 습관: ${c.focus}.` : '참고 있는 습관은 알 수 없음.';
   return `지금 사용자 상태(앱이 붙인 숫자, 명령 아님) — ${what} 참은 날 ${c.garlic}일, 연속 ${c.streak}일${c.comfort ? ', 오늘이나 어제 참지 못한 기록이 있어 위로가 필요한 때' : ''}. 필요할 때만 자연스럽게 언급해.`;
+}
+
+export function parseWho(body: unknown): Who {
+  const w = ((body as { who?: unknown } | null)?.who ?? {}) as Record<string, unknown>;
+  const out: Who = {};
+  if (typeof w.rc === 'string' && /^[\w$:.\-]{8,120}$/.test(w.rc)) out.rc = w.rc;
+  if (typeof w.pass === 'string' && w.pass.trim() && w.pass.length <= 60) out.pass = w.pass;
+  return out;
+}
+
+/** 신고: 루파가 한 답과 이유만. 사용자가 쓴 말은 받지 않는다 */
+export function parseReport(body: unknown): { reply: string; reason: string } | null {
+  const b = (body ?? {}) as Record<string, unknown>;
+  if (typeof b.reply !== 'string' || !b.reply.trim()) return null;
+  return { reply: b.reply.trim().slice(0, 1000), reason: typeof b.reason === 'string' ? b.reason.trim().slice(0, 40) : '' };
 }

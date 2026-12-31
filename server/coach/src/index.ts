@@ -1,27 +1,33 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { CRISIS, CRISIS_REPLY, SOFT_FAIL, SYSTEM_PROMPT } from './prompt.ts';
-import { contextNote, parseRequest } from './validate.ts';
+import { checkMember, type MemberEnv } from './members.ts';
+import { ask, koreanDay, type Report } from './meter.ts';
+import { CRISIS, CRISIS_REPLY, SOFT_FAIL } from './prompt.ts';
+import { DEFAULT_MODEL, talk } from './talk.ts';
+import { parseReport, parseRequest, parseWho } from './validate.ts';
 
-export interface Env {
+export { Meter } from './meter.ts';
+
+export interface Env extends MemberEnv {
   /** wrangler secret put ANTHROPIC_API_KEY (코드·앱에는 절대 넣지 않는다) */
   ANTHROPIC_API_KEY: string;
   /** 쉼표로 구분한 허용 출처. 예: https://hwanify.github.io */
   ALLOWED_ORIGINS: string;
-  /** 기본 claude-opus-5-5 */
   COACH_MODEL?: string;
-  /** IP당 하루 최대 횟수 (KV가 있을 때만) */
+  /** 한 사람이 하루에 얘기할 수 있는 횟수 */
   DAILY_LIMIT?: string;
+  /** 신고된 답을 볼 때 쓰는 키. 없으면 볼 수 없다 */
+  ADMIN_KEY?: string;
   /** 1분 단위 연속 호출 제한 (wrangler.toml의 ratelimits) */
   COACH_BURST?: { limit: (o: { key: string }) => Promise<{ success: boolean }> };
-  /** 하루 횟수 세기 (선택) */
-  COACH_KV?: KVNamespace;
 }
 
 const json = (data: unknown, status: number, headers: HeadersInit) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
+/** 웹은 허용한 주소에서 온 것만. 스토어 앱의 요청에는 origin 이 없다 (구독 확인이 따로 막는다) */
 function cors(req: Request, env: Env): Record<string, string> | null {
-  const origin = req.headers.get('origin') ?? '';
+  const origin = req.headers.get('origin');
+  if (!origin) return {};
   const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
   if (!allowed.includes(origin)) return null;
   return {
@@ -33,27 +39,25 @@ function cors(req: Request, env: Env): Record<string, string> | null {
   };
 }
 
-async function overDailyLimit(env: Env, ip: string): Promise<boolean> {
-  if (!env.COACH_KV) return false;
-  const limit = Number(env.DAILY_LIMIT ?? '30');
-  const key = `d:${new Date().toISOString().slice(0, 10)}:${ip}`;
-  const n = Number((await env.COACH_KV.get(key)) ?? '0');
-  if (n >= limit) return true;
-  await env.COACH_KV.put(key, String(n + 1), { expirationTtl: 60 * 60 * 26 });
-  return false;
-}
-
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const h = cors(req, env);
     if (!h) return new Response('forbidden', { status: 403 });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
-    if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
+    const url = new URL(req.url);
 
     const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
     if (env.COACH_BURST && !(await env.COACH_BURST.limit({ key: ip })).success) {
       return json({ error: 'slow_down' }, 429, h);
     }
+
+    // 신고된 답 보기 (운영자만)
+    if (req.method === 'GET' && url.pathname === '/reports') {
+      if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 12 || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('not found', { status: 404 });
+      const { list } = await ask<{ list: Report[] }>(env.METER, 'reports', { op: 'reports' });
+      return json({ count: list.length, list: list.reverse() }, 200, { 'cache-control': 'no-store' });
+    }
+    if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
 
     let body: unknown;
     try {
@@ -61,41 +65,51 @@ export default {
     } catch {
       return json({ error: 'bad_json' }, 400, h);
     }
+    const limit = Number(env.DAILY_LIMIT ?? '30');
+    const now = Date.now();
+    const day = koreanDay(now);
+    const refuse = (why: 'not_pro' | 'verify_failed') => json({ error: why }, why === 'not_pro' ? 402 : 503, h);
+
+    // 들어올 수 있는지, 오늘 몇 번 남았는지
+    if (url.pathname === '/check') {
+      const m = await checkMember(env, parseWho(body), now);
+      if (!m.ok) return refuse(m.why);
+      return json({ ok: true, limit, left: (await ask(env.METER, m.key, { op: 'left', day, limit })).left }, 200, h);
+    }
+
+    if (url.pathname === '/report') {
+      const r = parseReport(body);
+      if (!r) return json({ error: 'bad_request' }, 400, h);
+      const m = await checkMember(env, parseWho(body), now);
+      if (!m.ok) return refuse(m.why);
+      await ask(env.METER, 'reports', { op: 'report', report: { at: new Date(now).toISOString(), ...r } });
+      return json({ ok: true }, 200, h);
+    }
+
+    if (url.pathname !== '/') return json({ error: 'not_found' }, 404, h);
     const parsed = parseRequest(body);
     if (!parsed) return json({ error: 'bad_request' }, 400, h);
 
-    // 위기 신호는 모델에 보내지 않고 고정 안내
+    // 위기 신호는 구독과 상관없이, 모델에 보내지 않고 고정 안내
     const last = parsed.messages[parsed.messages.length - 1].content;
     if (CRISIS.test(last)) return json({ reply: CRISIS_REPLY, crisis: true }, 200, h);
 
-    if (await overDailyLimit(env, ip)) return json({ error: 'daily_limit' }, 429, h);
+    const m = await checkMember(env, parseWho(body), now);
+    if (!m.ok) return refuse(m.why);
+    const took = await ask(env.METER, m.key, { op: 'take', day, limit });
+    if (!took.ok) return json({ error: 'daily_limit', limit }, 429, h);
+    /** 답을 못 줬으면 횟수를 돌려준다 */
+    const giveBack = () => ask(env.METER, m.key, { op: 'back', day });
 
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
-      const res = await client.beta.messages.create({
-        model: env.COACH_MODEL || 'claude-opus-5-5',
-        max_tokens: 4000,
-        // 짧은 대화라 생각은 가볍게
-        output_config: { effort: 'low' },
-        // 안전 분류기가 거절하면 서버가 다른 모델로 이어서 답한다
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
-        // 고정 프롬프트는 맨 앞에 두고 캐시
-        system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
-        messages: [
-          ...parsed.messages.map((m) => ({ role: m.role, content: m.content })),
-          // 사람마다 다른 상태는 끝에 system 메시지로 (앞쪽 캐시를 안 깬다)
-          { role: 'system' as const, content: contextNote(parsed.context) },
-        ],
-      });
-
-      if (res.stop_reason === 'refusal') return json({ reply: SOFT_FAIL }, 200, h);
-      const text = res.content
-        .flatMap((b) => (b.type === 'text' ? [b.text] : []))
-        .join('')
-        .trim();
-      return json({ reply: text || SOFT_FAIL }, 200, h);
+      const reply = await talk(new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 30_000, maxRetries: 1 }), env.COACH_MODEL || DEFAULT_MODEL, parsed);
+      if (!reply) {
+        await giveBack();
+        return json({ reply: SOFT_FAIL, left: (took.left ?? 0) + 1 }, 200, h);
+      }
+      return json({ reply, left: took.left }, 200, h);
     } catch (e) {
+      await giveBack();
       if (e instanceof Anthropic.RateLimitError) return json({ error: 'busy' }, 503, h);
       if (e instanceof Anthropic.AuthenticationError) {
         console.error('coach: invalid API key');

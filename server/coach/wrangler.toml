@@ -5,16 +5,23 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ALLOWED_ORIGINS = "https://hwanify.github.io,http://localhost:8081,http://localhost:8090"
-COACH_MODEL = "claude-opus-5-5"
+COACH_MODEL = "claude-haiku-5-5"
+# 한 사람이 하루에 얘기할 수 있는 횟수 (한국 시간 자정에 다시 채워짐)
 DAILY_LIMIT = "30"
 
-# IP당 1분에 10번까지
+# 비밀값(코드에 쓰지 않음): ANTHROPIC_API_KEY, TEST_CODES, REVENUECAT_SECRET_KEY, ADMIN_KEY → README
+
+# 사람마다 하루 횟수와 구독 확인을 기억하는 곳
+[[durable_objects.bindings]]
+name = "METER"
+class_name = "Meter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Meter"]
+
+# IP당 1분에 60번까지 (통신사 주소는 여럿이 같이 쓴다. 비용은 하루 횟수가 막는다)
 [[ratelimits]]
 name = "COACH_BURST"
 namespace_id = "1001"
-simple = { limit = 10, period = 60 }
-
-# 하루 횟수 제한을 쓰려면 KV를 만들고 아래 주석을 푼다 (README 참고)
-# [[kv_namespaces]]
-# binding = "COACH_KV"
-# id = "여기에_KV_ID"
+simple = { limit = 60, period = 60 }

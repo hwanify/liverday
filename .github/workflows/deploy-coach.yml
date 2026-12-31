@@ -1,13 +1,15 @@
-name: Deploy coach (Cloudflare Worker)
+name: Coach server (Cloudflare Worker)
 
 on:
   push:
     branches: [main, "claude/**"]
     paths: ["server/coach/**", ".github/workflows/deploy-coach.yml"]
-  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: coach-deploy
 
 jobs:
   test:
@@ -26,9 +28,8 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
 
-  # 배포는 Actions 탭에서 'Run workflow'를 눌렀을 때만
+  # 비밀값 3개가 다 있을 때만 배포한다. 없으면 건너뛰고 무엇이 없는지 적는다
   deploy:
-    if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     defaults:
@@ -39,29 +40,50 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v5
+      - name: Check secrets
+        id: ready
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          missing=""
+          for k in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ANTHROPIC_API_KEY; do [ -z "${!k}" ] && missing="$missing $k"; done
+          if [ -n "$missing" ]; then
+            echo "::notice::AI 대화 서버를 아직 안 켰어요. GitHub Secrets에 없는 것:$missing (server/coach/README.md)"
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v5
+        if: steps.ready.outputs.go == 'yes'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: server/coach/package-lock.json
       - run: npm ci
-      - name: Check secrets
+        if: steps.ready.outputs.go == 'yes'
+      # 진짜 AI 답을 몇 개 받아 로그에 남긴다 (말투·규칙 확인용. 사용자 대화 아님)
+      - name: Sample replies
+        if: steps.ready.outputs.go == 'yes'
+        continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          missing=""
-          [ -z "$CLOUDFLARE_API_TOKEN" ] && missing="$missing CLOUDFLARE_API_TOKEN"
-          [ -z "$CLOUDFLARE_ACCOUNT_ID" ] && missing="$missing CLOUDFLARE_ACCOUNT_ID"
-          [ -z "$ANTHROPIC_API_KEY" ] && missing="$missing ANTHROPIC_API_KEY"
-          if [ -n "$missing" ]; then echo "::error::GitHub Secrets에 없음:$missing (server/coach/README.md 참고)"; exit 1; fi
+        run: npm run samples
       - name: Deploy
-        run: npx wrangler deploy | tee deploy.log
-      - name: Set API key secret
+        if: steps.ready.outputs.go == 'yes'
+        run: |
+          set -o pipefail
+          npx wrangler deploy | tee deploy.log
+          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "coach url: $url"
+          echo "AI 대화 서버 주소: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set secrets
+        if: steps.ready.outputs.go == 'yes'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY
-      - name: Show URL
+          TEST_CODES: ${{ secrets.TEST_CODES }}
+          REVENUECAT_SECRET_KEY: ${{ secrets.REVENUECAT_SECRET_KEY }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
         run: |
-          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
-          echo "코치 주소: $url" >> "$GITHUB_STEP_SUMMARY"
-          echo "다음: Settings → Secrets and variables → Actions → Variables 탭에 COACH_URL = $url 추가" >> "$GITHUB_STEP_SUMMARY"
+          for k in ANTHROPIC_API_KEY TEST_CODES REVENUECAT_SECRET_KEY ADMIN_KEY; do
+            if [ -n "${!k}" ]; then printf '%s' "${!k}" | npx wrangler secret put "$k"; else echo "$k 없음 → 건너뜀"; fi
+          done

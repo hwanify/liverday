@@ -7,6 +7,7 @@ import { duration, won } from '../../core/format';
 import { FREE_HABITS } from '../../core/habits';
 import type { Habit } from '../../core/model';
 import { NotifySettings } from '../../features/notify/NotifySettings';
+import { COACH_LIVE } from '../../features/coach/client';
 import { usePro } from '../../features/pro/ProProvider';
 import { useInstall } from '../../lib/pwa';
 import { useStore } from '../../state/Store';
@@ -64,7 +65,7 @@ export default function Me() {
               Pro{preview ? ' · 미리보기(개발용)' : ''}
             </T>
             <T v="title3" color={c.white} style={{ marginTop: 4 }}>
-              {isPro ? 'Pro를 쓰고 있어요' : '습관도 대화도 무제한'}
+              {isPro ? 'Pro를 쓰고 있어요' : COACH_LIVE ? '루파와 AI 대화 · 습관 무제한' : '습관을 몇 개든 같이'}
             </T>
             <T v="caption" color="rgba(255,255,255,0.72)" style={{ marginTop: 2 }}>
               {isPro ? '고마워요. 백일까지 같이 가요' : '7일 무료 체험 · 언제든 해지'}

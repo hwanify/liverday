@@ -64,6 +64,13 @@ export function createPurchasesAdapter(): PurchasesAdapter {
         return false;
       }
     },
+    async userId() {
+      try {
+        return await Purchases.getAppUserID();
+      } catch {
+        return null;
+      }
+    },
     onChange(cb) {
       const l = (info: CustomerInfo) => cb(isPro(info));
       Purchases.addCustomerInfoUpdateListener(l);

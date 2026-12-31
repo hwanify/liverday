@@ -46,6 +46,7 @@ export default function RootLayout() {
             <Stack.Screen name="data" />
             <Stack.Screen name="install" />
             <Stack.Screen name="legal/[doc]" />
+            <Stack.Screen name="ai-chat" />
             <Stack.Screen name="paywall" options={{ animation: 'slide_from_bottom' }} />
           </Stack>
         </StoreProvider>

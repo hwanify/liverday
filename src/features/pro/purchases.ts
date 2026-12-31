@@ -14,6 +14,8 @@ export interface PurchasesAdapter {
   getPrices?(): Promise<Partial<Record<PlanId, string>>>;
   purchase(plan: PlanId): Promise<{ ok: boolean; message?: string }>;
   restore(): Promise<boolean>;
+  /** 결제 앱의 익명 사용자 ID. 서버가 구독을 직접 확인할 때만 쓴다 */
+  userId?(): Promise<string | null>;
   onChange?(cb: (isPro: boolean) => void): () => void;
 }
 

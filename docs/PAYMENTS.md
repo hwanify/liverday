@@ -30,4 +30,5 @@ expo.dev → 프로젝트 → Environment variables:
 
 ## 출시 전
 - `PRO_PREVIEW_ENABLED=false` (src/features/pro/ProProvider.tsx) — 버전 5번 탭 미리보기 끄기.
-- 코치 서버의 Pro 확인을 RevenueCat으로 (server/coach/README.md 'Pro 확인').
+- AI 대화는 서버가 RevenueCat에서 구독을 직접 확인해요. RevenueCat **비밀 키(`sk_…`)를 GitHub Secrets `REVENUECAT_SECRET_KEY`** 에 넣기 (앱에는 절대 안 넣음).
+- TestFlight(샌드박스) 결제로 AI 대화가 열리는지 꼭 확인.

@@ -10,7 +10,7 @@ src/
                        GiftRoad(100일 선물 길) · Tank · Face · HabitChips · TabBar · Page · Sheet · Row · Button · T · Icon
   content/             우파 한마디(upa.ts) · 습관별 팁 · 약관 글
   features/pro/        isPro 플래그 + 결제 어댑터 (adapter.native.ts = RevenueCat)
-  features/coach/      루파 대화 (guide.ts 고르는 대화 · 서버가 있으면 client.ts · 위기 단어)
+  features/coach/      루파 대화 (guide.ts 고르는 대화 · access.ts 누가 AI 대화를 쓰나 · client.ts 서버와 통신 · ReportSheet 신고 · 위기 단어)
   features/habits/     습관 고르기 흐름(HabitSetup) · 칸 · 금액 입력
   features/notify/     알림 (notify.native.ts = 로컬 예약 알림, 웹은 숨김)
 server/coach/          코치 서버 (Cloudflare Worker, 앱과 따로 배포)
@@ -40,16 +40,17 @@ scripts/axo-grow.py    위 층 그림 + src/ui/growArt.ts 생성
 - 상품: 7일 무료 체험, 연간 29,000원(기본 선택), 월 4,900원.
 - RevenueCat은 네이티브 모듈이라 EAS 개발 빌드에서 테스트. 웹은 무료로 둔다.
 
-## AI 코치 (2단계)
+## AI 대화 (구독자만)
 ```
-앱 ──POST {messages, context}──▶ 서버리스 함수 /coach ──▶ LLM API
-     Authorization: 앱 사용자 토큰          (API 키는 함수 환경변수에만)
+앱 ──POST {messages, context, who}──▶ server/coach (Cloudflare Worker) ──▶ Claude API
+                                       ├ 구독 확인: RevenueCat REST (또는 테스트 코드)
+                                       └ Meter (Durable Object): 하루 횟수 · 구독 확인 10분 기억 · 신고된 답
 ```
-- 앱에는 `EXPO_PUBLIC_COACH_URL`(공개돼도 되는 주소)만 둔다. API 키는 절대 앱에 안 넣는다.
-- 함수가 할 일: isPro 확인(RevenueCat 웹훅/REST), 사용자별 호출 제한, 프롬프트에 안전 규칙
-  (비난 금지·의학적 주장 금지·위기 시 1577-0199 안내) 고정.
-- 보내는 맥락은 연속일/누적일/해장 여부 같은 요약만. 메모 원문은 보내지 않는다.
-- 후보: Cloudflare Workers 또는 Vercel Functions (무료 티어, 폰에서 대시보드로 키 설정 가능).
+- 앱에는 `EXPO_PUBLIC_COACH_URL`(공개돼도 되는 주소)만 둔다. 비어 있으면 AI 대화는 앱에 안 보인다. API 키는 서버 비밀값에만.
+- `useAiChat()`(access.ts): 구독자 또는 코드 + 동의한 시각. 동의 전에 적은 말은 보내지 않는다(`toSend`).
+- 고르기 버튼은 AI 를 켜도 guide.ts 가 바로 답한다. 적은 말만 AI 로. 오늘 몫을 다 쓰면 guide.ts 로 이어 간다.
+- 보내는 맥락은 습관 이름·참은 날·연속뿐. 메모·기분은 보내지 않는다. 서버는 대화를 저장하지 않는다.
+- 켜는 법·비용: server/coach/README.md
 
 ## 웹 배포
 - `app.json`: `web.output: "single"`, `experiments.baseUrl: "/liverday"`.

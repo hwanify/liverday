@@ -44,6 +44,8 @@ export type GuideCtx = {
   saved: string | null;
   /** 다음 깜짝 선물까지 남은 날. 다 받았으면 null */
   giftIn: number | null;
+  /** AI 대화를 켰는지: 적은 말에 진짜로 대답한다 */
+  ai?: boolean;
 };
 
 export type Act = 'breathe' | 'home' | 'write';
@@ -76,7 +78,7 @@ const NOW_FIRST: Partial<Record<HabitKind, string>> = {
   game: '기지개를 크게 켜고 창밖을 1분만 봐.',
 };
 
-const BREATHE: Choice = { label: '60초 숨 고르기', to: 'wait', act: 'breathe' };
+export const BREATHE: Choice = { label: '60초 숨 고르기', to: 'wait', act: 'breathe' };
 const MORE: Choice = { label: '더 얘기할래', to: 'root' };
 const HOME: Choice = { label: '홈으로 갈게', to: 'later', act: 'home' };
 
@@ -175,7 +177,7 @@ export function guideStep(id: NodeId, c: GuideCtx, n = 0): GuideStep {
         choices: [{ label: '털어놓을래', to: 'write', act: 'write' }, { label: '조금 쉬고 싶어', to: 'rest' }, { label: '많이 힘들어', to: 'call' }],
       };
     case 'write':
-      return { text: '응, 아래에 편하게 적어 줘. 나는 대답은 서툴러도 듣는 건 잘해. 적은 말은 이 폰에만 남아.', choices: [] };
+      return { text: c.ai ? '응, 아래에 편하게 적어 줘. 읽고 대답할게.' : '응, 아래에 편하게 적어 줘. 나는 대답은 서툴러도 듣는 건 잘해. 적은 말은 이 폰에만 남아.', choices: [] };
     case 'heard':
       return {
         text: at(['그랬구나. 끝까지 잘 들었어. 더 적어도 되고, 아래에서 골라도 돼.', '응, 듣고 있어. 말해 줘서 고마워.', '그런 일이 있었구나. 오늘 진짜 애썼네.'], n),

@@ -1,6 +1,6 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import type { Habit } from '../../core/model';
-import { seedOf, tankAt } from '../../core/tank';
+import { seedOf, tankAt, tankSays } from '../../core/tank';
 import { buddyOf } from '../../ui/buddy';
 import { Friends } from '../../ui/Friends';
 import { Pond } from '../../ui/Pond';
@@ -25,7 +25,12 @@ export function CardFace({ habit, days, tank, width: W, named, friends }: { habi
   const b = buddyOf(habit);
   const seed = seedOf(habit);
   return (
-    <View style={{ width: W, height: H, backgroundColor: c.bg, overflow: 'hidden' }}>
+    <View
+      accessible={Platform.OS !== 'web'}
+      accessibilityRole="image"
+      accessibilityLabel={`보낼 그림. ${named ? `${habit.name} ` : ''}참은 날 ${days}일. ${tankSays(b.name, seed, tank)}`}
+      style={{ width: W, height: H, backgroundColor: c.bg, overflow: 'hidden' }}
+    >
       <View style={{ height: head, paddingHorizontal: 24 * k, paddingTop: 20 * k }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <T v="bodyStrong" numberOfLines={1} style={{ fontSize: 16 * k, lineHeight: 24 * k, flexShrink: 1 }}>

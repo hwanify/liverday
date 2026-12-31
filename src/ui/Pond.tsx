@@ -102,6 +102,7 @@ export function Pond({
   scene,
   wave = true,
   radius = 0,
+  label,
   children,
 }: {
   buddy: Buddy;
@@ -115,6 +116,8 @@ export function Pond({
   scene?: ReactNode;
   wave?: boolean;
   radius?: number;
+  /** 화면 읽기용 이름. 물·물건·루파 그림을 하나로 묶어 읽는다 (기본: '초록 루파의 수조') */
+  label?: string;
   children?: ReactNode;
 }) {
   const p = water[phase];
@@ -126,25 +129,28 @@ export function Pond({
 
   return (
     <View style={{ width: W, height: H, borderRadius: radius, overflow: 'hidden' }}>
-      <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill}>
-        <Path d={wave ? `M0 13C${x(0.12)} 1 ${x(0.22)} 1 ${x(0.34)} 10S${x(0.58)} 20 ${x(0.7)} 10S${x(0.9)} 1 ${x(1)} 9V${H}H0Z` : `M0 0H${W}V${H}H0Z`} fill={p.water} />
-        <Path d={blade(W * 0.52, H * 0.94, H * 0.2, -6, 7)} fill={p.weed} />
-        <Path d={blade(W * 0.94, H * 0.94, H * 0.3, -9, 9)} fill={p.weed} />
-        <Path d={`M0 ${sandY + 2}C${x(0.2)} ${sandY - 9} ${x(0.42)} ${sandY + 7} ${x(0.66)} ${sandY - 1}S${x(0.92)} ${sandY - 5} ${W} ${sandY}V${H}H0Z`} fill={p.sand} />
-        {figure ? null : <Ellipse cx={W - right - F * 0.5} cy={H - feet + 1} rx={F * 0.24} ry={5} fill={p.shade} />}
-      </Svg>
+      {/* 그림은 한 덩어리로 읽고, 누를 수 있는 것(children)만 따로 읽는다 */}
+      <View style={StyleSheet.absoluteFill} accessible={native} accessibilityRole="image" accessibilityLabel={label ?? `${buddy.name}의 수조`}>
+        <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill}>
+          <Path d={wave ? `M0 13C${x(0.12)} 1 ${x(0.22)} 1 ${x(0.34)} 10S${x(0.58)} 20 ${x(0.7)} 10S${x(0.9)} 1 ${x(1)} 9V${H}H0Z` : `M0 0H${W}V${H}H0Z`} fill={p.water} />
+          <Path d={blade(W * 0.52, H * 0.94, H * 0.2, -6, 7)} fill={p.weed} />
+          <Path d={blade(W * 0.94, H * 0.94, H * 0.3, -9, 9)} fill={p.weed} />
+          <Path d={`M0 ${sandY + 2}C${x(0.2)} ${sandY - 9} ${x(0.42)} ${sandY + 7} ${x(0.66)} ${sandY - 1}S${x(0.92)} ${sandY - 5} ${W} ${sandY}V${H}H0Z`} fill={p.sand} />
+          {figure ? null : <Ellipse cx={W - right - F * 0.5} cy={H - feet + 1} rx={F * 0.24} ry={5} fill={p.shade} />}
+        </Svg>
 
-      {BUBBLES.map((b, i) => (
-        <Bubble key={i} {...b} width={W} height={H} color={p.bubble} />
-      ))}
+        {BUBBLES.map((b, i) => (
+          <Bubble key={i} {...b} width={W} height={H} color={p.bubble} />
+        ))}
 
-      {scene}
+        {scene}
 
-      {figure ?? (
-        <View style={{ position: 'absolute', right, top: H - feet - F, width: F, height: F }} pointerEvents="none">
-          <Bob>{art ? art(F) : <Image source={buddy.hello} style={{ width: F, height: F }} resizeMode="contain" accessibilityIgnoresInvertColors />}</Bob>
-        </View>
-      )}
+        {figure ?? (
+          <View style={{ position: 'absolute', right, top: H - feet - F, width: F, height: F }} pointerEvents="none">
+            <Bob>{art ? art(F) : <Image source={buddy.hello} style={{ width: F, height: F }} resizeMode="contain" accessibilityIgnoresInvertColors />}</Bob>
+          </View>
+        )}
+      </View>
 
       {children ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">

@@ -184,6 +184,12 @@ export function tankAt(seed: string, kept: number): TankGift[] {
   return giftsOf(seed).filter((t) => t.day <= Math.max(0, kept));
 }
 
+/** 화면 읽기용 수조 설명: "초록 루파의 수조. 불가사리, 꽃 화관" (연 선물만) */
+export function tankSays(owner: string, seed: string, kept: number): string {
+  const names = tankAt(seed, kept).map((t) => t.name);
+  return names.length ? `${owner}의 수조. ${names.join(', ')}` : `${owner}의 수조`;
+}
+
 /** 다음 선물까지 (무엇인지는 비밀). 수조가 다 찼으면 null */
 export function nextGift(kept: number): { day: number; left: number } | null {
   const day = GOLD.find((d) => d > Math.max(0, kept));

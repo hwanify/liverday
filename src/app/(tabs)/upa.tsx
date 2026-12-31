@@ -238,7 +238,7 @@ export default function Upa() {
         onContentSizeChange={() => log.length && scroll.current?.scrollToEnd({ animated: true })}
       >
         {ready && !log.length && hero >= 56 ? (
-          <View style={[s.hi, { minHeight: hero + 8 }]}>
+          <View aria-hidden style={[s.hi, { minHeight: hero + 8 }]}>
             <WornBuddy buddy={b} size={hero} wear={worn} />
           </View>
         ) : null}

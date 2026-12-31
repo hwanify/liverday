@@ -1,9 +1,10 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, wonSay } from '../core/format';
 import { keptDates, WALL } from '../core/garlic';
-import { seedOf, tankAt } from '../core/tank';
+import { seedOf, tankAt, tankSays } from '../core/tank';
 import { DateKey, fromKey } from '../lib/date';
 import { useStore } from '../state/Store';
 import { Btn } from '../ui/Button';
@@ -34,6 +35,8 @@ export default function Hundred() {
   const { h } = useLocalSearchParams<{ h?: string }>();
   const { width: winW, height: winH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  /** 맨 위 글자가 실제로 차지한 높이: 좁은 폰·큰 글씨에서 한마디가 두 줄이 되면 수조를 그만큼 줄인다 */
+  const [headH, setHeadH] = useState(0);
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   const habit = habits.find((x) => x.id === h) ?? active;
@@ -47,7 +50,7 @@ export default function Hundred() {
   const room = winH - insets.top - Math.max(insets.bottom, 12);
   const small = room < W * 0.8 + TALL.head + TALL.foot;
   const size = small ? SHORT : TALL;
-  const H = Math.round(Math.max(W * 0.5, Math.min(W * 1.05, room - size.head - size.foot)));
+  const H = Math.round(Math.max(W * 0.5, Math.min(W * 1.05, room - Math.max(size.head, headH) - size.foot)));
   const filledOn = keptDates(habit, data.logs[habit.id], today)[WALL - 1];
   const gain = habit.perDay > 0 ? wonSay(habit.perDay * WALL) : habit.minutes > 0 ? duration(habit.minutes * WALL) : null;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -56,7 +59,10 @@ export default function Hundred() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: W, paddingTop: insets.top }}>
-          <View style={[s.pad, { height: size.head, justifyContent: 'flex-end', paddingBottom: small ? 14 : 20 }]}>
+          <View
+            onLayout={(e) => setHeadH(Math.ceil(e.nativeEvent.layout.height))}
+            style={[s.pad, { minHeight: size.head, justifyContent: 'flex-end', paddingTop: 10, paddingBottom: small ? 14 : 20 }]}
+          >
             <T v="bodyStrong">{habit.name}</T>
             <View style={s.number}>
               <T v="hero" style={small ? s.numberSmall : null}>
@@ -76,6 +82,7 @@ export default function Hundred() {
               buddy={b}
               width={W}
               height={H}
+              label={`${tankSays(b.name, seed, WALL)}. 친구 루파 셋도 와 있어요`}
               scene={
                 <>
                   <Friends buddy={b} width={W} height={H} />

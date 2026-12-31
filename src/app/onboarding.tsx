@@ -81,7 +81,7 @@ export default function Onboarding() {
         <View style={s.title}>
           <T v="display">100일,{'\n'}루파랑 같이 참아요</T>
         </View>
-        <Pond buddy={MAIN} width={width} height={H} figure={<Group w={width} h={H} />} />
+        <Pond buddy={MAIN} width={width} height={H} label="수조에 모여 있는 루파 넷" figure={<Group w={width} h={H} />} />
       </View>
       <View style={[s.bottom, { width, alignSelf: 'center' }]}>
         <Btn title="시작하기" onPress={() => setStarted(true)} />

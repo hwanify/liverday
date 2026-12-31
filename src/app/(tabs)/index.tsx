@@ -7,7 +7,7 @@ import { duration, wonSay } from '../../core/format';
 import { HabitStats, isGold, waitingGifts, WALL } from '../../core/garlic';
 import { guestOn, metGuests } from '../../core/guest';
 import type { Habit } from '../../core/model';
-import { nextGift, seedOf, tankAt } from '../../core/tank';
+import { nextGift, seedOf, tankAt, tankSays } from '../../core/tank';
 import { GiftSheet } from '../../features/gifts/GiftSheet';
 import { GuestSheet } from '../../features/guests/GuestSheet';
 import { formatKorean } from '../../lib/date';
@@ -162,6 +162,7 @@ export default function Home() {
             width={W}
             height={H}
             phase={phase}
+            label={tankSays(b.name, seed, heroKept)}
             scene={<TankLayer key={habit.id} buddy={b} seed={seed} width={W} height={H} phase={phase} kept={heroKept} from={heroFrom} delay={delay} />}
             art={(F) => <WornBuddy key={habit.id} buddy={b} size={F} wear={tankAt(seed, heroKept).filter((t) => t.kind === 'wear')} from={heroFrom} delay={delay} dark={dark} />}
           >

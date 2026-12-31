@@ -96,6 +96,6 @@ const s = StyleSheet.create({
     minWidth: 0,
     outlineStyle: 'none',
   } as object,
-  presets: { flexDirection: 'row', gap: 22, marginTop: 4, flexWrap: 'wrap' },
-  preset: { height: 44, justifyContent: 'center' },
+  presets: { flexDirection: 'row', marginTop: 4, marginHorizontal: -11, flexWrap: 'wrap' },
+  preset: { height: 44, justifyContent: 'center', paddingHorizontal: 11 },
 });

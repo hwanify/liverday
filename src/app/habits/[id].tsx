@@ -140,7 +140,7 @@ const s = StyleSheet.create({
   buddy: { flex: 1, alignItems: 'center' },
   art: { width: 76, height: 76 },
   on: { width: 20, height: 3, borderRadius: 2, marginTop: 4 },
-  starts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 },
-  start: { height: 44, justifyContent: 'center' },
+  starts: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -10 },
+  start: { height: 44, justifyContent: 'center', paddingHorizontal: 10 },
   archive: { marginTop: 26, height: 48, justifyContent: 'center', alignSelf: 'flex-start' },
 });

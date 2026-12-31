@@ -85,6 +85,7 @@ function Body({ buddy: b, seed, n, more, width: W, onClose, onNext }: { buddy: B
           buddy={b}
           width={W}
           height={H}
+          label={`${b.name}의 수조`}
           scene={<TankLayer buddy={b} seed={seed} width={W} height={H} kept={n} from={from} delay={1100} />}
           art={(F) => <WornBuddy buddy={b} size={F} wear={tankAt(seed, n).filter((t) => t.kind === 'wear')} from={from} delay={1100} />}
         />

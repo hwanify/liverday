@@ -1,5 +1,5 @@
 import { GOLD, waitingGifts } from '../garlic';
-import { giftsOf, nextGift, seedOf, THINGS, tankAt, tankItemOf } from '../tank';
+import { giftsOf, nextGift, seedOf, THINGS, tankAt, tankItemOf, tankSays } from '../tank';
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => `h${i}-${(i * 7919) % 1000}`);
 
@@ -95,5 +95,16 @@ describe('루파의 수조 · 깜짝 선물', () => {
   it('씨앗이 없는 옛 습관은 id 로 (받은 선물이 안 바뀐다)', () => {
     expect(seedOf({ id: 'alcohol' })).toBe('alcohol');
     expect(seedOf({ id: 'alcohol', seed: 'k3x' })).toBe('k3x');
+  });
+});
+
+describe('수조 설명 (화면 읽기용)', () => {
+  it('선물이 없으면 이름만, 있으면 연 선물까지만 순서대로', () => {
+    expect(tankSays('초록 루파', 's77', 0)).toBe('초록 루파의 수조');
+    const names = tankAt('s77', 14).map((t) => t.name);
+    expect(names.length).toBe(4);
+    expect(tankSays('초록 루파', 's77', 14)).toBe(`초록 루파의 수조. ${names.join(', ')}`);
+    // 아직 안 온 선물은 말하지 않는다
+    expect(tankSays('초록 루파', 's77', 14)).not.toContain(giftsOf('s77')[6].name);
   });
 });

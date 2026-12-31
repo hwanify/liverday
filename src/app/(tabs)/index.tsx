@@ -16,6 +16,7 @@ import { Btn } from '../../ui/Button';
 import { buddyOf } from '../../ui/buddy';
 import { GuestSwim } from '../../ui/Guest';
 import { HabitTabs } from '../../ui/HabitTabs';
+import { Icon } from '../../ui/Icon';
 import { phaseOf, Pond } from '../../ui/Pond';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
@@ -126,12 +127,21 @@ export default function Home() {
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: W, paddingTop: insets.top + 8 }}>
-          <HabitTabs
-            habits={habits}
-            activeId={habit.id}
-            onPick={setActive}
-            dots={habits.filter((h) => h.id !== habit.id && waitingGifts(h.id, stats[h.id].garlic, data.celebrated).length > 0).map((h) => h.id)}
-          />
+          <View style={s.top}>
+            <View style={{ flex: 1 }}>
+              <HabitTabs
+                habits={habits}
+                activeId={habit.id}
+                onPick={setActive}
+                dots={habits.filter((h) => h.id !== habit.id && waitingGifts(h.id, stats[h.id].garlic, data.celebrated).length > 0).map((h) => h.id)}
+              />
+            </View>
+            {st.garlic > 0 ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="수조 그림 보내기" onPress={() => router.push(`/card?h=${encodeURIComponent(habit.id)}`)} hitSlop={6} style={({ pressed }) => [s.share, pressed && { opacity: 0.5 }]}>
+                <Icon name="share" size={22} color={c.ink3} />
+              </Pressable>
+            ) : null}
+          </View>
 
           <View style={[s.count, { height: size.count }]}>
             <Animated.View style={[s.number, { transform: [{ scale: pop.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 1.09, 1] }) }] }]}>
@@ -245,6 +255,8 @@ function Link({ title, label, onPress }: { title: string; label?: string; onPres
 }
 
 const s = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center' },
+  share: { width: 44, height: 44, marginRight: 12, alignItems: 'center', justifyContent: 'center' },
   count: { paddingHorizontal: 24 },
   number: { flexDirection: 'row', alignItems: 'flex-end', alignSelf: 'flex-start', marginLeft: -3, transformOrigin: 'left bottom' },
   numberSmall: { fontSize: 66, lineHeight: 74, letterSpacing: -3 },

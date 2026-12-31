@@ -1,8 +1,10 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { BUDDY_IDS, BuddyId, isBuddyId } from '../core/buddy';
+import { GUESTS } from '../core/guest';
 import { Rarity, RARITY, TankGift, TankId, thingOf, THINGS } from '../core/tank';
 import { BUDDY } from '../ui/buddy';
+import { GuestArt } from '../ui/Guest';
 import { Phase, Pond } from '../ui/Pond';
 import { T } from '../ui/T';
 import { BOX, Glow, TankGlyph, TankItemArt, TankLayer } from '../ui/Tank';
@@ -10,7 +12,7 @@ import { WornBuddy } from '../ui/Wear';
 
 /**
  * 개발용 (배포 빌드에서는 홈으로).
- * ?view=all : 깜짝 선물 도감 · ?view=wear : 루파가 쓴 모습
+ * ?view=all : 깜짝 선물 도감 · ?view=wear : 루파가 쓴 모습 · ?view=guests : 손님 도감
  * ?seeds=a,b,c&days=100&b=pink&night=1&w=300 : 습관(seed)마다 다르게 채워진 수조
  */
 export default function TankLab() {
@@ -18,6 +20,7 @@ export default function TankLab() {
   if (!__DEV__) return <Redirect href="/" />;
   if (q.view === 'all') return <Catalog />;
   if (q.view === 'wear') return <WearLab />;
+  if (q.view === 'guests') return <GuestLab />;
   const W = Number(q.w) || 300;
   const H = Math.round(W * 0.84);
   const ids: readonly BuddyId[] = isBuddyId(q.b) ? [q.b] : BUDDY_IDS;
@@ -49,6 +52,24 @@ export default function TankLab() {
         )}
       </View>
     </ScrollView>
+  );
+}
+
+function GuestLab() {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: 1120, gap: 8, padding: 8, backgroundColor: '#FFFFFF' }}>
+      {GUESTS.map((g, i) => {
+        const dark = i % 5 === 4;
+        return (
+          <View key={g.id} style={{ width: 215, alignItems: 'center', borderRadius: 20, padding: 10, backgroundColor: dark ? '#2E3266' : BUDDY[BUDDY_IDS[i % 4]].tint }}>
+            <GuestArt id={g.id} size={190} dark={dark} />
+            <T v="captionStrong" color={dark ? '#FFFFFF' : undefined}>
+              {g.name}
+            </T>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 

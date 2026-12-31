@@ -5,14 +5,17 @@ import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, useWindow
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, won, wonShort } from '../../core/format';
 import { isGold, waitingGifts, WALL } from '../../core/garlic';
+import { Guest, GUEST_RARITY, guestOn, knockLine, metGuests } from '../../core/guest';
 import type { Habit } from '../../core/model';
 import { nextGift, seedOf, tankAt } from '../../core/tank';
 import { GiftSheet } from '../../features/gifts/GiftSheet';
+import { GuestSheet } from '../../features/guests/GuestSheet';
 import { formatKorean } from '../../lib/date';
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
 import { Buddy, buddyOf } from '../../ui/buddy';
 import { GiftRoad } from '../../ui/GiftRoad';
+import { GuestArt, GuestSwim, Knock } from '../../ui/Guest';
 import { WornBuddy } from '../../ui/Wear';
 import { Face } from '../../ui/Face';
 import { HabitChips } from '../../ui/HabitChips';
@@ -35,6 +38,10 @@ export default function Home() {
   const [sheetAt, setSheet] = useState<{ id: string; n: number; look: boolean } | null>(null);
   /** 시트가 열려 있는 동안 홈 수조엔 n일 선물부터 숨겨 두고, 닫으면(open) 톡 나타나게 */
   const [gate, setGate] = useState<{ id: string; n: number; open: boolean } | null>(null);
+  /** 오늘 막 온 손님(헤엄쳐 들어오는 중) · 손님 책 · 똑똑 말풍선을 눌러 본 날 */
+  const [came, setCame] = useState('');
+  const [guests, setGuests] = useState(false);
+  const [asked, setAsked] = useState('');
   const plus = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // 상자가 열리기 전에 다른 탭으로 가면 거기서 튀어나오지 않게. 선물은 수조에 그대로 떠 있다
@@ -74,9 +81,16 @@ export default function Home() {
   const opened = waiting.length ? waiting[0] - 1 : st.garlic;
   const heroKept = g && !g.open ? Math.min(opened, g.n - 1) : opened;
   const heroFrom = g?.open ? g.n - 1 : Math.min(seen, opened);
+  // 오늘의 손님: 오늘 참았다고 누르면 들어와서 하루 놀다 간다. 선물 날엔 선물이 대신 온다
+  const guest = st.todayMark === 'kept' ? guestOn(seed, st.garlic) : null;
+  const knocking = st.pending && !isGold(st.garlic + 1);
+  const met = metGuests(seed, st.garlic);
+  const rainbow = tankAt(seed, heroKept).some((t) => t.id === 'rjelly');
+  const guestAt = guestSpot(rainbow);
 
   const keep = () => {
     const n = st.garlic + 1;
+    setCame(`${habit.id}#${n}`);
     mark(habit.id, today, 'kept');
     plus.setValue(0);
     Animated.timing(plus, { toValue: 1, duration: 1100, useNativeDriver: native }).start();
@@ -153,6 +167,31 @@ export default function Home() {
                   </T>
                 </View>
               </View>
+              {knocking ? (
+                <Knock
+                  text={asked === habit.id ? '오늘 참았으면\n문 열어 줘!' : knockLine(st.garlic)}
+                  label="수조 밖에 손님이 와 있어요. 오늘 참았다고 누르면 들어와요"
+                  // 무지개 해파리가 오른쪽 위에 살면 그 왼쪽에서, 위로 부른다
+                  from={rainbow ? 'top' : 'right'}
+                  right={rainbow ? Math.round(cardW * 0.27) : 12}
+                  top={Math.round(cardH * 0.07)}
+                  onPress={() => setAsked(asked === habit.id ? '' : habit.id)}
+                />
+              ) : null}
+              {guest ? (
+                <GuestSwim
+                  key={`${habit.id}#${st.garlic}`}
+                  id={guest.id}
+                  label={`${guest.ga} 놀러 왔어요. 눌러서 보기`}
+                  x={cardW * guestAt.x}
+                  y={cardH * guestAt.y}
+                  size={Math.round(cardW * guestAt.size * (guest.rarity === 'epic' ? 1.18 : 1))}
+                  epic={guest.rarity === 'epic'}
+                  dark={dark}
+                  enter={came === `${habit.id}#${st.garlic}`}
+                  onPress={() => setGuests(true)}
+                />
+              ) : null}
               {waiting.length && !sheet ? (
                 <View style={{ position: 'absolute', left: cardW * 0.2, bottom: cardH * 0.1 }}>
                   <GiftBubble size={84} color={b.deep} dark={dark} count={waiting.length} onPress={() => openGift(waiting[0])} />
@@ -168,7 +207,7 @@ export default function Home() {
                 <Btn title={st.garlic === 0 ? '오늘 참았어' : '오늘도 참았어'} onPress={keep} style={{ flex: 2.2 }} />
               </View>
             ) : st.todayMark ? (
-              <TodayDone buddy={b} habit={habit} slip={st.todayMark === 'slip'} onUndo={() => {
+              <TodayDone buddy={b} habit={habit} slip={st.todayMark === 'slip'} guest={guest} gift={isGold(st.garlic)} onGuest={() => setGuests(true)} onUndo={() => {
                   clearTimeout(timer.current);
                   mark(habit.id, today, null);
                 }} />
@@ -232,6 +271,21 @@ export default function Home() {
             />
             <View style={s.rowLine} />
             <Row left={<Face buddy={b} size={40} />} title="루파에게 털어놓기" sub="오늘 있었던 일, 그냥 말해도 돼요" onPress={() => router.navigate('/upa')} />
+            {met.length ? (
+              <>
+                <View style={s.rowLine} />
+                <Row
+                  left={
+                    <IconTile bg={c.white}>
+                      <GuestArt id={met.reduce((a, x) => (x.last > a.last ? x : a)).guest.id} size={36} />
+                    </IconTile>
+                  }
+                  title="놀러 온 손님"
+                  sub={`지금까지 ${met.length}명을 만났어요`}
+                  onPress={() => setGuests(true)}
+                />
+              </>
+            ) : null}
           </View>
         </View>
       </ScrollView>
@@ -262,6 +316,8 @@ export default function Home() {
         </View>
       </Sheet>
 
+      <GuestSheet open={guests} buddy={b} met={met} today={guest?.id ?? null} onClose={() => setGuests(false)} />
+
       <GiftSheet
         buddy={b}
         seed={seed}
@@ -276,9 +332,32 @@ export default function Home() {
   );
 }
 
-function TodayDone({ buddy, habit, slip, onUndo }: { buddy: Buddy; habit: Habit; slip: boolean; onUndo: () => void }) {
-  return (
-    <View style={[s.doneBox, { backgroundColor: slip ? c.fill : buddy.tint }]}>
+/** 손님 자리: 수조에서 늘 비는 오른쪽 위. 무지개 해파리가 사는 수조에선 그 왼쪽 */
+function guestSpot(rjelly: boolean): { x: number; y: number; size: number } {
+  return rjelly ? { x: 0.625, y: 0.13, size: 0.19 } : { x: 0.83, y: 0.165, size: 0.235 };
+}
+
+function TodayDone({
+  buddy,
+  habit,
+  slip,
+  guest,
+  gift,
+  onGuest,
+  onUndo,
+}: {
+  buddy: Buddy;
+  habit: Habit;
+  slip: boolean;
+  guest: Guest | null;
+  gift: boolean;
+  onGuest: () => void;
+  onUndo: () => void;
+}) {
+  const sub = slip ? '참은 날은 그대로예요. 내일 다시 같이 해요' : guest ? `${guest.ga} 놀러 왔어요` : gift ? '선물 날까지 잘 왔어요' : '내일도 같이 해요';
+  const rare = guest ? GUEST_RARITY[guest.rarity] : undefined;
+  const text = (
+    <>
       <View style={[s.doneIcon, { backgroundColor: slip ? c.white : buddy.ink }]}>
         {slip ? <Icon name="heart" size={16} color={buddy.ink} stroke={2.2} /> : <Icon name="check" size={16} color={c.white} stroke={2.6} />}
       </View>
@@ -286,10 +365,30 @@ function TodayDone({ buddy, habit, slip, onUndo }: { buddy: Buddy; habit: Habit;
         <T v="calloutStrong" color={slip ? c.ink : buddy.ink}>
           {slip ? (habit.kind === 'alcohol' ? '오늘은 해장 모드예요' : '오늘은 쉬어 가는 날이에요') : '오늘도 참았어요'}
         </T>
-        <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
-          {slip ? '참은 날은 그대로예요. 내일 다시 같이 해요' : '내일도 같이 해요'}
-        </T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 1 }}>
+          <T v="caption" color={c.ink2}>
+            {sub}
+          </T>
+          {rare ? (
+            <T v="captionStrong" color={guest?.rarity === 'epic' ? c.goldInk : buddy.ink}>
+              {' · '}
+              {rare}
+            </T>
+          ) : null}
+          {guest ? <Icon name="chevronRight" size={14} color={c.ink3} /> : null}
+        </View>
       </View>
+    </>
+  );
+  return (
+    <View style={[s.doneBox, { backgroundColor: slip ? c.fill : buddy.tint }]}>
+      {guest ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`오늘도 참았어요. ${sub}. 손님 보기`} onPress={onGuest} hitSlop={8} style={s.doneMain}>
+          {text}
+        </Pressable>
+      ) : (
+        <View style={s.doneMain}>{text}</View>
+      )}
       <Pressable accessibilityRole="button" accessibilityLabel="오늘 기록 취소" onPress={onUndo} hitSlop={10}>
         <T v="captionStrong" color={c.ink3}>
           취소
@@ -347,6 +446,7 @@ const s = StyleSheet.create({
     paddingVertical: 4,
   },
   doneBox: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: r.lg, paddingHorizontal: 16, paddingVertical: 14, minHeight: 56 },
+  doneMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   doneIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginTop: 12, paddingVertical: 16, borderRadius: r.lg, backgroundColor: c.fill },
   vline: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: '#D9D9E0' },

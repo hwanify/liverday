@@ -725,7 +725,7 @@ export function TankLayer({
         </Bob>
       ) : null}
       {duck ? (
-        <Bob x={W * (rjelly ? 0.58 : 0.74)} y={H * 0.07} amp={3 * k} dur={1500} tilt={5}>
+        <Bob x={W * (rjelly ? 0.4 : 0.55)} y={H * (rjelly ? 0.035 : 0.07)} amp={3 * k} dur={1500} tilt={5}>
           <Pop fresh={isFresh(duck)} delay={delay} w={32 * k * 1.25} h={26 * k * 1.25}>
             <TankItemArt id="duck" buddy={buddy} k={k * 1.25} dark={dark} />
           </Pop>

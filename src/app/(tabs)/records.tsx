@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { ReactNode, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { dayState, DayState, HabitStats, keptDates, waitingGifts, WALL } from '../../core/garlic';
+import { dayState, DayState, HabitStats, keptDates, monthLook, monthSays, waitingGifts, WALL } from '../../core/garlic';
 import type { DayLog, Habit, Mark } from '../../core/model';
 import { duration, wonSay } from '../../core/format';
 import { metGuests } from '../../core/guest';
@@ -28,12 +28,12 @@ const FADE_AFTER = 7;
 
 const isKept = (st: DayState) => st === 'kept' || st === 'auto';
 
-type Item = { kind: 'day'; d: DateKey } | { kind: 'run'; from: DateKey; to: DateKey } | { kind: 'month'; label: string };
+type Item = { kind: 'day'; d: DateKey } | { kind: 'run'; from: DateKey; to: DateKey } | { kind: 'month'; label: string; /** 그 달 돌아보기 한마디 */ say: string | null };
 
 /**
  * 하루 일기 줄: 오늘부터 시작일까지 거꾸로.
  * 메모·했어·선물 날이 아닌 '그냥 참은 날'은 이어진 만큼 한 줄로 묶는다 (open 에 있는 묶음은 펼침).
- * 달이 바뀌면 달 이름 줄.
+ * 달이 바뀌면 달 이름 줄과 그 달 돌아보기 한마디.
  */
 function diaryItems(h: Habit, logs: Record<DateKey, DayLog> | undefined, today: DateKey, nth: Map<DateKey, number>, open: Set<DateKey>): Item[] {
   const out: Item[] = [];
@@ -50,7 +50,7 @@ function diaryItems(h: Habit, logs: Record<DateKey, DayLog> | undefined, today: 
       flush();
       month = d.slice(0, 7);
       const y = Number(month.slice(0, 4));
-      out.push({ kind: 'month', label: `${y !== Number(today.slice(0, 4)) ? `${y}년 ` : ''}${Number(month.slice(5, 7))}월` });
+      out.push({ kind: 'month', label: `${y !== Number(today.slice(0, 4)) ? `${y}년 ` : ''}${Number(month.slice(5, 7))}월`, say: monthSays(monthLook(h, logs, month, today)) });
     }
     const st = dayState(h, logs, d, today);
     const plain = d !== today && isKept(st) && !logs?.[d]?.memo && !tankItemOf(seedOf(h), nth.get(d) ?? 0);
@@ -149,9 +149,14 @@ export default function Records() {
         {items.slice(0, limit).map((it, i) => {
           if (it.kind === 'month')
             return (
-              <T key={`m${i}`} v="title2" style={s.month}>
-                {it.label}
-              </T>
+              <View key={`m${i}`} style={s.month}>
+                <T v="title2">{it.label}</T>
+                {it.say ? (
+                  <T v="body" color={c.ink2} style={{ marginTop: 2 }}>
+                    {it.say}
+                  </T>
+                ) : null}
+              </View>
             );
           if (it.kind === 'run') {
             const n = diffDays(it.from, it.to) + 1;

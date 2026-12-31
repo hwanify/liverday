@@ -1,4 +1,4 @@
-import { addDays, DateKey, diffDays, todayKey } from '../lib/date';
+import { addDays, DateKey, diffDays, fromKey, todayKey } from '../lib/date';
 import type { DayLog, Habit, Mark } from './model';
 
 /** 판 하나의 칸 수. 100칸을 채우면 졸업, 다음 판(시즌)으로 넘어간다 */
@@ -165,4 +165,35 @@ export function keptDates(h: Habit, logs: Record<DateKey, DayLog> | undefined, t
   }
   if (L[today]?.mark === 'kept') out.push(today);
   return out;
+}
+
+/** 한 달 돌아보기: 그 달에 참은 날 수, 한 날 수, 한 날이 몰린 요일(0=일. 둘 이상이고 혼자 제일 많을 때만) */
+export type MonthLook = { kept: number; slips: number; dow: number | null };
+
+/** ym 은 'YYYY-MM'. 시작한 날부터, 오늘은 '참았어'를 눌렀을 때만 센다 (habitStats 와 같은 규칙) */
+export function monthLook(h: Habit, logs: Record<DateKey, DayLog> | undefined, ym: string, today: DateKey = todayKey()): MonthLook {
+  const first = `${ym}-01`;
+  const byDow = [0, 0, 0, 0, 0, 0, 0];
+  let kept = 0;
+  let slips = 0;
+  for (let d = first < h.startDate ? h.startDate : first; d.slice(0, 7) === ym && d <= today; d = addDays(d, 1)) {
+    const st = dayState(h, logs, d, today);
+    if (st === 'kept' || st === 'auto') kept++;
+    else if (st === 'slip') {
+      slips++;
+      byDow[fromKey(d).getDay()]++;
+    }
+  }
+  const top = Math.max(...byDow);
+  const dow = top >= 2 && byDow.filter((n) => n === top).length === 1 ? byDow.indexOf(top) : null;
+  return { kept, slips, dow };
+}
+
+const DOW_NAME = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** 달 이름 아래 한마디. 참은 날이 없는 달은 아무 말도 하지 않는다 (탓하지 않기) */
+export function monthSays(m: MonthLook): string | null {
+  if (!m.kept) return null;
+  if (!m.slips) return `하루도 안 거르고 ${m.kept}일을 참았어요.`;
+  return `${m.kept}일을 참았어요.${m.dow === null ? '' : ` 했던 날은 ${DOW_NAME[m.dow]}요일이 많았어요.`}`;
 }

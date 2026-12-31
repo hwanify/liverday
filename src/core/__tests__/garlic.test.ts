@@ -3,7 +3,7 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { pickBuddies } from '../buddy';
-import { dayState, goldKeysUpTo, habitStats, isGold, nextGoldAfter, pendingGold, seasonOf } from '../garlic';
+import { dayState, goldKeysUpTo, habitStats, isGold, monthLook, monthSays, nextGoldAfter, pendingGold, seasonOf } from '../garlic';
 import { migrateV1, v1PerDay } from '../migrate';
 import type { DayLog, Habit } from '../model';
 import { fromBackup, KEY, loadData, normalize, toBackup, V1_KEY } from '../storage';
@@ -189,5 +189,38 @@ describe('루파 친구 붙이기', () => {
     expect((await loadData()).habits).toEqual([]);
     await AsyncStorage.setItem(KEY, JSON.stringify({ habits: [habit({ buddy: 'mint' })] }));
     expect((await loadData()).habits[0].buddy).toBe('mint');
+  });
+});
+
+describe('한 달 돌아보기', () => {
+  const h = { id: 'a', kind: 'alcohol', name: '술', perDay: 7000, minutes: 0, buddy: 'mint', startDate: '2026-10-17', archived: false, createdAt: '' } as Habit;
+  const slip = (...ds: string[]): Record<string, DayLog> => Object.fromEntries(ds.map((d) => [d, { mark: 'slip', updatedAt: '' } as DayLog]));
+  const today = '2026-12-31';
+
+  it('시작한 달은 시작한 날부터 센다', () => {
+    expect(monthLook(h, {}, '2026-10', today)).toEqual({ kept: 15, slips: 0, dow: null });
+    expect(monthSays(monthLook(h, {}, '2026-10', today))).toBe('하루도 안 거르고 15일을 참았어요.');
+  });
+
+  it('한 날이 같은 요일에 둘 이상 몰리면 그 요일을 말한다', () => {
+    // 11월 13일·20일은 금요일, 17일은 화요일
+    const m = monthLook(h, slip('2026-11-13', '2026-11-20', '2026-11-17'), '2026-11', today);
+    expect(m).toEqual({ kept: 27, slips: 3, dow: 5 });
+    expect(monthSays(m)).toBe('27일을 참았어요. 했던 날은 금요일이 많았어요.');
+  });
+
+  it('요일이 비기거나 한 번뿐이면 요일은 말하지 않는다', () => {
+    expect(monthSays(monthLook(h, slip('2026-11-13'), '2026-11', today))).toBe('29일을 참았어요.');
+    expect(monthLook(h, slip('2026-11-13', '2026-11-20', '2026-11-17', '2026-11-24'), '2026-11', today).dow).toBeNull();
+  });
+
+  it('이번 달은 오늘 참았어를 누르기 전까지 어제까지만 센다', () => {
+    expect(monthLook(h, {}, '2026-12', today).kept).toBe(30);
+    expect(monthLook(h, { [today]: { mark: 'kept', updatedAt: '' } as DayLog }, '2026-12', today).kept).toBe(31);
+  });
+
+  it('참은 날이 없는 달은 아무 말도 하지 않는다', () => {
+    const late = { ...h, startDate: '2026-11-30' };
+    expect(monthSays(monthLook(late, slip('2026-11-30'), '2026-11', today))).toBeNull();
   });
 });

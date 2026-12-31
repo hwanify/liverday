@@ -8,11 +8,11 @@ const VB = '18 -64 566 566';
 const b64 = (f, m) => `data:${m};base64,` + fs.readFileSync(ROOT + f).toString('base64');
 // 아이콘은 앱의 수조 그대로: 하늘색 물 + 모래 + 루파. 그라데이션·방울 없음 (docs/v13/CLEAN.md)
 const WATER = '#D8EBF2';
-/** 아이콘의 물은 앱보다 한 단계 진하게: 밝은 배경화면에서도 눈에 띄게 (사용자 요청) */
-const ICON_WATER = '#B3D9E8';
+/** 아이콘의 물은 깊은 파랑: 밝은 루파가 묻히지 않고 또렷하게 (연한 물색은 루파 색과 겹쳐 보였다) */
+const ICON_WATER = '#2F6496';
 const SAND = '#F1E6D2';
 const BG = `<rect width="1024" height="1024" fill="${ICON_WATER}"/>`;
-const L = (o) => lupa({ body: '#97DDCA', deep: '#3BB39E', cheek: '#6FCDB6', ...o });
+const L = (o) => lupa(o);
 const x = (k) => (1024 * k).toFixed(0);
 /** 루파 앞에 놓이는 모래 언덕. y = 모래가 시작하는 높이 */
 const sand = (y) => `<path d="M0 ${y + 6}C${x(0.2)} ${y - 26} ${x(0.42)} ${y + 22} ${x(0.66)} ${y - 4}S${x(0.92)} ${y - 16} 1024 ${y}V1024H0Z" fill="${SAND}"/>`;

@@ -71,12 +71,13 @@
 - 유료 화면: 닫기, 복원, 가격·기간·자동 갱신 안내가 있어야 한다 (결제를 붙일 때 확인).
 
 ## 출시 전 체크
-- [ ] `PRO_PREVIEW_ENABLED=false` (`src/features/pro/ProProvider.tsx`), `/tank-lab` 막기
-- [ ] 앱 버전 1.0.0 (`app.json`), EAS Build로 iOS·Android 아이콘·스플래시·알림 확인
-- [ ] 큰 글씨·작은 폰을 진짜 앱 빌드에서 한 번 더 보기 (웹에서는 흉내 내어 확인함)
+- [x] Pro 미리보기·실험 화면: 스토어 빌드(EAS production)에서는 저절로 꺼진다. 손으로 바꿀 것 없음
+- [x] 앱 버전 1.0.0 (`app.json`), 패키지 버전 맞춤, 알림 아이콘, iOS·Android 프로젝트 생성 확인(`expo prebuild`)
+- [ ] 진짜 앱 빌드에서 아이콘·스플래시·알림·큰 글씨·작은 폰을 한 번 더 보기 (웹에서는 흉내 내어 확인함)
 
 사용자만 할 수 있는 것
 - [ ] 이름 '백일루파' 확정. 번들 ID `com.hwanify.liverday`는 출시하면 못 바꾼다
 - [ ] 문의 이메일을 `src/content/legal.json`의 `contact`에 넣기 (비워 두면 '스토어 개발자 연락처' 안내가 나온다)
 - [ ] 애플 개발자·구글 플레이 계정, App Store Connect·Play Console 입력과 제출
+- [ ] 앱 빌드: Expo 계정으로 `eas build --profile production` (iOS는 애플 개발자 계정 필요)
 - [ ] 결제: RevenueCat 키와 상품 등록. AI 대화: GitHub Secrets 4개 (`server/coach/README.md`)

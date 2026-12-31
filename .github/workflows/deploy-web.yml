@@ -36,6 +36,8 @@ jobs:
         env:
           # AI 대화 서버 공개 주소 (키 아님). 비어 있으면 앱에 AI 대화가 안 보인다
           EXPO_PUBLIC_COACH_URL: ${{ vars.COACH_URL }}
+          # 시험용 웹에서만 Pro 미리보기('나' 탭 버전 5번)를 켠다. 스토어 빌드에는 없다
+          EXPO_PUBLIC_PREVIEW: '1'
         run: npx expo export -p web
 
       - name: SPA fallback + disable Jekyll + legal pages

@@ -2,7 +2,7 @@
   "expo": {
     "name": "백일루파",
     "slug": "liverday",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "liverday",
     "icon": "./assets/icon.png",
@@ -14,7 +14,10 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.hwanify.liverday"
+      "bundleIdentifier": "com.hwanify.liverday",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.hwanify.liverday",
@@ -42,10 +45,12 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
           "color": "#2B9684"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-status-bar"
     ],
     "experiments": {
       "baseUrl": "/liverday"

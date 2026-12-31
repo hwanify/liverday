@@ -5,7 +5,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { FREE_HABITS } from '../../core/habits';
 import type { Habit } from '../../core/model';
 import { NotifySettings } from '../../features/notify/NotifySettings';
-import { usePro } from '../../features/pro/ProProvider';
+import { PRO_PREVIEW_ENABLED, usePro } from '../../features/pro/ProProvider';
 import { useInstall } from '../../lib/pwa';
 import { useStore } from '../../state/Store';
 import { buddyOf } from '../../ui/buddy';
@@ -84,7 +84,8 @@ export default function Me() {
             </T>
           </Pressable>
         ))}
-        <Pressable accessibilityLabel="앱 버전" onPress={tapVersion} style={s.footLink}>
+        {/* 스토어 빌드에서는 누를 수 없는 글자 */}
+        <Pressable accessibilityLabel={`앱 버전 ${Constants.expoConfig?.version ?? ''}`} onPress={PRO_PREVIEW_ENABLED ? tapVersion : undefined} disabled={!PRO_PREVIEW_ENABLED} style={s.footLink}>
           <T v="callout" color={c.ink3}>
             {Constants.expoConfig?.version ?? ''}
           </T>

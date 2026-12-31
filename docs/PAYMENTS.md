@@ -29,6 +29,6 @@ expo.dev → 프로젝트 → Environment variables:
 - 유료 화면: 스토어 가격 표시, 자동 갱신·해지 안내 문구, 구매 복원.
 
 ## 출시 전
-- `PRO_PREVIEW_ENABLED=false` (src/features/pro/ProProvider.tsx) — 버전 5번 탭 미리보기 끄기.
+- 버전 5번 탭 미리보기(`PRO_PREVIEW_ENABLED`)는 스토어 빌드(EAS production)에서 저절로 꺼진다. 시험용 웹과 EAS development·preview만 `EXPO_PUBLIC_PREVIEW=1`.
 - AI 대화는 서버가 RevenueCat에서 구독을 직접 확인해요. RevenueCat **비밀 키(`sk_…`)를 GitHub Secrets `REVENUECAT_SECRET_KEY`** 에 넣기 (앱에는 절대 안 넣음).
 - TestFlight(샌드박스) 결제로 AI 대화가 열리는지 꼭 확인.

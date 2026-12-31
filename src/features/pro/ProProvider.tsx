@@ -4,9 +4,10 @@ import { noopPurchases, PurchasesAdapter } from './purchases';
 
 /**
  * 개발용 Pro 미리보기 ('나' 탭 버전을 5번 탭).
- * 결제가 연결되면(R11 출시 준비) 반드시 false로 바꾼다.
+ * 개발 중이거나, 빌드할 때 EXPO_PUBLIC_PREVIEW=1 을 준 곳(시험용 웹, EAS 의 development·preview)에서만 켜진다.
+ * 스토어에 올리는 빌드(EAS production)에는 이 값이 없어서 저절로 꺼진다. 손으로 바꾸지 않는다.
  */
-export const PRO_PREVIEW_ENABLED = true;
+export const PRO_PREVIEW_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_PREVIEW === '1';
 const PREVIEW_KEY = 'liverday:pro-preview';
 
 /**

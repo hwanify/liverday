@@ -1,4 +1,5 @@
-// 앱 아이콘·스플래시·PWA 아이콘·공유 그림 만들기.  실행: node design/icon/make.cjs (playwright 필요)
+// 앱 아이콘·스플래시·PWA 아이콘·알림 아이콘·공유 그림 만들기.  실행: node design/icon/make.cjs (playwright 필요)
+// 하나만 다시 만들 때: node design/icon/make.cjs notification  (파일 이름에 그 글자가 든 것만)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -29,6 +30,8 @@ const jobs = [
   ['assets/android-icon-background.png', 512, wrap(BG)],
   ['assets/android-icon-foreground.png', 512, wrap(inset(0.66, L()) + sand(760)), true],
   ['assets/android-icon-monochrome.png', 432, wrap(inset(0.66, mono)), true],
+  // 안드로이드 알림 줄의 작은 아이콘: 흰 그림 + 투명 바탕만 쓸 수 있다. 얼굴이 폭을 꽉 채우게
+  ['assets/notification-icon.png', 96, wrap(inset(1.02, mono)), true],
   ['assets/splash-icon.png', 1024, `<img src="${img('mint-hello')}" style="position:absolute;left:25%;top:25%;width:50%">`, true],
   ['assets/favicon.png', 48, `<div style="border-radius:11px;overflow:hidden;width:48px;height:48px">${full}</div>`, true],
   ['public/icons/icon-192.png', 192, full],
@@ -48,14 +51,18 @@ const og = `<style>@font-face{font-family:P;src:url(${b64('assets/fonts/Pretenda
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage();
+  const only = process.argv[2];
   for (const [out, size, html, clear] of jobs) {
+    if (only && !out.includes(only)) continue;
     await p.setViewportSize({ width: size, height: size });
     await p.setContent(`<body style="margin:0;background:transparent"><div style="position:relative;width:${size}px;height:${size}px;overflow:hidden">${html}</div></body>`);
     await p.screenshot({ path: ROOT + out, omitBackground: !!clear });
   }
-  await p.setViewportSize({ width: 1200, height: 630 });
-  await p.setContent(`<body style="margin:0">${og}</body>`);
-  await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: ROOT + 'public/og.png' });
+  if (!only || 'public/og.png'.includes(only)) {
+    await p.setViewportSize({ width: 1200, height: 630 });
+    await p.setContent(`<body style="margin:0">${og}</body>`);
+    await p.evaluate(() => document.fonts.ready);
+    await p.screenshot({ path: ROOT + 'public/og.png' });
+  }
   await b.close();
 })();

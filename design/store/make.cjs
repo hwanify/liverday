@@ -69,7 +69,7 @@ const tap = (page, name) => page.getByRole('button', { name }).first().click();
 const SHOTS = [
   { say: '100일,\n루파랑 같이 참아요', d: data({ days: 19 }), path: '' },
   { say: '술, 담배, 숏폼, 야식\n무엇이든 참아 봐요', d: null, path: '', act: async (p) => { await tap(p, '시작하기'); await run(p, 700); } },
-  { say: '참다 보면\n수조에 선물이 와요', d: data({ days: 6 }), path: '', act: async (p) => { await tap(p, '오늘도 참았어'); await run(p, 1900); await run(p, 3200); } },
+  { say: '참다 보면\n수조에 선물이 와요', d: data({ days: 6 }), path: '', act: async (p) => { await tap(p, '오늘도 참았어'); await run(p, 1900); await p.getByRole('button', { name: /선물/ }).first().click({ force: true }); await run(p, 3200); } },
   { say: '참은 날도, 한 날도\n그대로 남아요', d: data({ days: 24, slips: [4] }), path: 'records' },
   { say: '참기 힘들 땐\n60초만 같이 숨 쉬어요', d: data({ days: 19 }), path: 'sos' },
   { say: '루파한테\n털어놓아도 돼요', d: data({ days: 19 }), path: 'upa', act: async (p) => { await tap(p, '지금 너무 당겨'); await run(p, 2500); } },

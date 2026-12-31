@@ -4,11 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, wonSay } from '../../core/format';
-import { HabitStats, isGold, waitingGifts, WALL } from '../../core/garlic';
+import { HabitStats, waitingGifts, WALL } from '../../core/garlic';
 import { guestOn, metGuests } from '../../core/guest';
 import type { Habit } from '../../core/model';
 import { nextGift, seedOf, tankAt, tankSays } from '../../core/tank';
-import { GiftSheet } from '../../features/gifts/GiftSheet';
 import { GuestSheet } from '../../features/guests/GuestSheet';
 import { formatKorean } from '../../lib/date';
 import { useStore } from '../../state/Store';
@@ -37,10 +36,8 @@ export default function Home() {
   const { width: winW, height: winH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [slipOpen, setSlipOpen] = useState(false);
-  /** 열고 있는 선물 */
-  const [sheetAt, setSheet] = useState<{ id: string; n: number } | null>(null);
-  /** 시트가 열려 있는 동안 홈 수조엔 n일 선물부터 숨겨 두고, 닫으면(open) 톡 나타나게 */
-  const [gate, setGate] = useState<{ id: string; n: number; open: boolean } | null>(null);
+  /** 방금 연 선물: from 일째보다 뒤에 온 물건이 수조에 톡 나타난다 (알림 창 없이 바로) */
+  const [popAt, setPopAt] = useState<{ id: string; from: number } | null>(null);
   /** 오늘 막 온 손님(헤엄쳐 들어오는 중) · 손님 책 */
   const [came, setCame] = useState('');
   /** 숫자와 한마디가 실제로 차지한 높이: 글자를 키운 폰에서는 그만큼 수조를 줄인다 */
@@ -48,7 +45,7 @@ export default function Home() {
   const [guests, setGuests] = useState(false);
   const pop = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // 상자가 열리기 전에 다른 탭으로 가면 거기서 튀어나오지 않게. 선물은 수조에 그대로 떠 있다
+  // 100일 화면으로 넘어가기 전에 다른 탭으로 가면 거기서 튀어나오지 않게
   useFocusEffect(useCallback(() => () => clearTimeout(timer.current), []));
 
   const habit = active;
@@ -80,12 +77,10 @@ export default function Home() {
   const seed = seedOf(habit);
   /** 와 있는데 안 연 선물. 수조에는 연 것까지만 보인다 */
   const waiting = waitingGifts(habit.id, st.garlic, data.celebrated);
-  const sheet = sheetAt && sheetAt.id === habit.id ? sheetAt : null;
-  const g = gate && gate.id === habit.id ? gate : null;
-  const opened = waiting.length ? waiting[0] - 1 : st.garlic;
-  const heroKept = g && !g.open ? Math.min(opened, g.n - 1) : opened;
-  const heroFrom = g?.open ? g.n - 1 : Math.min(seen, opened);
-  const delay = g?.open ? 450 : 1200;
+  const justOpened = popAt && popAt.id === habit.id ? popAt : null;
+  const heroKept = waiting.length ? waiting[0] - 1 : st.garlic;
+  const heroFrom = justOpened ? justOpened.from : Math.min(seen, heroKept);
+  const delay = justOpened ? 120 : 1200;
   // 오늘의 손님: 오늘 참았다고 누르면 말없이 들어와서 하루 놀다 간다 (누가 왔다고 알리지 않는다)
   const guest = st.todayMark === 'kept' ? guestOn(seed, st.garlic) : null;
   const spot = tankAt(seed, heroKept).some((t) => t.id === 'rjelly') ? { x: 0.6, y: 0.17, size: 0.2 } : { x: 0.8, y: 0.17, size: 0.24 };
@@ -96,28 +91,17 @@ export default function Home() {
     mark(habit.id, today, 'kept');
     pop.setValue(0);
     Animated.timing(pop, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
-    if (!isGold(n)) return;
-    // 선물 날: 숫자가 오른 다음에 상자가 열린다. 못 연 선물이 밀려 있으면 오래된 것부터
-    const first = n <= WALL ? waitingGifts(habit.id, n, data.celebrated)[0] : data.celebrated.includes(`${habit.id}#${n}`) ? undefined : n;
-    if (first !== undefined) timer.current = setTimeout(() => openGift(first), 1300);
+    // 선물 날이면 수조에 상자가 뜬다. 여는 건 사용자가 누를 때
   };
+  /** 상자를 누르면 창을 띄우지 않고 바로 수조에 놓는다. 밀린 선물은 오래된 것부터 하나씩 */
   const openGift = (n: number) => {
-    if (n <= WALL) setGate({ id: habit.id, n, open: false });
-    setSheet({ id: habit.id, n });
-  };
-  const closeGift = () => {
-    if (sheet) markCelebrated([`${sheet.id}#${sheet.n}`]);
-    setSheet(null);
-    setGate((x) => (x ? { ...x, open: true } : x));
-    // 100일째 선물을 열었으면 100일을 채운 날 화면으로
-    if (sheet?.n === WALL) router.push(`/hundred?h=${encodeURIComponent(sheet.id)}`);
-  };
-  const nextGiftBox = () => {
-    if (!sheet) return;
-    const next = waiting.find((n) => n > sheet.n) ?? waiting.find((n) => n !== sheet.n);
-    markCelebrated([`${sheet.id}#${sheet.n}`]);
-    if (next === undefined) closeGift();
-    else setSheet({ ...sheet, n: next });
+    setPopAt({ id: habit.id, from: n - 1 });
+    markCelebrated([`${habit.id}#${n}`]);
+    // 100일째 선물을 열었으면, 수조에 놓이는 걸 본 다음 100일을 채운 날 화면으로
+    if (n === WALL) {
+      const id = habit.id;
+      timer.current = setTimeout(() => router.push(`/hundred?h=${encodeURIComponent(id)}`), 1900);
+    }
   };
   const undo = () => {
     clearTimeout(timer.current);
@@ -182,9 +166,9 @@ export default function Home() {
                 onPress={() => setGuests(true)}
               />
             ) : null}
-            {waiting.length && !sheet ? (
+            {waiting.length ? (
               <View style={{ position: 'absolute', left: W * 0.12, top: H * 0.2 }}>
-                <GiftBubble size={92} color={b.deep} dark={dark} count={waiting.length} onPress={() => openGift(waiting[0])} />
+                <GiftBubble key={waiting[0]} size={92} color={b.deep} dark={dark} count={waiting.length} onPress={() => openGift(waiting[0])} />
               </View>
             ) : null}
           </Pond>
@@ -229,7 +213,6 @@ export default function Home() {
 
       <GuestSheet open={guests} met={metGuests(seed, st.garlic)} today={guest?.id ?? null} onClose={() => setGuests(false)} />
 
-      <GiftSheet buddy={b} seed={seed} n={sheet?.n ?? null} more={sheet ? waiting.filter((n) => n !== sheet.n).length : 0} width={W} onClose={closeGift} onNext={nextGiftBox} />
     </View>
   );
 }

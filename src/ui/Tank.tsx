@@ -102,7 +102,7 @@ export const BOX: Record<TankId, [number, number, number, number]> = {
   rjelly: [-15, -15, 30, 37],
   // 루파가 쓰는 것: (0,0) 이 머리 꼭대기(머리)·두 눈 가운데(눈)·목(목)
   flowers: [-37, -21, 74, 23],
-  pirate: [-37, -31, 74, 32],
+  pirate: [-37, -31, 74, 37],
   glasses: [-37, -16, 74, 32],
   shades: [-37, -12, 74, 24],
   bowtie: [-18, -3, 36, 20],
@@ -373,9 +373,10 @@ function ItemArt({ id, p }: { id: TankId; p: Pal }) {
     case 'pirate':
       return (
         <G>
-          <Path d="M-22 -9C-20 -31 20 -31 22 -9Z" fill={p.hat} />
-          <Path d="M-36 -1C-32 -25 32 -25 36 -1C22 -10 -22 -10 -36 -1Z" fill={p.hatBrim} />
-          <Path d="M-34 -3C-22 -11 22 -11 34 -3" stroke={p.gold} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+          {/* 챙 양 끝이 머리 둥근 선을 따라 내려와 닿는다 (끝이 떠 보이지 않게) */}
+          <Path d="M-22 -7C-20 -31 20 -31 22 -7Z" fill={p.hat} />
+          <Path d="M-36 5C-32 -27 32 -27 36 5C24 -14 -24 -14 -36 5Z" fill={p.hatBrim} />
+          <Path d="M-33.5 2C-23 -15.5 23 -15.5 33.5 2" stroke={p.gold} strokeWidth={2.2} fill="none" strokeLinecap="round" />
           <Circle cx={0} cy={-19} r={5} fill="#FFFFFF" />
           <Circle cx={-1.8} cy={-19.5} r={1.2} fill="#3D3A4F" />
           <Circle cx={1.8} cy={-19.5} r={1.2} fill="#3D3A4F" />
@@ -566,22 +567,24 @@ function Rise({ x, y, top, delay, dark }: { x: number; y: number; top: number; d
 
 /** 새로 생긴 물건: 톡 하고 나타나며 반짝 고리 */
 function Pop({ fresh, delay, children, w, h }: { fresh: boolean; delay: number; children: React.ReactNode; w: number; h: number }) {
-  const v = useRef(new Animated.Value(fresh ? 0 : 1)).current;
+  // 처음 나타날 때 새것이었으면 끝까지 나타난다. 도중에 fresh 가 바뀌어도 멈추지 않는다
+  const first = useRef({ fresh, delay }).current;
+  const v = useRef(new Animated.Value(first.fresh ? 0 : 1)).current;
   const ring = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (!fresh) return;
+    if (!first.fresh) return;
     const t = setTimeout(() => {
       Animated.parallel([
         Animated.spring(v, { toValue: 1, friction: 4.5, tension: 120, useNativeDriver: native }),
         Animated.timing(ring, { toValue: 1, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
       ]).start();
-    }, delay);
+    }, first.delay);
     return () => clearTimeout(t);
-  }, [fresh, delay, v, ring]);
+  }, [first, v, ring]);
   const R = Math.max(w, h) * 1.1;
   return (
     <>
-      {fresh ? (
+      {first.fresh ? (
         <Animated.View
           pointerEvents="none"
           style={{
@@ -781,50 +784,6 @@ function BoxPart({ part, size, ribbon, gold }: { part: 'body' | 'lid'; size: num
         </G>
       )}
     </Svg>
-  );
-}
-
-/**
- * 축하 시트: 상자가 들썩들썩하다가 뚜껑이 날아가고 사라진다 (그 뒤에 수조에 물건이 톡).
- */
-export function GiftBox({ size, color, gold, delay = 150 }: { size: number; color: string; gold?: boolean; delay?: number }) {
-  const shake = useRef(new Animated.Value(0)).current;
-  const open = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const t = (v: number, d: number) => Animated.timing(shake, { toValue: v, duration: d, easing: Easing.inOut(Easing.quad), useNativeDriver: native });
-    Animated.sequence([
-      Animated.delay(delay),
-      t(-1, 90),
-      t(1, 120),
-      t(-0.8, 120),
-      t(0.8, 120),
-      t(0, 90),
-      Animated.timing(open, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
-    ]).start();
-  }, [shake, open, delay]);
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={{ width: size, height: size * BOX_H, transform: [{ rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-9deg', '9deg'] }) }] }}
-    >
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: open.interpolate({ inputRange: [0, 0.55, 1], outputRange: [1, 1, 0] }) }]}>
-        <BoxPart part="body" size={size} ribbon={color} gold={gold} />
-      </Animated.View>
-      <Animated.View
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            opacity: open.interpolate({ inputRange: [0, 0.5, 0.9], outputRange: [1, 1, 0], extrapolate: 'clamp' }),
-            transform: [
-              { translateY: open.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.6] }) },
-              { rotate: open.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '24deg'] }) },
-            ],
-          },
-        ]}
-      >
-        <BoxPart part="lid" size={size} ribbon={color} gold={gold} />
-      </Animated.View>
-    </Animated.View>
   );
 }
 

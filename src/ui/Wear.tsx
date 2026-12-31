@@ -91,7 +91,7 @@ export function WornBuddy({
             style={{ position: 'absolute', left: f.x * size + x0 * s, top: f.y * size + y0 * s, width: w, height: h, transform: [{ rotate: `${f.tilt}deg` }] }}
           >
             <Drop fresh={from !== undefined && g.day > from} delay={delay}>
-              {g.rarity === 'epic' ? <Sparkles w={w} h={h} k={size / 200} halo={false} /> : null}
+              {g.rarity === 'epic' ? <Sparkles w={w} h={h} k={size / 200} /> : null}
               <TankItemArt id={g.id} buddy={buddy} k={s} dark={dark} />
             </Drop>
           </View>

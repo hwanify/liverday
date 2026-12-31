@@ -5,7 +5,7 @@ import { Rarity, RARITY, TankGift, TankId, thingOf, THINGS } from '../core/tank'
 import { BUDDY } from '../ui/buddy';
 import { Phase, Pond } from '../ui/Pond';
 import { T } from '../ui/T';
-import { BOX, Sparkles, TankGlyph, TankItemArt, TankLayer } from '../ui/Tank';
+import { BOX, Glow, TankGlyph, TankItemArt, TankLayer } from '../ui/Tank';
 import { WornBuddy } from '../ui/Wear';
 
 /**
@@ -115,8 +115,13 @@ function Catalog() {
                     const sc = Math.min((r === 'epic' ? 96 : 84) / w0, (r === 'epic' ? 80 : 58) / h0, t.id === 'fish' ? 2.4 : r === 'epic' ? 2.2 : 1.6);
                     return (
                       <View style={{ width: w0 * sc, height: h0 * sc }}>
-                        {r === 'epic' ? <Sparkles w={w0 * sc} h={h0 * sc} k={0.85} /> : null}
-                        <TankItemArt id={t.id} buddy={b} k={sc} />
+                        {r === 'epic' ? (
+                          <Glow w={w0 * sc} h={h0 * sc} k={0.85}>
+                            <TankItemArt id={t.id} buddy={b} k={sc} />
+                          </Glow>
+                        ) : (
+                          <TankItemArt id={t.id} buddy={b} k={sc} />
+                        )}
                       </View>
                     );
                   })()}

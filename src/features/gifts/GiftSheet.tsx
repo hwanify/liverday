@@ -103,7 +103,7 @@ function Body({ buddy: b, seed, n, look, more, width: W, onClose, onNext }: { bu
             <View style={[StyleSheet.absoluteFill, { borderRadius: 24, borderWidth: 3, borderColor: '#FFC93D' }]} />
             {TWINKLE.map(([x, y], i) => (
               <View key={i} style={{ position: 'absolute', left: x * W, top: y * H, width: 34, height: 34 }}>
-                <Sparkles w={34} h={34} halo={false} k={0.8} />
+                <Sparkles w={34} h={34} k={0.8} />
               </View>
             ))}
           </Animated.View>

@@ -697,8 +697,13 @@ export function TankLayer({
         return (
           <View key={g.id} style={{ position: 'absolute', left: x - w / 2, top: y - h, width: w, height: h }}>
             <Pop fresh={isFresh(g)} delay={delay} w={w} h={h}>
-              {g.rarity === 'epic' ? <Sparkles w={w} h={h} k={k} /> : null}
-              <TankItemArt id={g.id} buddy={buddy} k={ks} dark={dark} />
+              {g.rarity === 'epic' ? (
+                <Glow w={w} h={h} k={k}>
+                  <TankItemArt id={g.id} buddy={buddy} k={ks} dark={dark} />
+                </Glow>
+              ) : (
+                <TankItemArt id={g.id} buddy={buddy} k={ks} dark={dark} />
+              )}
             </Pop>
           </View>
         );
@@ -713,8 +718,9 @@ export function TankLayer({
       {rjelly ? (
         <Bob x={W * 0.77} y={H * 0.085} amp={6 * k} dur={2600} tilt={5}>
           <Pop fresh={isFresh(rjelly)} delay={delay} w={30 * k * 1.9} h={37 * k * 1.9}>
-            <Sparkles w={30 * k * 1.9} h={37 * k * 1.9} k={k} />
-            <TankItemArt id="rjelly" buddy={buddy} k={k * 1.9} dark={dark} />
+            <Glow w={30 * k * 1.9} h={37 * k * 1.9} k={k}>
+              <TankItemArt id="rjelly" buddy={buddy} k={k * 1.9} dark={dark} />
+            </Glow>
           </Pop>
         </Bob>
       ) : null}
@@ -1162,25 +1168,33 @@ const AROUND: [number, number, number][] = [
   [0.5, -0.3, 0.6],
 ];
 
-/** 아주 희귀 물건 둘레의 반짝이 + 은은한 금빛 */
-export function Sparkles({ w, h, k = 1, halo = true, color = '#FFC93D' }: { w: number; h: number; k?: number; halo?: boolean; color?: string }) {
+/** 아주 희귀 물건: 뒤에 은은한 금빛, 앞에 반짝이. 빛은 물건을 덮지 않게 꼭 뒤에 */
+export function Glow({ w, h, k = 1, children }: { w: number; h: number; k?: number; children: React.ReactNode }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const R = Math.max(w, h) * 1.7;
   return (
+    <View style={{ width: w, height: h }}>
+      {/* 가장자리로 갈수록 사라지는 빛 (딱 잘린 동그라미로 보이지 않게) */}
+      <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: 'absolute', left: w / 2 - R / 2, top: h * 0.55 - R / 2 }}>
+        <Defs>
+          <RadialGradient id={`halo${id}`} cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" stopColor="#FFD866" stopOpacity={0.75} />
+            <Stop offset="0.5" stopColor="#FFD866" stopOpacity={0.4} />
+            <Stop offset="1" stopColor="#FFD866" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={50} cy={50} r={50} fill={`url(#halo${id})`} />
+      </Svg>
+      <View>{children}</View>
+      <Sparkles w={w} h={h} k={k} />
+    </View>
+  );
+}
+
+/** 둘레에서 반짝이는 별 */
+export function Sparkles({ w, h, k = 1, color = '#FFC93D' }: { w: number; h: number; k?: number; color?: string }) {
+  return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }}>
-      {halo ? (
-        // 가장자리로 갈수록 사라지는 빛 (딱 잘린 동그라미로 보이지 않게)
-        <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: 'absolute', left: w / 2 - R / 2, top: h * 0.55 - R / 2 }}>
-          <Defs>
-            <RadialGradient id={`halo${id}`} cx="0.5" cy="0.5" r="0.5">
-              <Stop offset="0" stopColor="#FFD866" stopOpacity={0.75} />
-              <Stop offset="0.45" stopColor="#FFD866" stopOpacity={0.4} />
-              <Stop offset="1" stopColor="#FFD866" stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Circle cx={50} cy={50} r={50} fill={`url(#halo${id})`} />
-        </Svg>
-      ) : null}
       {AROUND.map(([x, y, s], i) => (
         <Twinkle key={i} x={x * w} y={y * h} size={19 * k * s} delay={i * 290} color={i % 3 === 2 ? '#FFFFFF' : color} />
       ))}

@@ -11,6 +11,7 @@ import { BUDDY_LIST } from '../../ui/buddy';
 import { Btn } from '../../ui/Button';
 import { Page } from '../../ui/Page';
 import { Sheet } from '../../ui/Sheet';
+import { FONT_CAP } from '../../ui/fontScale';
 import { T } from '../../ui/T';
 import { c, f } from '../../ui/tokens';
 
@@ -52,7 +53,7 @@ function Form({ habit }: { habit: Habit }) {
   return (
     <Page onBack={back} bottom={<Btn title="저장" disabled={!name.trim()} onPress={save} />}>
       <View style={s.pad}>
-        <TextInput value={name} onChangeText={(t) => setName(t.slice(0, NAME_MAX))} style={s.input} accessibilityLabel="습관 이름" placeholder="이름" placeholderTextColor={c.mute} />
+        <TextInput maxFontSizeMultiplier={FONT_CAP} value={name} onChangeText={(t) => setName(t.slice(0, NAME_MAX))} style={s.input} accessibilityLabel="습관 이름" placeholder="이름" placeholderTextColor={c.mute} />
 
         <View style={s.buddies} accessibilityRole="radiogroup">
           {BUDDY_LIST.map((b) => {

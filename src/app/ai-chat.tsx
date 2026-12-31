@@ -5,6 +5,7 @@ import { useAiChat } from '../features/coach/access';
 import { AI_PER_DAY, checkWho, Why } from '../features/coach/client';
 import { Btn } from '../ui/Button';
 import { Page } from '../ui/Page';
+import { FONT_CAP } from '../ui/fontScale';
 import { T } from '../ui/T';
 import { c, f, r } from '../ui/tokens';
 
@@ -103,7 +104,7 @@ export default function AiChat() {
               Pro 구독은 앱 출시와 함께 열려요. 받은 코드가 있으면 지금 써 볼 수 있어요.
             </T>
             <View style={s.codeRow}>
-              <TextInput
+              <TextInput maxFontSizeMultiplier={FONT_CAP}
                 value={code}
                 onChangeText={(v) => {
                   setCode(v);

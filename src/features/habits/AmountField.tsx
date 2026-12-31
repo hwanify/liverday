@@ -1,6 +1,7 @@
 import { ComponentRef, useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { digits, duration } from '../../core/format';
+import { FONT_CAP } from '../../ui/fontScale';
 import { T } from '../../ui/T';
 import { c, f } from '../../ui/tokens';
 
@@ -41,7 +42,7 @@ export function AmountField({
       </T>
       {/* 줄 어디를 눌러도 입력칸으로 */}
       <Pressable accessible={false} onPress={() => input.current?.focus()} style={s.inputRow}>
-        <TextInput
+        <TextInput maxFontSizeMultiplier={FONT_CAP}
           ref={input}
           value={shown}
           onChangeText={(t) => onChange(Math.min(max, digits(t)))}

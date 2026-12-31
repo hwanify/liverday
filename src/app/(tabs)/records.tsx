@@ -15,6 +15,7 @@ import { HabitTabs } from '../../ui/HabitTabs';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { Sheet } from '../../ui/Sheet';
+import { FONT_CAP, useFontScale } from '../../ui/fontScale';
 import { T } from '../../ui/T';
 import { TankItemArt } from '../../ui/Tank';
 import { c, f } from '../../ui/tokens';
@@ -218,7 +219,7 @@ export default function Records() {
                   <Btn title="했어" kind={selState === 'slip' ? 'dark' : 'secondary'} onPress={() => choose('slip')} style={{ flex: 1 }} />
                   <Btn title="참았어" kind={selState === 'slip' ? 'secondary' : 'primary'} onPress={() => choose('kept')} style={{ flex: 1 }} />
                 </View>
-                <TextInput
+                <TextInput maxFontSizeMultiplier={FONT_CAP}
                   value={memo}
                   onChangeText={(t) => setMemo(t.slice(0, 200))}
                   placeholder="한 줄 메모"
@@ -290,8 +291,9 @@ function Node({ kind, buddy }: { kind: 'kept' | 'slip' | 'today'; buddy: Buddy }
 }
 
 function DateCol({ top, sub }: { top: string; sub?: string }) {
+  const fs = useFontScale();
   return (
-    <View style={s.dateCol}>
+    <View style={[s.dateCol, fs > 1 && { width: Math.round(58 * fs) }]}>
       <T v="bodyStrong" style={{ fontVariant: ['tabular-nums'] }}>
         {top}
       </T>

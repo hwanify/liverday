@@ -43,6 +43,8 @@ export default function Home() {
   const [gate, setGate] = useState<{ id: string; n: number; open: boolean } | null>(null);
   /** 오늘 막 온 손님(헤엄쳐 들어오는 중) · 손님 책 */
   const [came, setCame] = useState('');
+  /** 숫자와 한마디가 실제로 차지한 높이: 글자를 키운 폰에서는 그만큼 수조를 줄인다 */
+  const [countH, setCountH] = useState(0);
   const [guests, setGuests] = useState(false);
   const pop = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -71,7 +73,7 @@ export default function Home() {
   const room = winH - insets.top - 8 - 44 - TAB_H - 1 - Math.max(insets.bottom, 8);
   const small = room < W * 0.62 + TALL.count + TALL.act;
   const size = small ? SHORT : TALL;
-  const H = Math.round(Math.max(W * 0.5, Math.min(W * 1.05, room - size.count - size.act)));
+  const H = Math.round(Math.max(W * 0.5, Math.min(W * 1.05, room - Math.max(size.count, countH) - size.act)));
   const phase = phaseOf(new Date().getHours());
   const dark = phase === 'night';
   const seen = last ?? st.garlic;
@@ -143,7 +145,7 @@ export default function Home() {
             ) : null}
           </View>
 
-          <View style={[s.count, { height: size.count }]}>
+          <View onLayout={(e) => setCountH(Math.ceil(e.nativeEvent.layout.height))} style={[s.count, { minHeight: size.count }]}>
             <Animated.View style={[s.number, { transform: [{ scale: pop.interpolate({ inputRange: [0, 0.4, 1], outputRange: [1, 1.09, 1] }) }] }]}>
               <T v="hero" style={small ? s.numberSmall : null}>
                 {st.garlic}
@@ -262,7 +264,7 @@ const s = StyleSheet.create({
   number: { flexDirection: 'row', alignItems: 'flex-end', alignSelf: 'flex-start', marginLeft: -3, transformOrigin: 'left bottom' },
   numberSmall: { fontSize: 66, lineHeight: 74, letterSpacing: -3 },
   act: { paddingHorizontal: 24, paddingTop: 18, paddingBottom: 10 },
-  done: { height: 58, alignItems: 'center', justifyContent: 'center' },
+  done: { minHeight: 58, alignItems: 'center', justifyContent: 'center' },
   links: { flexDirection: 'row', marginTop: 4 },
   link: { flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

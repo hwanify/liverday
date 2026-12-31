@@ -53,6 +53,9 @@ export default function Onboarding() {
   const insets = useSafeAreaInsets();
   const [started, setStarted] = useState(false);
   const [done, setDone] = useState(false);
+  /** 제목과 아래 버튼이 실제로 차지한 높이 (글자를 키운 폰에서는 더 크다) */
+  const [titleH, setTitleH] = useState(0);
+  const [bottomH, setBottomH] = useState(0);
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   if (habits.length && !done) return <Redirect href="/" />;
@@ -74,16 +77,16 @@ export default function Onboarding() {
 
   const width = Math.min(winW, MAX_W);
   // 제목(위)과 버튼(아래)을 뺀 만큼을 수조가 채운다
-  const H = Math.round(Math.max(width * 0.8, Math.min(width * 1.45, winH - insets.top - insets.bottom - 286)));
+  const H = Math.round(Math.max(width * 0.8, Math.min(width * 1.45, winH - insets.top - insets.bottom - Math.max(286, titleH + bottomH + 28))));
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom', 'left', 'right']}>
       <View style={{ flex: 1, width, alignSelf: 'center' }}>
-        <View style={s.title}>
+        <View style={s.title} onLayout={(e) => setTitleH(Math.ceil(e.nativeEvent.layout.height))}>
           <T v="display">100일,{'\n'}루파랑 같이 참아요</T>
         </View>
         <Pond buddy={MAIN} width={width} height={H} label="수조에 모여 있는 루파 넷" figure={<Group w={width} h={H} />} />
       </View>
-      <View style={[s.bottom, { width, alignSelf: 'center' }]}>
+      <View style={[s.bottom, { width, alignSelf: 'center' }]} onLayout={(e) => setBottomH(Math.ceil(e.nativeEvent.layout.height))}>
         <Btn title="시작하기" onPress={() => setStarted(true)} />
         <T v="callout" color={c.ink3} align="center" style={{ marginTop: 10 }}>
           가입 없이 바로 써요

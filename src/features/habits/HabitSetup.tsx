@@ -10,6 +10,7 @@ import { Btn } from '../../ui/Button';
 import { BUDDY, Buddy, MAIN } from '../../ui/buddy';
 import { Page } from '../../ui/Page';
 import { Pick } from '../../ui/Pick';
+import { FONT_CAP } from '../../ui/fontScale';
 import { T } from '../../ui/T';
 import { c, f } from '../../ui/tokens';
 import { usePro } from '../pro/ProProvider';
@@ -136,7 +137,7 @@ export function HabitSetup({
             })}
           </View>
           {picked.includes('custom') ? (
-            <TextInput
+            <TextInput maxFontSizeMultiplier={FONT_CAP}
               value={customName}
               onChangeText={(t) => setCustomName(t.slice(0, NAME_MAX))}
               placeholder="예: 커피, 늦잠"

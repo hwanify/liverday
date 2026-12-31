@@ -18,6 +18,7 @@ import { useStore } from '../../state/Store';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { buddyOf } from '../../ui/buddy';
+import { FONT_CAP, useFontScale } from '../../ui/fontScale';
 import { T } from '../../ui/T';
 import { c, f } from '../../ui/tokens';
 import { WornBuddy } from '../../ui/Wear';
@@ -49,6 +50,7 @@ export default function Upa() {
   const [report, setReport] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const room = useWindowDimensions().height - insets.top - insets.bottom;
+  const fs = useFontScale();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -106,7 +108,7 @@ export default function Upa() {
               : []
             : rootChoices(g);
   /** 첫 화면의 루파는 고르기가 다 보이고 남는 자리만큼만. 모자라면 그리지 않는다 (작은 폰, 사파리 주소창) */
-  const hero = Math.min(168, room - (336 + 52 * choices.length));
+  const hero = fs > 1.15 ? 0 : Math.min(168, room - (336 + 52 * choices.length));
 
   const say = (m: Omit<ChatMsg, 'at'>) => append({ ...m, at: new Date().toISOString() });
   /** 인사는 화면에만 있다가, 말을 걸면 대화에 남는다 */
@@ -179,7 +181,7 @@ export default function Upa() {
       header={false}
       bottom={
         <View style={s.inputBar}>
-          <TextInput
+          <TextInput maxFontSizeMultiplier={FONT_CAP}
             ref={input}
             value={text}
             onChangeText={setText}

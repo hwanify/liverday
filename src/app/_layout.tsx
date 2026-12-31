@@ -43,6 +43,7 @@ export default function RootLayout() {
             <Stack.Screen name="habits/add" />
             <Stack.Screen name="habits/[id]" />
             <Stack.Screen name="sos" />
+            <Stack.Screen name="hundred" options={{ animation: 'fade' }} />
             <Stack.Screen name="breathe" options={{ animation: 'fade' }} />
             <Stack.Screen name="data" />
             <Stack.Screen name="install" />

@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { ReactNode, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { dayState, DayState, HabitStats, keptDates, waitingGifts } from '../../core/garlic';
+import { dayState, DayState, HabitStats, keptDates, waitingGifts, WALL } from '../../core/garlic';
 import type { DayLog, Habit, Mark } from '../../core/model';
 import { duration, wonSay } from '../../core/format';
 import { metGuests } from '../../core/guest';
@@ -134,6 +134,12 @@ export default function Records() {
       {met.length ? (
         <Pressable accessibilityRole="button" onPress={() => setGuests(true)} style={({ pressed }) => [s.guests, pressed && { opacity: 0.5 }]}>
           <T v="bodyStrong">놀러 온 손님 {met.length}명</T>
+          <Icon name="chevronRight" size={17} color={c.mute} />
+        </Pressable>
+      ) : null}
+      {st.garlic >= WALL ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push(`/hundred?h=${encodeURIComponent(habit.id)}`)} style={({ pressed }) => [s.guests, pressed && { opacity: 0.5 }]}>
+          <T v="bodyStrong">100일을 채운 날</T>
           <Icon name="chevronRight" size={17} color={c.mute} />
         </Pressable>
       ) : null}

@@ -106,6 +106,8 @@ export default function Home() {
     if (sheet) markCelebrated([`${sheet.id}#${sheet.n}`]);
     setSheet(null);
     setGate((x) => (x ? { ...x, open: true } : x));
+    // 100일째 선물을 열었으면 100일을 채운 날 화면으로
+    if (sheet?.n === WALL) router.push(`/hundred?h=${encodeURIComponent(sheet.id)}`);
   };
   const nextGiftBox = () => {
     if (!sheet) return;

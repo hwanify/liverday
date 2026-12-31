@@ -2,7 +2,7 @@
 
 ```
 src/
-  app/                 Expo Router 화면 (파일 = 화면). (tabs)/ = 홈·기록·대화·나, sos = 참기 힘들 때
+  app/                 Expo Router 화면 (파일 = 화면). (tabs)/ = 홈·기록·대화·나, sos = 참기 힘들 때, hundred = 100일을 채운 날
   core/                데이터 v2: model(습관·기록) · garlic(참은 날 계산, 진주 날) · buddy(우파 고르기)
                        storage(저장·백업·다듬기) · migrate(옛 간쉬는날 → 술 습관)
   state/Store.tsx      습관·기록 상태 (AsyncStorage 한 키)

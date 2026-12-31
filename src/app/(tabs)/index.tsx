@@ -182,7 +182,7 @@ export default function Home() {
                 <T v="button">{!st.todayMark ? `${formatKorean(habit.startDate)}부터 시작해요` : st.todayMark === 'slip' ? '오늘은 했어요' : '오늘도 참았어요'}</T>
                 {st.todayMark === 'slip' ? (
                   <T v="callout" color={c.ink2}>
-                    참은 {st.garlic}일은 그대로예요
+                    {st.garlic ? '참은 날은 그대로예요' : '내일 다시 시작하면 돼요'}
                   </T>
                 ) : null}
               </View>

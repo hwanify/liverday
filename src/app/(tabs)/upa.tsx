@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Redirect, router } from 'expo-router';
 import { ComponentRef, Fragment, useEffect, useRef, useState } from 'react';
 import { Animated, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, wonSay } from '../../core/format';
 import type { HabitKind } from '../../core/habits';
 import { waitingGifts } from '../../core/garlic';
@@ -46,7 +47,8 @@ export default function Upa() {
   const [left, setLeft] = useState<number | null>(null);
   const [fail, setFail] = useState<Why | null>(null);
   const [report, setReport] = useState<string | null>(null);
-  const short = useWindowDimensions().height < 640;
+  const insets = useSafeAreaInsets();
+  const room = useWindowDimensions().height - insets.top - insets.bottom;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -103,6 +105,8 @@ export default function Upa() {
               ? [BREATHE]
               : []
             : rootChoices(g);
+  /** 첫 화면의 루파는 고르기가 다 보이고 남는 자리만큼만. 모자라면 그리지 않는다 (작은 폰, 사파리 주소창) */
+  const hero = Math.min(168, room - (336 + 52 * choices.length));
 
   const say = (m: Omit<ChatMsg, 'at'>) => append({ ...m, at: new Date().toISOString() });
   /** 인사는 화면에만 있다가, 말을 걸면 대화에 남는다 */
@@ -233,9 +237,9 @@ export default function Upa() {
         // 말풍선이나 고르기 버튼이 늘어날 때마다 끝까지 (작은 폰에서 버튼이 잘리지 않게)
         onContentSizeChange={() => log.length && scroll.current?.scrollToEnd({ animated: true })}
       >
-        {ready && !log.length ? (
-          <View style={[s.hi, { minHeight: short ? 108 : 176 }]}>
-            <WornBuddy buddy={b} size={short ? 104 : 168} wear={worn} />
+        {ready && !log.length && hero >= 56 ? (
+          <View style={[s.hi, { minHeight: hero + 8 }]}>
+            <WornBuddy buddy={b} size={hero} wear={worn} />
           </View>
         ) : null}
         {log.map((m, i) => {
@@ -288,7 +292,7 @@ export default function Upa() {
         {ready && !busy && choices.length ? (
           <View style={s.choices}>
             {choices.map((x) => (
-              <Pressable key={x.label} accessibilityRole="button" onPress={() => pick(x)} style={({ pressed }) => [s.choice, pressed && { backgroundColor: c.fill }]}>
+              <Pressable key={x.label} accessibilityRole="button" onPress={() => pick(x)} style={({ pressed }) => [s.choice, room < 600 && { height: 46 }, pressed && { backgroundColor: c.fill }]}>
                 <T v="title3">{x.label}</T>
               </Pressable>
             ))}

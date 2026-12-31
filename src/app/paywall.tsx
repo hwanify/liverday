@@ -76,7 +76,7 @@ export default function Paywall() {
 
           <View style={s.group}>
             {BUDDY_LIST.map((b, i) => (
-              <Image key={b.id} source={b.hello} style={{ width: 104, height: 104, marginLeft: i ? -24 : 0 }} accessibilityIgnoresInvertColors />
+              <Image key={b.id} source={b.hello} style={{ width: 92, height: 92, marginLeft: i ? -8 : 0 }} accessibilityIgnoresInvertColors />
             ))}
           </View>
           <T v="title1" style={{ marginTop: 20 }}>

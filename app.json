@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "간쉬는날",
+    "name": "백일루파",
     "slug": "liverday",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FFF8F5"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "supportsTablet": false,
@@ -19,7 +19,7 @@
     "android": {
       "package": "com.hwanify.liverday",
       "adaptiveIcon": {
-        "backgroundColor": "#FFE6DD",
+        "backgroundColor": "#84B1FA",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -29,11 +29,11 @@
     "web": {
       "output": "single",
       "bundler": "metro",
-      "name": "간쉬는날",
-      "shortName": "간쉬는날",
+      "name": "백일루파",
+      "shortName": "백일루파",
       "lang": "ko",
-      "themeColor": "#FFE6DD",
-      "backgroundColor": "#FFF8F5",
+      "themeColor": "#FFFFFF",
+      "backgroundColor": "#FFFFFF",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
@@ -42,7 +42,7 @@
       [
         "expo-notifications",
         {
-          "color": "#FF6550"
+          "color": "#EB727E"
         }
       ],
       "expo-sharing"

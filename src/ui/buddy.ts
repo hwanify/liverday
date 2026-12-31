@@ -2,7 +2,7 @@ import type { ImageSourcePropType } from 'react-native';
 import type { BuddyId } from '../core/buddy';
 
 /**
- * 우파 친구 그림과 색 (assets/axo, 600×600 투명 PNG · 얼굴 256).
+ * 루파 친구 그림과 색 (assets/axo, 600×600 투명 PNG · 얼굴 256).
  * body: 몸 색 · deep: 아가미 색(채운 칸·막대) · tint: 카드 바탕 · ink: 글자 (tint 위 5:1 이상)
  * hello: 손 흔들기 · pose: 친구마다 다른 기쁜 포즈
  */
@@ -21,7 +21,7 @@ export type Buddy = {
 export const BUDDY: Record<BuddyId, Buddy> = {
   pink: {
     id: 'pink',
-    name: '분홍 우파',
+    name: '분홍 루파',
     body: '#FBAABB',
     deep: '#EB727E',
     tint: '#FFF0F3',
@@ -32,7 +32,7 @@ export const BUDDY: Record<BuddyId, Buddy> = {
   },
   lavender: {
     id: 'lavender',
-    name: '보라 우파',
+    name: '보라 루파',
     body: '#C3B2F3',
     deep: '#9B6FE3',
     tint: '#F3F0FE',
@@ -43,7 +43,7 @@ export const BUDDY: Record<BuddyId, Buddy> = {
   },
   gold: {
     id: 'gold',
-    name: '노랑 우파',
+    name: '노랑 루파',
     body: '#FCD06C',
     deep: '#F59E3D',
     tint: '#FFF5DA',
@@ -54,7 +54,7 @@ export const BUDDY: Record<BuddyId, Buddy> = {
   },
   mint: {
     id: 'mint',
-    name: '민트 우파',
+    name: '민트 루파',
     body: '#96DECB',
     deep: '#3FAE9C',
     tint: '#E6F7F1',

@@ -3,7 +3,7 @@ import { giftsOf, nextGift, THINGS, tankAt, tankItemOf } from '../tank';
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => `h${i}-${(i * 7919) % 1000}`);
 
-describe('우파의 수조 · 깜짝 선물', () => {
+describe('루파의 수조 · 깜짝 선물', () => {
   it('선물 날마다 하나씩, 7개가 겹치지 않는다', () => {
     for (const seed of SEEDS.slice(0, 50)) {
       const g = giftsOf(seed);

@@ -8,7 +8,7 @@ import { BOX, Sparkles, TankItemArt } from './Tank';
 const native = Platform.OS !== 'web';
 
 /**
- * 우파가 직접 쓰는 선물 (v11). 우파 그림(600×600)마다 머리 꼭대기·두 눈·목 자리를 재 둔 값(그림 한 변 비율).
+ * 루파가 직접 쓰는 선물 (v11). 루파 그림(600×600)마다 머리 꼭대기·두 눈·목 자리를 재 둔 값(그림 한 변 비율).
  * head: 머리 꼭대기 가운데와 머리 폭 · eyes: 두 눈 가운데와 눈 사이 거리 · neck: 목 가운데
  */
 const ANCHOR: Record<BuddyId, { head: [number, number, number]; eyes: [number, number, number]; neck: [number, number] }> = {
@@ -18,7 +18,7 @@ const ANCHOR: Record<BuddyId, { head: [number, number, number]; eyes: [number, n
   mint: { head: [0.51, 0.125, 0.62], eyes: [0.52, 0.44, 0.28], neck: [0.52, 0.625] },
 };
 
-/** 그릴 폭(우파 그림 한 변 비율)과 (0,0) 을 놓을 곳, 살짝 기울기 */
+/** 그릴 폭(루파 그림 한 변 비율)과 (0,0) 을 놓을 곳, 살짝 기울기 */
 function fit(id: TankId, spot: WearSpot, a: (typeof ANCHOR)[BuddyId]): { w: number; x: number; y: number; tilt: number } {
   const [hx, hy, hw] = a.head;
   const [ex, ey, ed] = a.eyes;
@@ -53,7 +53,7 @@ function Drop({ fresh, delay, children }: { fresh: boolean; delay: number; child
 }
 
 /**
- * 선물을 쓴 우파. size 는 우파 그림 한 변. wear 에는 kind 가 wear 인 선물만.
+ * 선물을 쓴 루파. size 는 루파 그림 한 변. wear 에는 kind 가 wear 인 선물만.
  * fresh 보다 뒤에 생긴 건 delay 뒤에 위에서 내려와 앉는다.
  */
 export function WornBuddy({

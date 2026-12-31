@@ -15,7 +15,7 @@ export type Habit = {
   perDay: number;
   /** 하루에 아끼는 시간(분) */
   minutes: number;
-  /** 같이 하는 우파 친구 (색·그림). 옛 기록은 불러올 때 순서대로 붙인다 */
+  /** 같이 하는 루파 친구 (색·그림). 옛 기록은 불러올 때 순서대로 붙인다 */
   buddy: BuddyId;
   /** 보관하면 홈·목록에서 빠지고 기록은 남는다 */
   archived: boolean;

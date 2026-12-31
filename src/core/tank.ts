@@ -1,9 +1,9 @@
 import { GOLD, WALL } from './garlic';
 
 /**
- * 우파의 수조 (v8 → v11 깜짝 선물).
+ * 루파의 수조 (v8 → v11 깜짝 선물).
  * 1·3·7·14·30·50·100일째마다 수조에 물건이 하나씩 생기는데, 무엇이 생길지는 미리 안 보여 주고
- * 25가지 중에서 뽑는다 (왕관·안경처럼 우파가 직접 쓰는 것도) (보통·희귀·아주 희귀). 100일째는 늘 '아주 희귀'.
+ * 25가지 중에서 뽑는다 (왕관·안경처럼 루파가 직접 쓰는 것도) (보통·희귀·아주 희귀). 100일째는 늘 '아주 희귀'.
  *
  * 뽑기는 습관 id 를 씨앗으로 한 순수 함수라서 저장하지 않아도 늘 같은 결과가 나오고,
  * '참은 날 합계'만 보고 정해서 '했어'로는 절대 줄지 않는다. 100일 뒤(다음 판)에도 수조는 그대로.
@@ -37,10 +37,10 @@ export type TankId =
 
 export type Rarity = 'common' | 'rare' | 'epic';
 
-/** floor: 바닥에 놓임 · swim: 물속을 헤엄침 · float: 물 위에 동동 · wear: 우파가 직접 씀 */
+/** floor: 바닥에 놓임 · swim: 물속을 헤엄침 · float: 물 위에 동동 · wear: 루파가 직접 씀 */
 export type TankKind = 'floor' | 'swim' | 'float' | 'wear';
 
-/** 우파가 쓰는 자리. 자리마다 하나씩만 */
+/** 루파가 쓰는 자리. 자리마다 하나씩만 */
 export type WearSpot = 'head' | 'eyes' | 'neck';
 
 export type TankThing = {
@@ -66,30 +66,30 @@ export const RARITY: Record<Rarity, { name: string; weight: number }> = {
 };
 
 export const THINGS: readonly TankThing[] = [
-  { id: 'pebble', size: 3, name: '조약돌', rarity: 'common', kind: 'floor', head: '알록달록 조약돌이 나왔어요', line: '반들반들한 돌 세 개. 우파가 제일 먼저 굴려 봤어요.' },
+  { id: 'pebble', size: 3, name: '조약돌', rarity: 'common', kind: 'floor', head: '알록달록 조약돌이 나왔어요', line: '반들반들한 돌 세 개. 루파가 제일 먼저 굴려 봤어요.' },
   { id: 'bubbler', size: 2, name: '기포돌', rarity: 'common', kind: 'floor', head: '기포돌이 나왔어요', line: '이제 수조에 보글보글 숨이 돌아요.' },
   { id: 'shell', size: 2, name: '부채 조개', rarity: 'common', kind: 'floor', head: '부채 조개가 나왔어요', line: '귀에 대면 바다 소리가 난대요.' },
   { id: 'moss', size: 2, name: '이끼볼', rarity: 'common', kind: 'floor', head: '이끼볼이 굴러왔어요', line: '천천히, 그래도 꾸준히 자라는 친구예요.' },
   { id: 'starfish', size: 2, name: '불가사리', rarity: 'common', kind: 'floor', head: '불가사리가 붙었어요', line: '별 하나가 바닥에 내려앉았어요.' },
-  { id: 'weed', size: 2, name: '물풀', rarity: 'common', kind: 'floor', head: '물풀이 자랐어요', line: '살랑살랑, 우파가 숨기 좋은 곳이 생겼어요.' },
+  { id: 'weed', size: 2, name: '물풀', rarity: 'common', kind: 'floor', head: '물풀이 자랐어요', line: '살랑살랑, 루파가 숨기 좋은 곳이 생겼어요.' },
   { id: 'coral', size: 2, name: '산호', rarity: 'common', kind: 'floor', head: '산호가 자랐어요', line: '분홍 가지가 수조를 환하게 해 줘요.' },
   { id: 'fish', size: 0, name: '물고기 친구', rarity: 'rare', kind: 'swim', head: '물고기 친구들이 왔어요', line: '둘이 사이좋게 수조를 돌아다녀요.' },
   { id: 'jelly', size: 0, name: '해파리', rarity: 'rare', kind: 'swim', head: '해파리가 놀러 왔어요', line: '둥실둥실, 쏘지 않는 순한 아이예요.' },
   { id: 'snail', size: 3, name: '달팽이', rarity: 'rare', kind: 'floor', head: '달팽이가 이사 왔어요', line: '느려도 끝까지 가는 게 우리랑 닮았어요.' },
-  { id: 'cave', size: 4, name: '돌 동굴', rarity: 'rare', kind: 'floor', head: '돌 동굴이 생겼어요', line: '우파가 쉴 곳이 생겼어요.' },
-  { id: 'chest', size: 3, name: '보물 상자', rarity: 'rare', kind: 'floor', head: '보물 상자를 찾았어요', line: '안에 뭐가 들었는지는 우파만 알아요.' },
-  { id: 'castle', size: 4, name: '작은 성', rarity: 'rare', kind: 'floor', head: '작은 성이 세워졌어요', line: '오늘부터 우파는 이 성의 주인이에요.' },
+  { id: 'cave', size: 4, name: '돌 동굴', rarity: 'rare', kind: 'floor', head: '돌 동굴이 생겼어요', line: '루파가 쉴 곳이 생겼어요.' },
+  { id: 'chest', size: 3, name: '보물 상자', rarity: 'rare', kind: 'floor', head: '보물 상자를 찾았어요', line: '안에 뭐가 들었는지는 루파만 알아요.' },
+  { id: 'castle', size: 4, name: '작은 성', rarity: 'rare', kind: 'floor', head: '작은 성이 세워졌어요', line: '오늘부터 루파는 이 성의 주인이에요.' },
   { id: 'clam', size: 3, name: '진주 조개', rarity: 'epic', kind: 'floor', head: '커다란 진주 조개가 나왔어요', line: '바다에서도 몇 개 없는 진주예요. 반짝반짝.' },
-  { id: 'statue', size: 3, name: '황금 우파상', rarity: 'epic', kind: 'floor', head: '황금 우파상이 세워졌어요', line: '참고 또 참은 우파에게만 주는 상이에요.' },
-  { id: 'ship', size: 4, name: '난파선', rarity: 'epic', kind: 'floor', head: '난파선이 내려앉았어요', line: '옛날 옛적 보물선이래요. 오늘부터 우파 거예요.' },
+  { id: 'statue', size: 3, name: '황금 루파상', rarity: 'epic', kind: 'floor', head: '황금 루파상이 세워졌어요', line: '참고 또 참은 루파에게만 주는 상이에요.' },
+  { id: 'ship', size: 4, name: '난파선', rarity: 'epic', kind: 'floor', head: '난파선이 내려앉았어요', line: '옛날 옛적 보물선이래요. 오늘부터 루파 거예요.' },
   { id: 'rjelly', size: 0, name: '무지개 해파리', rarity: 'epic', kind: 'swim', head: '무지개 해파리가 나타났어요', line: '일곱 빛깔 다리로 춤을 춰요. 아주 드문 손님이에요.' },
   { id: 'duck', size: 0, name: '고무 오리', rarity: 'rare', kind: 'float', head: '고무 오리가 떠 있어요', line: '어디서 왔는지 아무도 몰라요. 꽥.' },
-  { id: 'crown', size: 0, name: '금왕관', rarity: 'epic', kind: 'wear', wear: 'head', head: '금왕관을 썼어요', line: '참는 왕 우파, 오늘 왕위에 올랐어요.' },
-  { id: 'flowers', size: 0, name: '꽃 화관', rarity: 'common', kind: 'wear', wear: 'head', head: '꽃 화관을 썼어요', line: '우파 머리에 봄이 왔어요.' },
+  { id: 'crown', size: 0, name: '금왕관', rarity: 'epic', kind: 'wear', wear: 'head', head: '금왕관을 썼어요', line: '참는 왕 루파, 오늘 왕위에 올랐어요.' },
+  { id: 'flowers', size: 0, name: '꽃 화관', rarity: 'common', kind: 'wear', wear: 'head', head: '꽃 화관을 썼어요', line: '루파 머리에 봄이 왔어요.' },
   { id: 'glasses', size: 0, name: '동그란 안경', rarity: 'common', kind: 'wear', wear: 'eyes', head: '동그란 안경을 썼어요', line: '세상이 더 또렷하게 보인대요.' },
-  { id: 'bowtie', size: 0, name: '나비넥타이', rarity: 'common', kind: 'wear', wear: 'neck', head: '나비넥타이를 맸어요', line: '오늘부터 우파는 신사예요.' },
-  { id: 'pirate', size: 0, name: '해적 모자', rarity: 'rare', kind: 'wear', wear: 'head', head: '해적 모자를 썼어요', line: '이 바다는 이제 우파 선장님 거예요.' },
-  { id: 'shades', size: 0, name: '선글라스', rarity: 'rare', kind: 'wear', wear: 'eyes', head: '선글라스를 꼈어요', line: '수조에서 제일 멋진 우파예요.' },
+  { id: 'bowtie', size: 0, name: '나비넥타이', rarity: 'common', kind: 'wear', wear: 'neck', head: '나비넥타이를 맸어요', line: '오늘부터 루파는 신사예요.' },
+  { id: 'pirate', size: 0, name: '해적 모자', rarity: 'rare', kind: 'wear', wear: 'head', head: '해적 모자를 썼어요', line: '이 바다는 이제 루파 선장님 거예요.' },
+  { id: 'shades', size: 0, name: '선글라스', rarity: 'rare', kind: 'wear', wear: 'eyes', head: '선글라스를 꼈어요', line: '수조에서 제일 멋진 루파예요.' },
   { id: 'necklace', size: 0, name: '진주 목걸이', rarity: 'rare', kind: 'wear', wear: 'neck', head: '진주 목걸이를 걸었어요', line: '한 알 한 알이 참은 날 같아요.' },
 ];
 

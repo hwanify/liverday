@@ -16,8 +16,8 @@ import { c, MAX_W, r } from '../ui/tokens';
 /** 지금 실제로 Pro 로 열리는 것만 적는다 */
 const BENEFITS: { icon: IconName; t: string; d: string }[] = [
   { icon: 'plus', t: '습관 무제한', d: `무료는 ${FREE_HABITS}개까지, Pro는 몇 개든 같이 참아요` },
-  { icon: 'chat', t: '우파와 무제한 대화', d: `무료는 하루 ${FREE_PER_DAY}번, Pro는 참기 힘들 때 언제든` },
-  { icon: 'heart', t: '우파 네 마리 모두와 함께', d: '습관마다 친구가 한 마리씩 붙어요' },
+  { icon: 'chat', t: '루파와 무제한 대화', d: `무료는 하루 ${FREE_PER_DAY}번, Pro는 참기 힘들 때 언제든` },
+  { icon: 'heart', t: '루파 네 마리 모두와 함께', d: '습관마다 친구가 한 마리씩 붙어요' },
 ];
 
 /** 유료 화면 (결제 아직 미연결). 닫기 쉽게, 가짜 긴박감 없이. */
@@ -86,7 +86,7 @@ export default function Paywall() {
               PRO
             </T>
             <T v="title1" align="center" style={{ marginTop: 4, fontSize: 28, lineHeight: 37 }}>
-              우파랑 끝까지,{'\n'}더 든든하게
+              루파랑 끝까지,{'\n'}더 든든하게
             </T>
           </View>
 

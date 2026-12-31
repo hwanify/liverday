@@ -210,7 +210,7 @@ export default function Records() {
                     ? '오늘은 아직 기록 전이에요'
                     : selState === 'kept'
                       ? '참았어로 기록했어요'
-                      : '했어로 기록했어요. 이날 칸만 비어 있어요'}
+                      : '했어로 기록했어요. 다른 날은 그대로예요'}
             </T>
             {selState !== 'before' && selState !== 'future' ? (
               <>
@@ -265,7 +265,7 @@ function DayBody({ buddy, habit, state, n, memo, onKeep, onSlip }: { buddy: Budd
       <T v="calloutStrong">{isKept(state) ? `참았어 · ${n}일째` : '했어'}</T>
       {state === 'slip' ? (
         <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
-          {habit.kind === 'alcohol' ? '해장 모드였어요. 이날 칸만 비었어요' : '괜찮아요. 이날 칸만 비었어요'}
+          {habit.kind === 'alcohol' ? '해장 모드였어요. 다른 날은 그대로예요' : '괜찮아요. 다른 날은 그대로예요'}
         </T>
       ) : null}
       {memo ? (

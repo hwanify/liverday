@@ -37,7 +37,7 @@ export default function Sos() {
       <View style={s.top}>
         <T v="title1">참기 힘들 때</T>
         <T v="callout" color={c.ink2} style={{ marginTop: 4 }}>
-          지금 이 순간만 넘기면 돼요. 우파가 같이 있을게요.
+          지금 이 순간만 넘기면 돼요. 루파가 같이 있을게요.
         </T>
       </View>
 

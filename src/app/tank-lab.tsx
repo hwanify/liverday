@@ -10,7 +10,7 @@ import { WornBuddy } from '../ui/Wear';
 
 /**
  * 개발용 (배포 빌드에서는 홈으로).
- * ?view=all : 깜짝 선물 도감 · ?view=wear : 우파가 쓴 모습
+ * ?view=all : 깜짝 선물 도감 · ?view=wear : 루파가 쓴 모습
  * ?seeds=a,b,c&days=100&b=pink&night=1&w=300 : 습관(seed)마다 다르게 채워진 수조
  */
 export default function TankLab() {

@@ -16,7 +16,7 @@ const TOTAL = 60000;
 
 type Phase = 'ready' | 'run' | 'done';
 
-/** 숨 고르기는 차분한 보라 우파가 같이 한다 */
+/** 숨 고르기는 차분한 보라 루파가 같이 한다 */
 const CALM = BUDDY.lavender;
 
 export default function Breathe() {

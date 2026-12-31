@@ -96,10 +96,10 @@ function blade(x: number, base: number, h: number, lean: number, w: number): str
 }
 
 /**
- * 홈 물속 카드: 친구 색 물 · 올라가는 물방울 · 수초 · 모래, 오른쪽 아래에 우파.
- * figure 를 주면 우파 대신 그것을 그린다 (처음 화면의 네 친구처럼).
- * art 를 주면 우파 자리(크기 F)에 그림 대신 그것을 그린다 (자라는 우파).
- * scene 은 물방울과 우파 사이에 그린다 (수조 물건).
+ * 홈 물속 카드: 친구 색 물 · 올라가는 물방울 · 수초 · 모래, 오른쪽 아래에 루파.
+ * figure 를 주면 루파 대신 그것을 그린다 (처음 화면의 네 친구처럼).
+ * art 를 주면 루파 자리(크기 F)에 그림 대신 그것을 그린다 (자라는 루파).
+ * scene 은 물방울과 루파 사이에 그린다 (수조 물건).
  * children 은 카드 위에 겹쳐 그린다 (숫자·막대).
  */
 export function Pond({
@@ -119,14 +119,14 @@ export function Pond({
   width: number;
   height: number;
   phase?: Phase;
-  /** 우파 그림 (buddy.hello / buddy.pose) */
+  /** 루파 그림 (buddy.hello / buddy.pose) */
   image?: ImageSourcePropType;
-  /** 우파 말풍선 */
+  /** 루파 말풍선 */
   line?: string;
   figure?: ReactNode;
-  /** 우파 자리에 그릴 것. 정사각형 한 변 길이를 받는다 */
+  /** 루파 자리에 그릴 것. 정사각형 한 변 길이를 받는다 */
   art?: (size: number) => ReactNode;
-  /** 물속 물건 층 (수조). 물방울 위, 우파 뒤에 그린다 */
+  /** 물속 물건 층 (수조). 물방울 위, 루파 뒤에 그린다 */
   scene?: ReactNode;
   radius?: number;
   children?: ReactNode;
@@ -144,7 +144,7 @@ export function Pond({
   const right = Math.round(W * 0.03);
   const feet = Math.round(H * 0.045);
   const figTop = H - feet - F;
-  // 말풍선은 오른쪽에 붙이고 폭을 줄여서 왼쪽 숫자와 겹치지 않게, 꼬리는 우파 머리 위로
+  // 말풍선은 오른쪽에 붙이고 폭을 줄여서 왼쪽 숫자와 겹치지 않게, 꼬리는 루파 머리 위로
   const sayRight = right + Math.round(F * 0.08);
   const tailRight = Math.round(F * 0.42 - 5);
 
@@ -164,7 +164,7 @@ export function Pond({
         <Rect x={0} y={0} width={W} height={H} fill={`url(#w${id})`} />
         <Rect x={0} y={0} width={W} height={H} fill={`url(#l${id})`} />
         {dark ? PLANKTON.map(([x, y], i) => <Circle key={i} cx={x * W} cy={y * H} r={i % 3 === 0 ? 1.6 : 1.1} fill="#FFFFFF" opacity={0.45} />) : null}
-        {/* 수초: 우파 뒤쪽과 가운데 */}
+        {/* 수초: 루파 뒤쪽과 가운데 */}
         <Path d={blade(W * 0.5, H, H * 0.22, -6, 7)} fill={weed} opacity={dark ? 0.7 : 0.5} />
         <Path d={blade(W * 0.535, H, H * 0.15, 5, 6)} fill={weed} opacity={dark ? 0.55 : 0.38} />
         <Path d={blade(W * 0.93, H, H * 0.36, -10, 9)} fill={weed} opacity={dark ? 0.7 : 0.5} />

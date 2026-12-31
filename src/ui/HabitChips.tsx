@@ -7,7 +7,7 @@ import { Icon } from './Icon';
 import { T } from './T';
 import { c, r } from './tokens';
 
-/** 습관 고르기 칩: 우파 얼굴 + 이름. 고른 칩은 그 친구 색 */
+/** 습관 고르기 칩: 루파 얼굴 + 이름. 고른 칩은 그 친구 색 */
 export function HabitChips({
   habits,
   activeId,

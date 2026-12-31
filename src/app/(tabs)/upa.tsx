@@ -13,7 +13,7 @@ import { Face } from '../../ui/Face';
 import { T } from '../../ui/T';
 import { c, f, r } from '../../ui/tokens';
 
-/** 우파와 대화: 무료 하루 3번, Pro 무제한. 서버 주소가 없으면 체험용 답 */
+/** 루파와 대화: 무료 하루 3번, Pro 무제한. 서버 주소가 없으면 체험용 답 */
 export default function Upa() {
   const { loaded, habits, active, stats } = useStore();
   const { isPro } = usePro();
@@ -37,7 +37,9 @@ export default function Upa() {
   const ctx: CoachContext = { habits: habits.map((h) => h.name), focus: active.name, garlic: st.garlic, streak: st.streak, comfort: st.comfort };
   const hello = st.comfort
     ? '어제오늘 좀 힘들었지? 괜찮아, 참은 날은 그대로야. 털어놓고 싶은 거 있으면 말해 줘.'
-    : `안녕, 나 우파야. 우리 ${active.name} 벌써 ${st.garlic}일 참았어. 참기 힘들 때나 그냥 얘기하고 싶을 때 언제든 말해 줘.`;
+    : st.garlic === 0
+      ? `안녕, 나 루파야. ${active.name} 참기, 오늘부터 같이 해 보자. 참기 힘들 때나 그냥 얘기하고 싶을 때 언제든 말해 줘.`
+      : `안녕, 나 루파야. 우리 ${active.name} 벌써 ${st.garlic}일 참았어. 참기 힘들 때나 그냥 얘기하고 싶을 때 언제든 말해 줘.`;
   const starters = [
     '지금 너무 당겨',
     '오늘 참았어, 칭찬해 줘',
@@ -81,14 +83,14 @@ export default function Upa() {
             <TextInput
               value={text}
               onChangeText={setText}
-              placeholder="우파에게 말하기"
+              placeholder="루파에게 말하기"
               placeholderTextColor={c.ink3}
               style={s.input}
               maxLength={300}
               multiline
               onSubmitEditing={() => send(text)}
               blurOnSubmit
-              accessibilityLabel="우파에게 보낼 말"
+              accessibilityLabel="루파에게 보낼 말"
             />
             <Pressable
               accessibilityRole="button"
@@ -106,7 +108,7 @@ export default function Upa() {
       <View style={s.head}>
         <Face buddy={b} size={42} />
         <View style={{ flex: 1 }}>
-          <T v="title3">우파</T>
+          <T v="title3">루파</T>
           <T v="caption" color={c.ink3}>
             {isPro ? '언제든 이야기해요' : `오늘 무료 대화 ${left}번 남았어요`}
             {COACH_LIVE ? '' : ' · 체험판'}

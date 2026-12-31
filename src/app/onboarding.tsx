@@ -69,17 +69,17 @@ export default function Onboarding() {
           <Pond buddy={WATER} width={cardW} height={cardH} figure={<Group w={cardW} h={cardH} />}>
             <View style={s.title}>
               <T v="captionStrong" color="#4A6FB5">
-                우파 친구들과 함께
+                루파 친구들과 함께
               </T>
               <T v="title1" align="center" style={{ fontSize: 30, lineHeight: 40, marginTop: 6 }}>
-                100일, 우파랑{'\n'}같이 참아요
+                100일, 루파랑{'\n'}같이 참아요
               </T>
             </View>
           </Pond>
         </View>
         <View style={[s.body, { width }]}>
           <T v="body" color={c.ink2} align="center">
-            술 · 담배 · 야식 · 숏폼, 끊고 싶은 걸 고르면{'\n'}습관마다 우파 한 마리가 같이 버텨 줘요.
+            술 · 담배 · 야식 · 숏폼, 끊고 싶은 걸 고르면{'\n'}습관마다 루파 한 마리가 같이 버텨 줘요.
           </T>
         </View>
       </View>

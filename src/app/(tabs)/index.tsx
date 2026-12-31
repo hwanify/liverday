@@ -28,13 +28,13 @@ const native = Platform.OS !== 'web';
 
 /** 두 번째 100일부터: 수조는 이미 다 찼으니 선물 날마다 한마디 */
 const AGAIN_LINE: Record<number, string> = {
-  1: '첫 칸을 채웠어요. 시작이 제일 어려운 거 알죠?',
-  3: '사흘 몫을 채웠어요. 조금씩 익숙해지고 있어요.',
-  7: '일주일 몫을 채웠어요. 한 주를 통째로 해낸 거예요.',
-  14: '두 주 몫을 채웠어요. 꾸준함이 보여요.',
-  30: '한 달 몫, 30칸을 채웠어요.',
+  1: '두 번째 100일의 첫날이에요. 시작이 제일 어려운 거 알죠?',
+  3: '또 사흘을 참았어요. 조금씩 익숙해지고 있어요.',
+  7: '일주일을 참았어요. 한 주를 통째로 해낸 거예요.',
+  14: '두 주를 참았어요. 꾸준함이 보여요.',
+  30: '한 달을 참았어요. 이제 습관이 되어 가요.',
   50: '절반을 넘었어요. 여기까지 온 거 진짜 대단해요.',
-  100: '100칸을 다 채웠어요. 졸업 축하해요!',
+  100: '또 한 번 100일을 채웠어요. 정말 대단해요!',
 };
 
 export default function Home() {
@@ -223,7 +223,7 @@ export default function Home() {
               onPress={() => router.navigate('/sos')}
             />
             <View style={s.rowLine} />
-            <Row left={<Face buddy={b} size={40} />} title="우파에게 털어놓기" sub="오늘 있었던 일, 그냥 말해도 돼요" onPress={() => router.navigate('/upa')} />
+            <Row left={<Face buddy={b} size={40} />} title="루파에게 털어놓기" sub="오늘 있었던 일, 그냥 말해도 돼요" onPress={() => router.navigate('/upa')} />
           </View>
         </View>
       </ScrollView>
@@ -237,7 +237,7 @@ export default function Home() {
             괜찮아요, 그럴 수 있어요
           </T>
           <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
-            오늘 칸만 비워 둘게요.{'\n'}참은 {st.garlic}일도, 수조도 그대로예요.
+            오늘 하루만 쉬어 가요.{'\n'}참은 {st.garlic}일도, 수조도 그대로예요.
           </T>
         </View>
         <View style={[s.actions, { marginTop: 24 }]}>
@@ -312,7 +312,7 @@ export default function Home() {
                 {gift ? gift.head : '수조가 오늘도 반짝여요'}
               </T>
               <T v="callout" color={c.ink2} align="center" style={{ marginTop: 6 }}>
-                {gift?.line ?? AGAIN_LINE[((party.n - 1) % WALL) + 1] ?? '오늘도 한 칸 채웠어요.'}
+                {gift?.line ?? AGAIN_LINE[((party.n - 1) % WALL) + 1] ?? '오늘도 하루 참았어요.'}
               </T>
             </Animated.View>
             <Btn title="고마워" onPress={closeParty} style={{ marginTop: 24, alignSelf: 'stretch' }} />
@@ -331,10 +331,10 @@ function TodayDone({ buddy, habit, slip, onUndo }: { buddy: Buddy; habit: Habit;
       </View>
       <View style={{ flex: 1 }}>
         <T v="calloutStrong" color={slip ? c.ink : buddy.ink}>
-          {slip ? (habit.kind === 'alcohol' ? '오늘은 해장 모드예요' : '오늘 칸은 비워 둘게요') : '오늘 칸 채웠어요'}
+          {slip ? (habit.kind === 'alcohol' ? '오늘은 해장 모드예요' : '오늘은 쉬어 가는 날이에요') : '오늘도 참았어요'}
         </T>
         <T v="caption" color={c.ink2} style={{ marginTop: 1 }}>
-          {slip ? '참은 날은 그대로예요. 내일 다시 채워요' : '내일도 같이 해요'}
+          {slip ? '참은 날은 그대로예요. 내일 다시 같이 해요' : '내일도 같이 해요'}
         </T>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="오늘 기록 취소" onPress={onUndo} hitSlop={10}>

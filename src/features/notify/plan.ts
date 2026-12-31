@@ -9,13 +9,13 @@ export const FRIDAY = { weekday: 6, hour: 17, minute: 30 }; // weekday: 1=일요
 /** 앱을 안 열면 7일 뒤엔 조용해진다 (계속 조르지 않기) */
 export const EVENING_DAYS = 7;
 
-export const TITLE = '백일곰';
+export const TITLE = '백일루파';
 
 const EVENING_LINES = [
-  '오늘도 참았다면 오늘 칸 채우러 와요.',
-  '우파가 오늘 이야기를 기다리고 있어요. 10초면 돼요.',
+  '오늘도 참았다면 한 번만 눌러 줘요.',
+  '루파가 오늘 이야기를 기다리고 있어요. 10초면 돼요.',
   '했어도 괜찮아요. 기록만 해도 잘한 거예요.',
-  '오늘도 수고했어요. 자기 전에 오늘 칸 채워요!',
+  '오늘도 수고했어요. 자기 전에 오늘 하루를 남겨요!',
 ];
 
 export const FRIDAY_LINE = '금요일이에요. 주말에 흔들리면 참기 탭에서 60초만 같이 숨 쉬어요.';

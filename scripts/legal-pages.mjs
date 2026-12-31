@@ -19,28 +19,28 @@ function page(id) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(d.title)} · 간쉬는날</title>
-<meta name="theme-color" content="#FFE6DD">
+<title>${esc(d.title)} · 백일루파</title>
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="../favicon.ico">
 <style>
-  body { margin: 0; background: #FFF8F5; color: #1F1B2D; font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+  body { margin: 0; background: #FFFFFF; color: #18181B; font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
   main { max-width: 640px; margin: 0 auto; padding: 32px 20px 56px; }
-  .brand { color: #FF5D4F; font-weight: 800; font-size: 14px; text-decoration: none; }
+  .brand { color: #3F6BC0; font-weight: 800; font-size: 14px; text-decoration: none; }
   h1 { font-size: 26px; margin: 8px 0 6px; }
-  .intro { color: #6D6880; margin: 0 0 18px; }
-  .summary { background: #fff; border-radius: 20px; padding: 16px 20px; margin: 0; list-style: none; box-shadow: 0 6px 20px rgba(80,40,30,.06); }
+  .intro { color: #52525B; margin: 0 0 18px; }
+  .summary { background: #F2F2F5; border-radius: 20px; padding: 16px 20px; margin: 0; list-style: none; }
   .summary li { position: relative; padding-left: 16px; font-weight: 700; margin: 6px 0; }
-  .summary li::before { content: ""; position: absolute; left: 0; top: .7em; width: 6px; height: 6px; border-radius: 3px; background: #20B486; }
+  .summary li::before { content: ""; position: absolute; left: 0; top: .7em; width: 6px; height: 6px; border-radius: 3px; background: #18181B; }
   h2 { font-size: 16.5px; margin: 28px 0 6px; }
-  p { color: #4A4558; margin: 6px 0; }
-  .meta { color: #A7A2B4; font-size: 13px; }
+  p { color: #52525B; margin: 6px 0; }
+  .meta { color: #6B6B74; font-size: 13px; }
   nav { margin-top: 32px; display: flex; gap: 16px; }
-  nav a { color: #7466F0; font-weight: 700; text-decoration: none; }
+  nav a { color: #6A48C7; font-weight: 700; text-decoration: none; }
 </style>
 </head>
 <body>
 <main>
-  <a class="brand" href="../">간쉬는날</a>
+  <a class="brand" href="../">백일루파</a>
   <h1>${esc(d.title)}</h1>
   <p class="intro">${esc(d.intro)}</p>
   <ul class="summary">

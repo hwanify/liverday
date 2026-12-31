@@ -12,14 +12,14 @@ type Href = '/' | '/records' | '/upa' | '/sos' | '/me';
 const TABS: { href: Href; label: string; icon?: IconName }[] = [
   { href: '/', label: '홈', icon: 'home' },
   { href: '/records', label: '기록', icon: 'calendar' },
-  { href: '/upa', label: '우파' },
+  { href: '/upa', label: '루파' },
   { href: '/sos', label: '참기', icon: 'wind' },
   { href: '/me', label: '나', icon: 'user' },
 ];
 
 const OFF = '#A1A1AA';
 
-/** 아래 탭 5개. 가운데는 지금 보고 있는 습관의 우파 얼굴 (대화) */
+/** 아래 탭 5개. 가운데는 지금 보고 있는 습관의 루파 얼굴 (대화) */
 export function TabBar() {
   const insets = useSafeAreaInsets();
   const path = usePathname();

@@ -7,7 +7,7 @@ import { IconTile } from '../../ui/Row';
 import { T } from '../../ui/T';
 import { c, r } from '../../ui/tokens';
 
-/** 습관 고르기 칸 (두 줄 격자). 고르면 같이 할 우파 얼굴이 나타난다 */
+/** 습관 고르기 칸 (두 줄 격자). 고르면 같이 할 루파 얼굴이 나타난다 */
 export function HabitTile({
   kind,
   name,

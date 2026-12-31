@@ -14,7 +14,7 @@ import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
 import { c, f, r } from '../../ui/tokens';
 
-/** 습관 고치기: 이름 · 같이 하는 우파 · 하루 비용 · 시작한 날 · 보관 */
+/** 습관 고치기: 이름 · 같이 하는 루파 · 하루 비용 · 시작한 날 · 보관 */
 export default function EditHabit() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { loaded, data, today, stats, updateHabit, setArchived } = useStore();
@@ -60,7 +60,7 @@ export default function EditHabit() {
         />
 
         <T v="captionStrong" color={c.ink3} style={{ marginTop: 24 }}>
-          같이 하는 우파
+          같이 하는 루파
         </T>
         <View style={s.buddies} accessibilityRole="radiogroup">
           {BUDDY_LIST.map((b) => {

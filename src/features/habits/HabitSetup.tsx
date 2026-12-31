@@ -21,16 +21,16 @@ import { HabitTile } from './HabitTile';
 type Draft = { kind: HabitKind; name: string; perDay: number; minutes: number };
 
 const STARTS = [
-  { label: '오늘부터', sub: '오늘 밤 첫 칸을 채워요', days: 0 },
-  { label: '어제부터', sub: '어제 몫 1칸을 먼저 채워요', days: -1 },
-  { label: '일주일 전부터', sub: '이미 참고 있었다면, 7칸을 먼저 채워요', days: -7 },
-  { label: '한 달 전부터', sub: '30칸을 먼저 채워요', days: -30 },
+  { label: '오늘부터', sub: '오늘이 1일째가 돼요', days: 0 },
+  { label: '어제부터', sub: '1일부터 시작해요', days: -1 },
+  { label: '일주일 전부터', sub: '7일부터 시작해요', days: -7 },
+  { label: '한 달 전부터', sub: '30일부터 시작해요', days: -30 },
 ];
 
 /**
  * 습관 고르기 → 하루 비용 → 시작일 → (처음이면) 100일 계획.
  * existing: 이미 하고 있는 습관 종류 (다시 고를 수 없음), activeCount: 지금 진행 중인 습관 수,
- * taken: 지금 함께하는 우파들 (새 습관에는 덜 쓰는 친구부터 붙인다)
+ * taken: 지금 함께하는 루파들 (새 습관에는 덜 쓰는 친구부터 붙인다)
  */
 export function HabitSetup({
   existing = [],
@@ -119,7 +119,7 @@ export function HabitSetup({
         <View style={s.pad}>
           <T v="title1">무엇을 참아 볼까요?</T>
           <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-            {isPro ? '고를 때마다 우파 한 마리가 같이해요.' : `고를 때마다 우파 한 마리가 같이해요. 무료는 ${FREE_HABITS}개까지예요.`}
+            {isPro ? '고를 때마다 루파 한 마리가 같이해요.' : `고를 때마다 루파 한 마리가 같이해요. 무료는 ${FREE_HABITS}개까지예요.`}
           </T>
           <View style={s.grid}>
             {[...PRESETS, CUSTOM_PRESET].map((p) => (
@@ -206,7 +206,7 @@ export function HabitSetup({
         <View style={s.pad}>
           <T v="title1">언제부터 셀까요?</T>
           <T v="callout" color={c.ink2} style={{ marginTop: 6 }}>
-            이미 참고 있었다면 그날부터 세요. 그동안 몫은 칸으로 바로 채워 드려요.
+            이미 참고 있었다면 그날부터 셀 수 있어요.
           </T>
           <View style={{ gap: 10, marginTop: 24 }} accessibilityRole="radiogroup">
             {STARTS.map((o) => {
@@ -245,7 +245,7 @@ export function HabitSetup({
           {list.map((d) => d.name).join(' · ')}, 100일 참으면
         </T>
         <T v="display" align="center" style={{ marginTop: 6, fontVariant: ['tabular-nums'] }}>
-          {per100 > 0 ? won(per100) : min100 > 0 ? duration(min100) : '100칸'}
+          {per100 > 0 ? won(per100) : min100 > 0 ? duration(min100) : '100일'}
         </T>
         {per100 > 0 && min100 > 0 ? (
           <T v="title2" align="center" color={c.ink2} style={{ marginTop: 2 }}>
@@ -253,14 +253,14 @@ export function HabitSetup({
           </T>
         ) : null}
         <T v="title3" color={c.ink2} align="center" style={{ marginTop: 6 }}>
-          {per100 > 0 || min100 > 0 ? '아낄 수 있어요' : '우파랑 같이 채워요'}
+          {per100 > 0 || min100 > 0 ? '아낄 수 있어요' : '루파랑 같이해요'}
         </T>
         <View style={s.planBox}>
           {[
-            ['참은 날마다', '한 칸씩 채워져요'],
-            ['했어도 괜찮아요', '그날 칸만 비어요'],
-            ['1·3·7·14·30·50·100일엔', '수조에 깜짝 선물이 와요'],
-            ['100칸을 채우면', '졸업!'],
+            ['참은 날마다', '하루씩 쌓여요'],
+            ['했어도 괜찮아요', '참은 날은 그대로예요'],
+            ['1·3·7·14·30·50·100일', '깜짝 선물이 와요'],
+            ['100일을 채우면', '졸업!'],
           ].map(([a, b], i) => (
             <View key={a} style={s.planRow}>
               {i === 2 ? <TankGlyph id="gift" size={16} color={buddyFor(picked[0]).ink} /> : <View style={[s.planDot, { backgroundColor: buddyFor(picked[0]).deep }]} />}
@@ -305,7 +305,7 @@ const s = StyleSheet.create({
   planDot: { width: 10, height: 10, borderRadius: 5, marginHorizontal: 3 },
 });
 
-/** 100일 계획 화면 위쪽: 고른 습관의 우파들 (넷까지 그림, 더 있으면 얼굴) */
+/** 100일 계획 화면 위쪽: 고른 습관의 루파들 (넷까지 그림, 더 있으면 얼굴) */
 function PlanArt({ list }: { list: Buddy[] }) {
   if (list.length <= 1) {
     const b = list[0] ?? BUDDY.pink;

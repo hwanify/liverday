@@ -22,7 +22,7 @@ export default function DataScreen() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/me'));
 
   async function save() {
-    const res = await saveBackupFile(`baekilgom-backup-${todayKey()}.json`, toBackup(data));
+    const res = await saveBackupFile(`baegil-lupa-backup-${todayKey()}.json`, toBackup(data));
     setMsg(
       res === 'downloaded'
         ? '백업 파일을 저장했어요. 다운로드 폴더(파일 앱)에서 찾을 수 있어요.'
@@ -38,7 +38,7 @@ export default function DataScreen() {
     if (text == null) return;
     const d = fromBackup(text);
     if (!d) {
-      setMsg('백일곰(또는 간쉬는날) 백업 파일이 아니에요. 다른 파일을 골라 주세요.');
+      setMsg('백일루파(또는 간쉬는날) 백업 파일이 아니에요. 다른 파일을 골라 주세요.');
       return;
     }
     setIncoming(d);

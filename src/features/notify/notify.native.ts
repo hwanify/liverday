@@ -36,7 +36,7 @@ async function ensurePermission(): Promise<EnableResult> {
   const now = await Notifications.getPermissionsAsync();
   if (now.granted) return { ok: true };
   if (!now.canAskAgain) {
-    return { ok: false, message: '알림 권한이 꺼져 있어요. 설정에서 간쉬는날 알림을 켜주세요.', openSettings: true };
+    return { ok: false, message: '알림 권한이 꺼져 있어요. 설정에서 백일루파 알림을 켜주세요.', openSettings: true };
   }
   const asked = await Notifications.requestPermissionsAsync();
   if (asked.granted) return { ok: true };

@@ -161,7 +161,7 @@ describe('저장 형식 다듬기·백업', () => {
   });
 });
 
-describe('우파 친구 붙이기', () => {
+describe('루파 친구 붙이기', () => {
   it('안 쓰는 친구부터, 다 쓰면 덜 쓴 친구부터 순서대로', () => {
     expect(pickBuddies([], 2)).toEqual(['pink', 'lavender']);
     expect(pickBuddies(['pink', 'gold'], 3)).toEqual(['lavender', 'mint', 'pink']);

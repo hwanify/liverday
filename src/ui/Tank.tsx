@@ -9,7 +9,7 @@ import { night as N } from './tokens';
 const native = Platform.OS !== 'web';
 
 /**
- * 우파의 수조 물건 (v8 → v11 깜짝 선물 25가지, 우파가 쓰는 것 포함). 직접 그린 SVG, 그림자·그라데이션 없이 면 몇 장으로.
+ * 루파의 수조 물건 (v8 → v11 깜짝 선물 25가지, 루파가 쓰는 것 포함). 직접 그린 SVG, 그림자·그라데이션 없이 면 몇 장으로.
  * 색은 친구 색과 섞어서 수조마다 조금씩 다르고, 밤에는 물빛으로 가라앉는다.
  */
 type Pal = ReturnType<typeof palette>;
@@ -91,7 +91,7 @@ export const BOX: Record<TankId, [number, number, number, number]> = {
   statue: [-20, -46, 40, 46],
   ship: [-35, -56, 70, 58],
   rjelly: [-15, -15, 30, 37],
-  // 우파가 쓰는 것: (0,0) 이 머리 꼭대기(머리)·두 눈 가운데(눈)·목(목)
+  // 루파가 쓰는 것: (0,0) 이 머리 꼭대기(머리)·두 눈 가운데(눈)·목(목)
   flowers: [-37, -21, 74, 23],
   pirate: [-37, -31, 74, 32],
   glasses: [-37, -16, 74, 32],
@@ -299,7 +299,7 @@ function ItemArt({ id, p }: { id: TankId; p: Pal }) {
         </G>
       );
     case 'statue':
-      return null; // TankItemArt 에서 우파 그림으로
+      return null; // TankItemArt 에서 루파 그림으로
     case 'ship':
       return (
         <G>
@@ -449,7 +449,7 @@ export function TankItemArt({ id, buddy, k = 1, dark = false }: { id: TankId; bu
   );
 }
 
-/** 황금 우파상: 우리 우파 그림을 금빛 한 색으로 + 받침대 */
+/** 황금 루파상: 우리 루파 그림을 금빛 한 색으로 + 받침대 */
 function GoldBuddy({ buddy, w, h, dark }: { buddy: Buddy; w: number; h: number; dark: boolean }) {
   const img = w * 1.02;
   return (
@@ -629,7 +629,7 @@ function Bob({ x, y, amp, dur, tilt = 0, children }: { x: number; y: number; amp
 
 /**
  * 수조 속 바닥 자리 (0~6): 가로·바닥(카드 비율)·최대 폭(카드 폭 비율).
- * 우파(오른쪽)와 숫자(왼쪽 위)를 피해 왼쪽 아래에 앞뒤 두 줄 + 오른쪽 구석 하나.
+ * 루파(오른쪽)와 숫자(왼쪽 위)를 피해 왼쪽 아래에 앞뒤 두 줄 + 오른쪽 구석 하나.
  * 어느 물건이 어디 갈지는 core/tank.ts 가 크기 순으로 정한다 (ROOMY).
  */
 export const SLOT: { x: number; y: number; max: number }[] = [

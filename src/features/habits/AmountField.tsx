@@ -36,7 +36,7 @@ export function AmountField({
   unit: 'money' | 'time';
   value: number;
   onChange: (n: number) => void;
-  /** 같이 하는 우파 (있으면 얼굴과 그 친구 바탕색) */
+  /** 같이 하는 루파 (있으면 얼굴과 그 친구 바탕색) */
   buddy?: Buddy;
 }) {
   const max = unit === 'money' ? MAX_MONEY : MAX_MINUTES;

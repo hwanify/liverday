@@ -20,6 +20,8 @@ export type Habit = {
   /** 보관하면 홈·목록에서 빠지고 기록은 남는다 */
   archived: boolean;
   createdAt: string;
+  /** 깜짝 선물 씨앗 (만들 때 한 번 뽑음). 옛 습관은 없어서 id 를 쓴다 → core/tank.ts seedOf */
+  seed?: string;
 };
 
 /** kept: 오늘도 참았어 · slip: 했어 */
@@ -43,7 +45,7 @@ export type Data = {
   active: string | null;
   /** 습관 id → 홈에서 마지막으로 보여 준 참은 날 수 (새로 채운 칸만 움직이게) */
   seen: Record<string, number>;
-  /** 이미 축하한 진주 '습관id#참은날수' */
+  /** 상자를 열어 본 선물 '습관id#참은날수' */
   celebrated: string[];
   /** 참기(SOS) 숨 고르기를 끝까지 한 시각(ISO) */
   urges: string[];

@@ -105,7 +105,7 @@ export type TankGift = TankThing & {
 };
 
 /** 바닥 자리를 좋은 순서로 (Tank.tsx 의 SLOT 과 짝). 맨 앞은 앞줄 가운데(6): 아주 희귀 자리 */
-const ROOMY = [6, 4, 1, 5, 0, 2, 3];
+const ROOMY = [6, 4, 3, 2, 5, 1, 0];
 
 /** 문자열 → 32비트 씨앗 (FNV-1a) */
 function hash(s: string): number {
@@ -126,6 +126,11 @@ function rng(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** 습관의 선물 씨앗. 씨앗이 없던 옛 습관은 받은 선물이 바뀌지 않게 id 그대로 */
+export function seedOf(h: { id: string; seed?: string }): string {
+  return h.seed ?? h.id;
 }
 
 const cache = new Map<string, TankGift[]>();
@@ -169,7 +174,7 @@ export function giftsOf(seed: string): TankGift[] {
   return out;
 }
 
-/** 이 칸(1~100)에 생기는 선물 */
+/** 이날(1~100일째)에 생기는 선물 */
 export function tankItemOf(seed: string, cell: number): TankGift | undefined {
   return giftsOf(seed).find((t) => t.day === cell);
 }

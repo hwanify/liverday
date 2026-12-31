@@ -1,9 +1,9 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { ReactNode, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { dayState, DayState, keptDates } from '../../core/garlic';
+import { dayState, DayState, keptDates, waitingGifts } from '../../core/garlic';
 import type { DayLog, Habit, Mark } from '../../core/model';
-import { tankItemOf } from '../../core/tank';
+import { seedOf, tankItemOf } from '../../core/tank';
 import { addDays, DateKey, diffDays, formatKorean, fromKey } from '../../lib/date';
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
@@ -12,7 +12,7 @@ import { HabitChips } from '../../ui/HabitChips';
 import { Page } from '../../ui/Page';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
-import { TankItemArt } from '../../ui/Tank';
+import { TankGlyph, TankItemArt } from '../../ui/Tank';
 import { c, f, r } from '../../ui/tokens';
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -48,7 +48,7 @@ function diaryItems(h: Habit, logs: Record<DateKey, DayLog> | undefined, today: 
       out.push({ kind: 'month', label: `${y !== Number(today.slice(0, 4)) ? `${y}년 ` : ''}${Number(month.slice(5, 7))}월` });
     }
     const st = dayState(h, logs, d, today);
-    const plain = d !== today && isKept(st) && !logs?.[d]?.memo && !tankItemOf(h.id, nth.get(d) ?? 0);
+    const plain = d !== today && isKept(st) && !logs?.[d]?.memo && !tankItemOf(seedOf(h), nth.get(d) ?? 0);
     if (plain) run.push(d);
     else {
       flush();
@@ -61,7 +61,7 @@ function diaryItems(h: Habit, logs: Record<DateKey, DayLog> | undefined, today: 
 
 /** 기록: 습관별 하루 일기. 날짜를 누르면 참았어/했어를 바꾸고 메모를 남긴다 */
 export default function Records() {
-  const { loaded, habits, active, data, today, mark, setNote, stats } = useStore();
+  const { loaded, habits, active, data, today, mark, setNote, setActive, stats } = useStore();
   const [pick, setPick] = useState<string | null>(null);
   const [sel, setSel] = useState<DateKey | null>(null);
   const [memo, setMemo] = useState('');
@@ -85,6 +85,7 @@ export default function Records() {
   const st = stats[habit.id];
   const b = buddyOf(habit);
   const started = diffDays(habit.startDate, today) >= 0;
+  const waiting = waitingGifts(habit.id, st.garlic, data.celebrated);
 
   const openDay = (key: DateKey) => {
     setSel(key);
@@ -174,6 +175,17 @@ export default function Records() {
               label={`${formatKorean(d)} ${LABEL[ds]}`}
               // 오늘 줄은 안에 버튼이 있어서 줄 전체는 누르지 않는다
               onPress={ds === 'today' ? undefined : () => openDay(d)}
+              footer={
+                waiting.includes(nth.get(d) ?? 0) ? (
+                  <GiftWaiting
+                    buddy={b}
+                    onPress={() => {
+                      setActive(habit.id);
+                      router.navigate('/');
+                    }}
+                  />
+                ) : null
+              }
               left={<DateCol top={String(Number(d.slice(8)))} sub={`${DOW[fromKey(d).getDay()]}요일`} />}
               node={<Node kind={isKept(ds) ? 'kept' : ds === 'today' ? 'today' : 'slip'} buddy={b} />}
             >
@@ -183,6 +195,7 @@ export default function Records() {
                 state={ds}
                 n={nth.get(d) ?? 0}
                 memo={logs?.[d]?.memo}
+                boxed={waiting.includes(nth.get(d) ?? 0)}
                 onKeep={() => mark(habit.id, d, 'kept')}
                 onSlip={() => openDay(d)}
               />
@@ -239,8 +252,8 @@ export default function Records() {
 }
 
 /** 그날 내용: 상태 · 메모 · 수조 선물 */
-function DayBody({ buddy, habit, state, n, memo, onKeep, onSlip }: { buddy: Buddy; habit: Habit; state: DayState; n: number; memo?: string; onKeep: () => void; onSlip: () => void }) {
-  const gift = n > 0 ? tankItemOf(habit.id, n) : undefined;
+function DayBody({ buddy, habit, state, n, memo, boxed, onKeep, onSlip }: { buddy: Buddy; habit: Habit; state: DayState; n: number; memo?: string; /** 아직 안 연 선물 */ boxed: boolean; onKeep: () => void; onSlip: () => void }) {
+  const gift = n > 0 ? tankItemOf(seedOf(habit), n) : undefined;
   if (state === 'today')
     return (
       <>
@@ -273,7 +286,7 @@ function DayBody({ buddy, habit, state, n, memo, onKeep, onSlip }: { buddy: Budd
           <T v="callout">{memo}</T>
         </View>
       ) : null}
-      {gift ? (
+      {gift && !boxed ? (
         <View style={[s.gift, { backgroundColor: gift.rarity === 'epic' ? '#FFF0C9' : buddy.tint }]}>
           <TankItemArt id={gift.id} buddy={buddy} k={gift.id === 'fish' ? 1.3 : gift.id === 'ship' ? 0.6 : 0.9} />
           <T v="captionStrong" color={gift.rarity === 'epic' ? '#B57814' : buddy.ink} style={{ flex: 1 }}>
@@ -282,6 +295,18 @@ function DayBody({ buddy, habit, state, n, memo, onKeep, onSlip }: { buddy: Budd
         </View>
       ) : null}
     </>
+  );
+}
+
+/** 와 있는데 아직 안 연 선물 (무엇인지는 비밀). 줄 버튼 안에 버튼을 넣을 수 없어서 줄 아래에 따로 */
+function GiftWaiting({ buddy, onPress }: { buddy: Buddy; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="깜짝 선물 열러 가기" onPress={onPress} style={({ pressed }) => [s.gift, s.giftWait, { backgroundColor: buddy.tint }, pressed && { opacity: 0.7 }]}>
+      <TankGlyph id="gift" size={22} color={buddy.deep} cut={buddy.tint} />
+      <T v="captionStrong" color={buddy.ink} style={{ flex: 1 }}>
+        선물이 와 있어요. 열러 가기
+      </T>
+    </Pressable>
   );
 }
 
@@ -312,7 +337,7 @@ function DateCol({ top, sub }: { top: string; sub: string }) {
 }
 
 /** 일기 한 줄: 날짜 · 점 · 내용. 일주일보다 오래된 날은 흐리게 */
-function Line({ left, node, children, faded, label, onPress }: { left: ReactNode; node: ReactNode; children: ReactNode; faded: boolean; label: string; onPress?: () => void }) {
+function Line({ left, node, children, footer, faded, label, onPress }: { left: ReactNode; node: ReactNode; children: ReactNode; footer?: ReactNode; faded: boolean; label: string; onPress?: () => void }) {
   const inner = (
     <>
       {left}
@@ -322,9 +347,12 @@ function Line({ left, node, children, faded, label, onPress }: { left: ReactNode
   );
   if (!onPress) return <View style={[s.line, faded && { opacity: 0.5 }]}>{inner}</View>;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [s.line, faded && { opacity: 0.5 }, pressed && { backgroundColor: c.fill }]}>
-      {inner}
-    </Pressable>
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [s.line, faded && { opacity: 0.5 }, pressed && { backgroundColor: c.fill }]}>
+        {inner}
+      </Pressable>
+      {footer}
+    </>
   );
 }
 
@@ -364,6 +392,7 @@ const s = StyleSheet.create({
   chipBtn: { paddingHorizontal: 14, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   bubble: { marginTop: 8, alignSelf: 'flex-start', backgroundColor: c.fill, borderRadius: 14, borderTopLeftRadius: 4, paddingHorizontal: 12, paddingVertical: 8 },
   gift: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
+  giftWait: { marginTop: -18, marginBottom: 10, marginLeft: 6 + 48 + 14 + 16 + 14, marginRight: 6, paddingVertical: 9 },
   actions: { flexDirection: 'row', gap: 8 },
   memoInput: {
     marginTop: 14,

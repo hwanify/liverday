@@ -127,6 +127,11 @@ export function pendingGold(habitId: string, garlic: number, celebrated: string[
   return { keys, top };
 }
 
+/** 와 있는데 아직 안 연 선물 날 (작은 날부터). 며칠 만에 돌아왔거나 지난 날부터 시작하면 여러 개일 수 있다 */
+export function waitingGifts(habitId: string, garlic: number, celebrated: string[]): number[] {
+  return GOLD.filter((n) => n <= garlic && !celebrated.includes(`${habitId}#${n}`));
+}
+
 /** 이 참은 날 수까지의 진주 키 전부 (옮겨 온 기록을 한꺼번에 축하하지 않게) */
 export function goldKeysUpTo(habitId: string, garlic: number): string[] {
   return pendingGold(habitId, garlic, []).keys;

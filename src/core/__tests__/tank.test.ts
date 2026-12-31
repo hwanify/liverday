@@ -1,5 +1,5 @@
-import { GOLD } from '../garlic';
-import { giftsOf, nextGift, THINGS, tankAt, tankItemOf } from '../tank';
+import { GOLD, waitingGifts } from '../garlic';
+import { giftsOf, nextGift, seedOf, THINGS, tankAt, tankItemOf } from '../tank';
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => `h${i}-${(i * 7919) % 1000}`);
 
@@ -33,7 +33,7 @@ describe('루파의 수조 · 깜짝 선물', () => {
       const floor = giftsOf(s).filter((t) => t.kind === 'floor');
       expect(new Set(floor.map((t) => t.slot)).size).toBe(floor.length);
       for (const t of giftsOf(s)) expect(t.slot >= 0).toBe(t.kind === 'floor');
-      for (const t of floor) if (t.rarity === 'epic') expect([6, 4, 1]).toContain(t.slot);
+      for (const t of floor) if (t.rarity === 'epic') expect([6, 4, 3]).toContain(t.slot);
       if (floor.some((t) => t.rarity === 'epic')) expect(floor.find((t) => t.slot === 6)?.rarity).toBe('epic');
     }
   });
@@ -81,5 +81,19 @@ describe('루파의 수조 · 깜짝 선물', () => {
 
   it('말에 벌·죽음·겁주기가 없다', () => {
     for (const t of THINGS) expect(`${t.head} ${t.line}`).not.toMatch(/죽|벌|실패|망|잃/);
+  });
+
+  it('안 연 선물: 지나친 선물 날도 남아 있고, 오래된 것부터', () => {
+    expect(waitingGifts('a', 8, ['a#1', 'a#3'])).toEqual([7]);
+    expect(waitingGifts('a', 7, [])).toEqual([1, 3, 7]);
+    expect(waitingGifts('a', 6, ['a#1', 'a#3'])).toEqual([]);
+    // 다른 습관이 연 건 상관없다. 두 번째 100일엔 새 선물이 없다
+    expect(waitingGifts('a', 1, ['b#1'])).toEqual([1]);
+    expect(waitingGifts('a', 107, [1, 3, 7, 14, 30, 50, 100].map((n) => `a#${n}`))).toEqual([]);
+  });
+
+  it('씨앗이 없는 옛 습관은 id 로 (받은 선물이 안 바뀐다)', () => {
+    expect(seedOf({ id: 'alcohol' })).toBe('alcohol');
+    expect(seedOf({ id: 'alcohol', seed: 'k3x' })).toBe('k3x');
   });
 });

@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, Platform, View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
+import { useEffect, useId, useRef } from 'react';
+import { Animated, Easing, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { TankGift, tankAt, TankId } from '../core/tank';
 import type { Buddy } from './buddy';
 import { mix, Phase } from './Pond';
+import { T } from './T';
 import { night as N } from './tokens';
 
 const native = Platform.OS !== 'web';
@@ -633,13 +634,13 @@ function Bob({ x, y, amp, dur, tilt = 0, children }: { x: number; y: number; amp
  * 어느 물건이 어디 갈지는 core/tank.ts 가 크기 순으로 정한다 (ROOMY).
  */
 export const SLOT: { x: number; y: number; max: number }[] = [
-  { x: 0.11, y: 0.976, max: 0.19 },
-  { x: 0.45, y: 0.925, max: 0.22 },
-  { x: 0.27, y: 0.978, max: 0.18 },
+  { x: 0.06, y: 0.9, max: 0.12 },
+  { x: 0.335, y: 0.905, max: 0.14 },
+  { x: 0.268, y: 0.982, max: 0.12 },
   { x: 0.925, y: 0.976, max: 0.13 },
-  { x: 0.19, y: 0.92, max: 0.26 },
-  { x: 0.33, y: 0.915, max: 0.2 },
-  { x: 0.41, y: 0.985, max: 0.2 },
+  { x: 0.125, y: 0.962, max: 0.2 },
+  { x: 0.2, y: 0.908, max: 0.13 },
+  { x: 0.42, y: 0.98, max: 0.2 },
 ];
 
 /**
@@ -680,7 +681,7 @@ export function TankLayer({
     // 아주 희귀는 두 배 가까이 크게
     const epic = g.rarity === 'epic';
     const ks = Math.min(k * (epic ? 2.05 : 1.4), (sl.max * (epic ? 1.55 : 1) * W) / w0);
-    return { ks, w: w0 * ks, h: h0 * ks, x: sl.x * W, y: sl.y * H };
+    return { ks, w: w0 * ks, h: h0 * ks, x: (sl.x + (epic && g.slot === 6 ? 0.025 : 0)) * W, y: sl.y * H };
   };
   const bub = has('bubbler');
   const fish = has('fish');
@@ -738,8 +739,41 @@ export function TankLayer({
   );
 }
 
-/** 축하 시트: 선물 상자가 들썩들썩하다가 톡 열린다 (그 뒤에 수조에 물건이 톡) */
-export function GiftBox({ size, color, delay = 150 }: { size: number; color: string; delay?: number }) {
+const BOX_H = 1.06;
+
+/** 선물 상자 그림 (몸통·뚜껑 따로). gold 는 아주 희귀 */
+function BoxPart({ part, size, ribbon, gold }: { part: 'body' | 'lid'; size: number; ribbon: string; gold?: boolean }) {
+  const paper = gold ? '#FFE49A' : '#FFFFFF';
+  const shade = gold ? '#F7CF6B' : '#EFE9F2';
+  const rib = gold ? '#E39A2D' : ribbon;
+  const ribDeep = mix(rib, '#000000', 0.12);
+  return (
+    <Svg width={size} height={size * BOX_H} viewBox="0 0 64 68" style={StyleSheet.absoluteFill}>
+      {part === 'body' ? (
+        <G>
+          <Path d="M10 32H54V58Q54 63 49 63H15Q10 63 10 58Z" fill={paper} />
+          <Path d="M10 32H54V37H10Z" fill={shade} />
+          <Rect x={27} y={32} width={10} height={31} fill={rib} />
+          <Rect x={27} y={32} width={10} height={5} fill={ribDeep} />
+        </G>
+      ) : (
+        <G>
+          <Path d="M31 20C22 21 13 18 14 11C15 5 26 7 31 18Z" fill={rib} />
+          <Path d="M33 20C42 21 51 18 50 11C49 5 38 7 33 18Z" fill={rib} />
+          <Path d="M29 17C24 17 18.5 15.5 18.5 12C19 9.5 25 11.5 29 17ZM35 17C40 17 45.5 15.5 45.5 12C45 9.5 39 11.5 35 17Z" fill={ribDeep} />
+          <Rect x={6} y={20} width={52} height={13} rx={4.5} fill={paper} />
+          <Rect x={27} y={20} width={10} height={13} fill={rib} />
+          <Rect x={27.5} y={13} width={9} height={9} rx={4} fill={ribDeep} />
+        </G>
+      )}
+    </Svg>
+  );
+}
+
+/**
+ * 축하 시트: 상자가 들썩들썩하다가 뚜껑이 날아가고 사라진다 (그 뒤에 수조에 물건이 톡).
+ */
+export function GiftBox({ size, color, gold, delay = 150 }: { size: number; color: string; gold?: boolean; delay?: number }) {
   const shake = useRef(new Animated.Value(0)).current;
   const open = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -751,21 +785,76 @@ export function GiftBox({ size, color, delay = 150 }: { size: number; color: str
       t(-0.8, 120),
       t(0.8, 120),
       t(0, 90),
-      Animated.timing(open, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
+      Animated.timing(open, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
     ]).start();
   }, [shake, open, delay]);
   return (
     <Animated.View
       pointerEvents="none"
-      style={{
-        opacity: open.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
-        transform: [
-          { rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-12deg', '12deg'] }) },
-          { scale: open.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) },
-        ],
-      }}
+      style={{ width: size, height: size * BOX_H, transform: [{ rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-9deg', '9deg'] }) }] }}
     >
-      <TankGlyph id="gift" size={size} color={color} cut="#FFFFFF" />
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: open.interpolate({ inputRange: [0, 0.55, 1], outputRange: [1, 1, 0] }) }]}>
+        <BoxPart part="body" size={size} ribbon={color} gold={gold} />
+      </Animated.View>
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            opacity: open.interpolate({ inputRange: [0, 0.5, 0.9], outputRange: [1, 1, 0], extrapolate: 'clamp' }),
+            transform: [
+              { translateY: open.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.6] }) },
+              { rotate: open.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '24deg'] }) },
+            ],
+          },
+        ]}
+      >
+        <BoxPart part="lid" size={size} ribbon={color} gold={gold} />
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** 홈 수조: 와 있는 선물. 물방울 안에 떠 있다가 가끔 들썩인다. 누르면 연다 */
+export function GiftBubble({ size, color, dark = false, count, onPress }: { size: number; color: string; dark?: boolean; count: number; onPress: () => void }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const wig = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const ease = Easing.inOut(Easing.sin);
+    const up = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration: 1700, easing: ease, useNativeDriver: native }),
+        Animated.timing(v, { toValue: 0, duration: 1700, easing: ease, useNativeDriver: native }),
+      ]),
+    );
+    const t = (to: number, d: number) => Animated.timing(wig, { toValue: to, duration: d, useNativeDriver: native });
+    const shake = Animated.loop(Animated.sequence([Animated.delay(1500), t(-1, 80), t(1, 110), t(-1, 110), t(1, 110), t(0, 80)]));
+    up.start();
+    shake.start();
+    return () => {
+      up.stop();
+      shake.stop();
+    };
+  }, [v, wig]);
+  const box = size * 0.6;
+  return (
+    <Animated.View style={{ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [3, -5] }) }] }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`깜짝 선물 ${count}개 열기`} onPress={onPress} hitSlop={8} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={size} height={size} viewBox="0 0 80 80" style={StyleSheet.absoluteFill}>
+          <Circle cx={40} cy={40} r={38.5} fill="#FFFFFF" fillOpacity={dark ? 0.16 : 0.5} stroke="#FFFFFF" strokeOpacity={dark ? 0.7 : 1} strokeWidth={2} />
+          <Path d="M13 34Q17 19 30 13" stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" fill="none" />
+        </Svg>
+        <Animated.View style={{ width: box, height: box * BOX_H, marginTop: -size * 0.02, transform: [{ rotate: wig.interpolate({ inputRange: [-1, 1], outputRange: ['-8deg', '8deg'] }) }] }}>
+          <BoxPart part="body" size={box} ribbon={color} />
+          <BoxPart part="lid" size={box} ribbon={color} />
+        </Animated.View>
+        {count > 1 ? (
+          <View style={{ position: 'absolute', right: 0, top: 0, minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, backgroundColor: color, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF' }}>
+            <T v="micro" color="#FFFFFF" style={{ fontSize: 12 }}>
+              {count}
+            </T>
+          </View>
+        ) : null}
+      </Pressable>
     </Animated.View>
   );
 }
@@ -1075,10 +1164,23 @@ const AROUND: [number, number, number][] = [
 
 /** 아주 희귀 물건 둘레의 반짝이 + 은은한 금빛 */
 export function Sparkles({ w, h, k = 1, halo = true, color = '#FFC93D' }: { w: number; h: number; k?: number; halo?: boolean; color?: string }) {
-  const R = Math.max(w, h) * 1.45;
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const R = Math.max(w, h) * 1.7;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }}>
-      {halo ? <View style={{ position: 'absolute', left: w / 2 - R / 2, top: h * 0.55 - R / 2, width: R, height: R, borderRadius: R / 2, backgroundColor: 'rgba(255,206,84,0.34)' }} /> : null}
+      {halo ? (
+        // 가장자리로 갈수록 사라지는 빛 (딱 잘린 동그라미로 보이지 않게)
+        <Svg width={R} height={R} viewBox="0 0 100 100" style={{ position: 'absolute', left: w / 2 - R / 2, top: h * 0.55 - R / 2 }}>
+          <Defs>
+            <RadialGradient id={`halo${id}`} cx="0.5" cy="0.5" r="0.5">
+              <Stop offset="0" stopColor="#FFD866" stopOpacity={0.75} />
+              <Stop offset="0.45" stopColor="#FFD866" stopOpacity={0.4} />
+              <Stop offset="1" stopColor="#FFD866" stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={50} cy={50} r={50} fill={`url(#halo${id})`} />
+        </Svg>
+      ) : null}
       {AROUND.map(([x, y, s], i) => (
         <Twinkle key={i} x={x * w} y={y * h} size={19 * k * s} delay={i * 290} color={i % 3 === 2 ? '#FFFFFF' : color} />
       ))}

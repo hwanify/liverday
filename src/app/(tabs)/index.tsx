@@ -1,13 +1,13 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration, won, wonShort } from '../../core/format';
-import { isGold, pendingGold, WALL } from '../../core/garlic';
+import { isGold, waitingGifts, WALL } from '../../core/garlic';
 import type { Habit } from '../../core/model';
-import { nextGift, RARITY, tankAt, tankItemOf } from '../../core/tank';
+import { nextGift, seedOf, tankAt } from '../../core/tank';
+import { GiftSheet } from '../../features/gifts/GiftSheet';
 import { formatKorean } from '../../lib/date';
 import { useStore } from '../../state/Store';
 import { Btn } from '../../ui/Button';
@@ -21,32 +21,24 @@ import { phaseOf, Pond } from '../../ui/Pond';
 import { IconTile, Row } from '../../ui/Row';
 import { Sheet } from '../../ui/Sheet';
 import { T } from '../../ui/T';
-import { GiftBox, Sparkles, starPath, TankGlyph, TankLayer } from '../../ui/Tank';
+import { GiftBubble, TankGlyph, TankLayer } from '../../ui/Tank';
 import { c, MAX_W, night as N, r } from '../../ui/tokens';
 
 const native = Platform.OS !== 'web';
-
-/** 두 번째 100일부터: 수조는 이미 다 찼으니 선물 날마다 한마디 */
-const AGAIN_LINE: Record<number, string> = {
-  1: '두 번째 100일의 첫날이에요. 시작이 제일 어려운 거 알죠?',
-  3: '또 사흘을 참았어요. 조금씩 익숙해지고 있어요.',
-  7: '일주일을 참았어요. 한 주를 통째로 해낸 거예요.',
-  14: '두 주를 참았어요. 꾸준함이 보여요.',
-  30: '한 달을 참았어요. 이제 습관이 되어 가요.',
-  50: '절반을 넘었어요. 여기까지 온 거 진짜 대단해요.',
-  100: '또 한 번 100일을 채웠어요. 정말 대단해요!',
-};
 
 export default function Home() {
   const { loaded, habits, active, stats, data, today, mark, markSeen, markCelebrated, setActive } = useStore();
   const { width: winW } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [slipOpen, setSlipOpen] = useState(false);
-  const [party, setParty] = useState<{ n: number; keys: string[] } | null>(null);
-  /** 선물 날: 시트에서 상자를 열기 전까지 홈 수조엔 새 물건을 숨겨 두고(hold), 닫으면 톡(pop) */
+  /** 선물 시트: 여는 중(look=false)이거나 받은 걸 다시 보는 중(look=true) */
+  const [sheetAt, setSheet] = useState<{ id: string; n: number; look: boolean } | null>(null);
+  /** 시트가 열려 있는 동안 홈 수조엔 n일 선물부터 숨겨 두고, 닫으면(open) 톡 나타나게 */
   const [gate, setGate] = useState<{ id: string; n: number; open: boolean } | null>(null);
-  const reveal = useRef(new Animated.Value(0)).current;
   const plus = useRef(new Animated.Value(0)).current;
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // 상자가 열리기 전에 다른 탭으로 가면 거기서 튀어나오지 않게. 선물은 수조에 그대로 떠 있다
+  useFocusEffect(useCallback(() => () => clearTimeout(timer.current), []));
 
   const habit = active;
   const st = habit ? stats[habit.id] : null;
@@ -74,35 +66,40 @@ export default function Home() {
   const seen = data.seen[habit.id] ?? st.garlic;
   const left = Math.max(0, WALL * st.season - st.garlic);
   const next = nextGift(st.garlic);
-  /** 축하 시트의 새 물건 (두 번째 100일부터는 없음: 수조가 이미 다 참) */
-  const gift = party && party.n <= WALL ? tankItemOf(habit.id, party.n) : undefined;
+  const seed = seedOf(habit);
+  /** 와 있는데 안 연 선물. 수조에는 연 것까지만 보인다 */
+  const waiting = waitingGifts(habit.id, st.garlic, data.celebrated);
+  const sheet = sheetAt && sheetAt.id === habit.id ? sheetAt : null;
   const g = gate && gate.id === habit.id ? gate : null;
-  const heroKept = g && !g.open ? Math.min(st.garlic, g.n - 1) : st.garlic;
-  const heroFrom = g?.open ? g.n - 1 : Math.min(seen, st.garlic);
-  const sheetW = width - 48;
+  const opened = waiting.length ? waiting[0] - 1 : st.garlic;
+  const heroKept = g && !g.open ? Math.min(opened, g.n - 1) : opened;
+  const heroFrom = g?.open ? g.n - 1 : Math.min(seen, opened);
 
   const keep = () => {
     const n = st.garlic + 1;
     mark(habit.id, today, 'kept');
     plus.setValue(0);
     Animated.timing(plus, { toValue: 1, duration: 1100, useNativeDriver: native }).start();
-    if (isGold(n)) {
-      const { keys } = pendingGold(habit.id, n, data.celebrated);
-      // 선이 다 자란 다음에 선물 상자 열기
-      if (keys.length) {
-        if (n <= WALL) setGate({ id: habit.id, n, open: false });
-        reveal.setValue(0);
-        setTimeout(() => {
-          setParty({ n, keys });
-          Animated.timing(reveal, { toValue: 1, duration: 350, delay: 1050, useNativeDriver: native }).start();
-        }, 1300);
-      }
-    }
+    if (!isGold(n)) return;
+    // 선물 날: 선이 다 자란 다음에 상자가 열린다. 못 연 선물이 밀려 있으면 오래된 것부터
+    const first = n <= WALL ? waitingGifts(habit.id, n, data.celebrated)[0] : data.celebrated.includes(`${habit.id}#${n}`) ? undefined : n;
+    if (first !== undefined) timer.current = setTimeout(() => openGift(first), 1300);
   };
-  const closeParty = () => {
-    if (party) markCelebrated(party.keys);
-    setParty(null);
+  const openGift = (n: number) => {
+    if (n <= WALL) setGate({ id: habit.id, n, open: false });
+    setSheet({ id: habit.id, n, look: false });
+  };
+  const closeGift = () => {
+    if (sheet && !sheet.look) markCelebrated([`${sheet.id}#${sheet.n}`]);
+    setSheet(null);
     setGate((x) => (x ? { ...x, open: true } : x));
+  };
+  const nextGiftBox = () => {
+    if (!sheet) return;
+    const next = waiting.find((n) => n > sheet.n) ?? waiting.find((n) => n !== sheet.n);
+    markCelebrated([`${sheet.id}#${sheet.n}`]);
+    if (next === undefined) closeGift();
+    else setSheet({ ...sheet, n: next });
   };
 
   return (
@@ -110,7 +107,7 @@ export default function Home() {
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={{ alignItems: 'center', paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
         <View style={{ width, paddingTop: insets.top + 10 }}>
-          <HabitChips habits={habits} activeId={habit.id} onPick={setActive} add />
+          <HabitChips habits={habits} activeId={habit.id} onPick={setActive} add dots={habits.filter((h) => h.id !== habit.id && waitingGifts(h.id, stats[h.id].garlic, data.celebrated).length > 0).map((h) => h.id)} />
 
           <View style={s.hero}>
             <Pond
@@ -118,13 +115,13 @@ export default function Home() {
               width={cardW}
               height={cardH}
               phase={phase}
-              scene={<TankLayer key={habit.id} buddy={b} seed={habit.id} width={cardW} height={cardH} phase={phase} kept={heroKept} from={heroFrom} delay={g?.open ? 450 : 1200} />}
+              scene={<TankLayer key={habit.id} buddy={b} seed={seed} width={cardW} height={cardH} phase={phase} kept={heroKept} from={heroFrom} delay={g?.open ? 450 : 1200} />}
               art={(F) => (
                 <WornBuddy
                   key={habit.id}
                   buddy={b}
                   size={F}
-                  wear={tankAt(habit.id, heroKept).filter((t) => t.kind === 'wear')}
+                  wear={tankAt(seed, heroKept).filter((t) => t.kind === 'wear')}
                   from={heroFrom}
                   delay={g?.open ? 450 : 1200}
                   dark={dark}
@@ -149,13 +146,18 @@ export default function Home() {
                 <T v="captionStrong" color={fg2} style={{ marginTop: 8 }}>
                   {st.filled >= WALL ? '100일 졸업!' : st.garlic === 0 ? '오늘부터 100일' : `${st.season > 1 ? `${st.season}번째 ` : ''}100일까지 ${left}일`}
                 </T>
-                <View style={s.nextRow} accessibilityLabel={next ? `${next.day}일째 깜짝 선물` : '수조 완성'}>
+                <View style={s.nextRow} >
                   <TankGlyph id="gift" size={16} color={dark ? N.text : b.ink} cut={dark ? N.bottom : b.tint} />
                   <T v="captionStrong" color={dark ? N.text : b.ink} numberOfLines={1}>
-                    {!next ? '수조 완성' : st.pending && next.left === 1 ? '오늘 깜짝 선물!' : `${next.left}일 뒤 깜짝 선물`}
+                    {waiting.length ? '선물이 와 있어요' : !next ? '수조 완성' : st.pending && next.left === 1 ? '오늘 깜짝 선물!' : `${next.left}일 뒤 깜짝 선물`}
                   </T>
                 </View>
               </View>
+              {waiting.length && !sheet ? (
+                <View style={{ position: 'absolute', left: cardW * 0.2, bottom: cardH * 0.1 }}>
+                  <GiftBubble size={84} color={b.deep} dark={dark} count={waiting.length} onPress={() => openGift(waiting[0])} />
+                </View>
+              ) : null}
             </Pond>
           </View>
 
@@ -166,7 +168,10 @@ export default function Home() {
                 <Btn title={st.garlic === 0 ? '오늘 참았어' : '오늘도 참았어'} onPress={keep} style={{ flex: 2.2 }} />
               </View>
             ) : st.todayMark ? (
-              <TodayDone buddy={b} habit={habit} slip={st.todayMark === 'slip'} onUndo={() => mark(habit.id, today, null)} />
+              <TodayDone buddy={b} habit={habit} slip={st.todayMark === 'slip'} onUndo={() => {
+                  clearTimeout(timer.current);
+                  mark(habit.id, today, null);
+                }} />
             ) : (
               <View style={[s.doneBox, { backgroundColor: c.fill }]}>
                 <T v="calloutStrong" color={c.ink2}>
@@ -203,7 +208,7 @@ export default function Home() {
               ) : habit.minutes > 0 ? (
                 <Stat label="아낀 시간" value={duration(st.savedMinutes)} />
               ) : (
-                <Stat label="선물" value={`${tankAt(habit.id, st.garlic).length}/7`} />
+                <Stat label="선물" value={`${tankAt(seed, st.garlic).length}/7`} />
           )}
             <View style={s.vline} />
             <Stat label="최고 기록" value={`${st.best}일`} />
@@ -211,7 +216,7 @@ export default function Home() {
           )}
 
           <View style={s.section}>
-            <GiftRoad key={`${habit.id}-${st.season}`} buddy={b} seed={habit.id} kept={heroKept} filled={st.filled} pending={st.pending} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
+            <GiftRoad key={`${habit.id}-${st.season}`} buddy={b} seed={seed} kept={st.garlic} waiting={waiting} onPick={(n) => (waiting.includes(n) ? openGift(waiting[0]) : setSheet({ id: habit.id, n, look: true }))} filled={st.filled} pending={st.pending} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
           </View>
 
           <View style={s.rows}>
@@ -257,71 +262,16 @@ export default function Home() {
         </View>
       </Sheet>
 
-      <Sheet open={!!party} onClose={closeParty}>
-        {party ? (
-          <View style={{ alignItems: 'center' }}>
-            {/* 수조를 한 번 더 크게: 선물 상자가 들썩이다 열리고, 새 물건이 톡 */}
-            <View>
-              <Pond
-                buddy={b}
-                width={sheetW}
-                height={Math.round(sheetW * 0.6)}
-                radius={24}
-                scene={<TankLayer buddy={b} seed={habit.id} width={sheetW} height={Math.round(sheetW * 0.6)} kept={party.n} from={gift ? party.n - 1 : undefined} delay={1050} />}
-                art={(F) => <WornBuddy buddy={b} size={F} wear={tankAt(habit.id, party.n).filter((t) => t.kind === 'wear')} from={gift ? party.n - 1 : undefined} delay={1050} />}
-              />
-              {gift ? (
-                <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingRight: sheetW * 0.25 }]}>
-                  <GiftBox size={76} color={b.deep} />
-                </View>
-              ) : null}
-              {gift?.rarity === 'epic' ? (
-                // 아주 희귀: 열리면 수조 테두리가 금빛으로, 수조 곳곳이 반짝
-                <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: reveal }]}>
-                  <View style={[StyleSheet.absoluteFill, { borderRadius: 24, borderWidth: 3, borderColor: '#FFC93D' }]} />
-                  {[
-                    [0.06, 0.12],
-                    [0.3, 0.05],
-                    [0.55, 0.22],
-                    [0.82, 0.08],
-                    [0.9, 0.55],
-                  ].map(([x, y], i) => (
-                    <View key={i} style={{ position: 'absolute', left: x * sheetW, top: y * sheetW * 0.6, width: 34, height: 34 }}>
-                      <Sparkles w={34} h={34} halo={false} k={0.8} />
-                    </View>
-                  ))}
-                </Animated.View>
-              ) : null}
-            </View>
-            <Animated.View style={{ alignItems: 'center', opacity: gift ? reveal : 1, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [gift ? 8 : 0, 0] }) }] }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 }}>
-                <T v="captionStrong" color={b.ink}>
-                  {party.n}일째
-                </T>
-                {gift ? (
-                  <View style={[s.rarity, gift.rarity === 'epic' ? s.epicPill : gift.rarity === 'rare' ? { backgroundColor: b.tint } : { backgroundColor: c.fill }]}>
-                    {gift.rarity === 'epic' ? (
-                      <Svg width={12} height={12} viewBox="-10 -10 20 20">
-                        <Path d={starPath(0, 0, 10, 4, 5)} fill={c.white} />
-                      </Svg>
-                    ) : null}
-                    <T v="captionStrong" color={gift.rarity === 'epic' ? c.white : gift.rarity === 'rare' ? b.ink : c.ink2}>
-                      {RARITY[gift.rarity].name}
-                    </T>
-                  </View>
-                ) : null}
-              </View>
-              <T v="title1" align="center" color={gift?.rarity === 'epic' ? '#B57814' : undefined} style={{ marginTop: 4 }}>
-                {gift ? gift.head : '수조가 오늘도 반짝여요'}
-              </T>
-              <T v="callout" color={c.ink2} align="center" style={{ marginTop: 6 }}>
-                {gift?.line ?? AGAIN_LINE[((party.n - 1) % WALL) + 1] ?? '오늘도 하루 참았어요.'}
-              </T>
-            </Animated.View>
-            <Btn title="고마워" onPress={closeParty} style={{ marginTop: 24, alignSelf: 'stretch' }} />
-          </View>
-        ) : null}
-      </Sheet>
+      <GiftSheet
+        buddy={b}
+        seed={seed}
+        n={sheet?.n ?? null}
+        look={sheet?.look}
+        more={sheet && !sheet.look ? waiting.filter((n) => n !== sheet.n).length : 0}
+        width={width - 48}
+        onClose={closeGift}
+        onNext={nextGiftBox}
+      />
     </View>
   );
 }
@@ -403,7 +353,5 @@ const s = StyleSheet.create({
   section: { paddingHorizontal: 20, paddingTop: 22 },
   rows: { marginHorizontal: 16, marginTop: 22, borderRadius: r.lg, backgroundColor: c.fill, overflow: 'hidden' },
   rowLine: { height: StyleSheet.hairlineWidth, backgroundColor: '#DEDEE5', marginLeft: 74 },
-  rarity: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: r.pill },
-  epicPill: { backgroundColor: '#F2B12E', paddingHorizontal: 10 },
   sheetArt: { width: 168, height: 168, borderRadius: 84, alignItems: 'center', justifyContent: 'center' },
 });

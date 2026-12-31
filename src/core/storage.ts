@@ -55,6 +55,7 @@ export function normalize(raw: Partial<Data>): Data {
       buddy: isBuddyId(h.buddy) ? h.buddy : BUDDY_IDS[habits.length % BUDDY_IDS.length],
       archived: h.archived === true,
       createdAt: typeof h.createdAt === 'string' ? h.createdAt : new Date(0).toISOString(),
+      ...(typeof h.seed === 'string' && h.seed ? { seed: h.seed.slice(0, 40) } : null),
     });
   }
   const logs: Data['logs'] = {};

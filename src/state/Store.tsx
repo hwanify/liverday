@@ -109,6 +109,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             buddy: n.buddy ?? auto[i],
             archived: false,
             createdAt: now,
+            // 같은 '술'이어도 사람마다 다른 선물이 나오게
+            seed: Math.random().toString(36).slice(2, 12),
           };
         });
         const logs = { ...d.logs };

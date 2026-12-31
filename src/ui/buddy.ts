@@ -1,5 +1,5 @@
 import type { ImageSourcePropType } from 'react-native';
-import type { BuddyId } from '../core/buddy';
+import { BuddyId, MAIN_BUDDY } from '../core/buddy';
 
 /**
  * 루파 친구 그림과 색 (assets/axo, 600×600 투명 PNG · 얼굴 256).
@@ -54,7 +54,7 @@ export const BUDDY: Record<BuddyId, Buddy> = {
   },
   mint: {
     id: 'mint',
-    name: '민트 루파',
+    name: '초록 루파',
     body: '#96DECB',
     deep: '#3FAE9C',
     tint: '#E6F7F1',
@@ -65,12 +65,15 @@ export const BUDDY: Record<BuddyId, Buddy> = {
   },
 };
 
-export const BUDDY_LIST: Buddy[] = [BUDDY.pink, BUDDY.lavender, BUDDY.gold, BUDDY.mint];
+export const BUDDY_LIST: Buddy[] = [BUDDY.mint, BUDDY.lavender, BUDDY.gold, BUDDY.pink];
 
 /** 여러 친구가 같이 있을 때의 맑은 물색 (어느 친구 색도 아님) */
 export const WATER: Buddy = { ...BUDDY.lavender, tint: '#EEF4FF', body: '#BFD3F2', deep: '#93B1E3' };
 
-/** 습관의 친구. 습관이 없으면 분홍 */
+/** 앱의 얼굴 (아이콘·첫 화면·기본 친구) */
+export const MAIN: Buddy = BUDDY[MAIN_BUDDY];
+
+/** 습관의 친구. 습관이 없으면 메인 */
 export function buddyOf(h: { buddy: BuddyId } | null | undefined): Buddy {
-  return BUDDY[h?.buddy ?? 'pink'] ?? BUDDY.pink;
+  return BUDDY[h?.buddy ?? MAIN_BUDDY] ?? MAIN;
 }

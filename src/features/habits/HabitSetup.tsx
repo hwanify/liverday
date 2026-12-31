@@ -9,7 +9,7 @@ import type { NewHabit } from '../../state/Store';
 import { Btn } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
-import { BUDDY, Buddy, WATER } from '../../ui/buddy';
+import { BUDDY, Buddy, MAIN, WATER } from '../../ui/buddy';
 import { Face } from '../../ui/Face';
 import { T } from '../../ui/T';
 import { TankGlyph } from '../../ui/Tank';
@@ -87,7 +87,7 @@ export function HabitSetup({
   const setDraft = (k: HabitKind, patch: Partial<Draft>) => setDrafts({ ...drafts, [k]: { ...drafts[k], ...patch } });
   // 고른 순서대로 친구를 붙여서 보여 주고, 그대로 저장한다
   const buddies = useMemo(() => pickBuddies(taken, picked.length), [taken, picked.length]);
-  const buddyFor = (k: HabitKind): Buddy => BUDDY[buddies[picked.indexOf(k)] ?? 'pink'];
+  const buddyFor = (k: HabitKind): Buddy => BUDDY[buddies[picked.indexOf(k)] ?? MAIN.id];
 
   const pickValid = picked.length > 0 && (!picked.includes('custom') || customName.trim().length > 0);
   const per100 = list.reduce((sum, d) => sum + d.perDay * 100, 0);
@@ -308,7 +308,7 @@ const s = StyleSheet.create({
 /** 100일 계획 화면 위쪽: 고른 습관의 루파들 (넷까지 그림, 더 있으면 얼굴) */
 function PlanArt({ list }: { list: Buddy[] }) {
   if (list.length <= 1) {
-    const b = list[0] ?? BUDDY.pink;
+    const b = list[0] ?? MAIN;
     return (
       <View style={[s.planArt, { backgroundColor: b.tint }]}>
         <Image source={b.pose} style={{ width: 150, height: 150 }} accessibilityIgnoresInvertColors />

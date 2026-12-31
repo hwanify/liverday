@@ -85,7 +85,7 @@ const TONE: Record<Rarity, { bg: string; ink: string }> = {
 };
 
 function Catalog() {
-  const b = BUDDY.pink;
+  const b = BUDDY.mint;
   return (
     <ScrollView contentContainerStyle={{ padding: 20, backgroundColor: '#FFFFFF', gap: 22, width: 420 }}>
       <View>

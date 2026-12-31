@@ -19,7 +19,7 @@
     "android": {
       "package": "com.hwanify.liverday",
       "adaptiveIcon": {
-        "backgroundColor": "#84B1FA",
+        "backgroundColor": "#176F65",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -42,7 +42,7 @@
       [
         "expo-notifications",
         {
-          "color": "#EB727E"
+          "color": "#2B9684"
         }
       ],
       "expo-sharing"

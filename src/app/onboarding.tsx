@@ -5,27 +5,32 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HabitSetup } from '../features/habits/HabitSetup';
 import { usePro } from '../features/pro/ProProvider';
 import { useStore } from '../state/Store';
-import { BUDDY, WATER } from '../ui/buddy';
+import { BUDDY, MAIN, WATER } from '../ui/buddy';
 import { Btn } from '../ui/Button';
 import { Bob, Pond } from '../ui/Pond';
 import { T } from '../ui/T';
 import { c, MAX_W } from '../ui/tokens';
 
-/** 뒤 둘(보라·노랑)은 작게 위에 떠 있고, 앞 둘(분홍·민트)은 크게 바닥에 */
+/** 가운데 앞에 메인(초록)을 크게, 친구 셋은 작게 뒤와 옆에. feet: 바닥에서 띄우는 높이(그림 높이의 비율) */
 const GROUP = [
-  { b: BUDDY.lavender, x: 0.21, k: 0.36, back: true, delay: 300 },
-  { b: BUDDY.gold, x: 0.79, k: 0.36, back: true, delay: 900 },
-  { b: BUDDY.pink, x: 0.29, k: 0.46, back: false, delay: 0 },
-  { b: BUDDY.mint, x: 0.71, k: 0.46, back: false, delay: 600 },
+  { b: BUDDY.lavender, x: 0.19, k: 0.33, feet: 0.4, delay: 300 },
+  { b: BUDDY.gold, x: 0.8, k: 0.33, feet: 0.42, delay: 900 },
+  { b: BUDDY.pink, x: 0.83, k: 0.31, feet: 0.05, delay: 1200 },
+  { b: MAIN, x: 0.43, k: 0.64, feet: 0.05, delay: 0 },
+];
+/** 작은 폰: 겹치지 않게 넷이 한 줄로, 메인만 크게 */
+const GROUP_LOW = [
+  { b: BUDDY.lavender, x: 0.14, k: 0.26, feet: 0.1, delay: 300 },
+  { b: BUDDY.pink, x: 0.68, k: 0.25, feet: 0.06, delay: 1200 },
+  { b: BUDDY.gold, x: 0.87, k: 0.25, feet: 0.13, delay: 900 },
+  { b: MAIN, x: 0.41, k: 0.46, feet: 0.05, delay: 0 },
 ];
 
 function Group({ w, h }: { w: number; h: number }) {
-  // 작은 폰에서는 뒤 친구들이 제목에 닿지 않게 조금 내린다
-  const up = h < w * 1.2 ? 0.27 : 0.36;
   return (
     <>
-      {GROUP.map(({ b, x, k, back, delay }) => {
-        const feet = back ? up : 0.05;
+      {(h < w * 1.15 ? GROUP_LOW : GROUP).map(({ b, x, k, feet, delay }) => {
+        const back = feet > 0.08;
         const size = Math.round(w * k);
         return (
           <View key={b.id} style={{ position: 'absolute', left: Math.round(w * x - size / 2), top: Math.round(h - h * feet - size), width: size, height: size }} pointerEvents="none">

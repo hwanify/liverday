@@ -6,8 +6,8 @@ const { lupa } = require('./draw.cjs');
 const ROOT = path.join(__dirname, '../..') + '/';
 const VB = '18 -64 566 566';
 const b64 = (f, m) => `data:${m};base64,` + fs.readFileSync(ROOT + f).toString('base64');
-const BG = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8CEFF"/><stop offset="1" stop-color="#5E94F5"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#g)"/>`;
-const bubbles = [[142, 118, 32], [232, 64, 16], [900, 830, 24], [846, 906, 13]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".5"/>`).join('');
+const BG = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F7F74"/><stop offset="1" stop-color="#0F5E57"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#g)"/>`;
+const bubbles = [[142, 118, 32], [232, 64, 16], [900, 830, 24], [846, 906, 13]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".34"/>`).join('');
 /** k: 그림 크기 비율 (1 = 꽉 찬 아이콘) */
 const at = (k, inner) => `<svg x="${512 - 512 * k}" y="${512 - 512 * k}" width="${1024 * k}" height="${1024 * k}" viewBox="${VB}">${inner}</svg>`;
 const wrap = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%" style="display:block">${inner}</svg>`;
@@ -21,7 +21,7 @@ const jobs = [
   ['assets/android-icon-background.png', 512, wrap(BG)],
   ['assets/android-icon-foreground.png', 512, wrap(inset(0.66, lupa())), true],
   ['assets/android-icon-monochrome.png', 432, wrap(inset(0.66, mono)), true],
-  ['assets/splash-icon.png', 1024, `<img src="${img('pink-hello')}" style="position:absolute;left:25%;top:25%;width:50%">`, true],
+  ['assets/splash-icon.png', 1024, `<img src="${img('mint-hello')}" style="position:absolute;left:25%;top:25%;width:50%">`, true],
   ['assets/favicon.png', 48, `<div style="border-radius:11px;overflow:hidden;width:48px;height:48px">${full}</div>`, true],
   ['public/icons/icon-192.png', 192, full],
   ['public/icons/icon-512.png', 512, full],
@@ -29,12 +29,12 @@ const jobs = [
   ['public/icons/apple-touch-icon.png', 180, full],
 ];
 const og = `<style>@font-face{font-family:P;src:url(${b64('assets/fonts/Pretendard-Bold.otf', 'font/otf')})}</style>
-<div style="position:relative;width:1200px;height:630px;background:linear-gradient(#F4F8FF,#C6DCFB);font-family:P;overflow:hidden">
-<div style="position:absolute;left:76px;top:92px;font-size:34px;color:#3F6BC0;letter-spacing:-.5px">백일루파</div>
+<div style="position:relative;width:1200px;height:630px;background:linear-gradient(#F3FBF8,#C9EEE2);font-family:P;overflow:hidden">
+<div style="position:absolute;left:76px;top:92px;font-size:34px;color:#17725F;letter-spacing:-.5px">백일루파</div>
 <div style="position:absolute;left:72px;top:150px;font-size:82px;line-height:1.24;color:#18181B;letter-spacing:-3px">100일,<br>루파랑<br>같이 참아요</div>
 <div style="position:absolute;left:76px;top:490px;font-size:30px;color:#52525B;letter-spacing:-.5px">술 · 담배 · 야식 · 숏폼</div>
-<img src="${img('lavender-hello')}" style="position:absolute;left:560px;top:206px;width:270px"><img src="${img('gold-hello')}" style="position:absolute;left:930px;top:180px;width:270px">
-<img src="${img('pink-hello')}" style="position:absolute;left:640px;top:270px;width:330px"><img src="${img('mint-hello')}" style="position:absolute;left:850px;top:290px;width:320px"></div>`;
+<img src="${img('lavender-hello')}" style="position:absolute;left:505px;top:338px;width:225px"><img src="${img('pink-hello')}" style="position:absolute;left:755px;top:52px;width:210px"><img src="${img('gold-hello')}" style="position:absolute;left:975px;top:330px;width:225px">
+<img src="${img('mint-hello')}" style="position:absolute;left:640px;top:196px;width:385px"></div>`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage();

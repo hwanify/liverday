@@ -1,4 +1,4 @@
-// 루파 얼굴 벡터 (600×600 좌표, pink-hello.png 와 같은 자리)
+// 루파 얼굴 벡터 (600×600 좌표). 메인은 초록 루파
 const gill = (x1, y1, x2, y2, w1, w2) => { // 끝이 둥글고 가운데가 통통한 잎 모양
   const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
   const p = (k, w) => `${(x1 + ux * L * k + nx * w).toFixed(1)} ${(y1 + uy * L * k + ny * w).toFixed(1)}`;
@@ -7,7 +7,7 @@ const gill = (x1, y1, x2, y2, w1, w2) => { // 끝이 둥글고 가운데가 통�
 const HEAD = 'M302 62C402 62 476 122 476 208C476 262 450 306 410 334L396 372L208 372L195 338C152 312 128 268 128 216C128 124 200 62 302 62Z';
 const BODY = 'M208 320C186 360 174 396 172 440L166 700L440 700L434 440C433 408 430 392 426 380C462 366 492 340 504 322A20 20 0 0 0 474 296C456 316 436 330 404 334Z';
 const ARM = 'M196 338C164 354 134 386 122 414A20 20 0 0 0 158 436C164 424 172 414 182 408Z';
-function lupa({ body = '#FBAABB', deep = '#EE7583', face = '#5E3A5A', cheek = '#F7808F', mono } = {}) {
+function lupa({ body = '#A6EBD6', deep = '#3DB8A4', face = '#4A3350', cheek = '#74D2BC', mono } = {}) {
   if (mono) { body = deep = mono; }
   return `
   <g fill="${deep}">

@@ -163,9 +163,9 @@ describe('저장 형식 다듬기·백업', () => {
 
 describe('루파 친구 붙이기', () => {
   it('안 쓰는 친구부터, 다 쓰면 덜 쓴 친구부터 순서대로', () => {
-    expect(pickBuddies([], 2)).toEqual(['pink', 'lavender']);
-    expect(pickBuddies(['pink', 'gold'], 3)).toEqual(['lavender', 'mint', 'pink']);
-    expect(pickBuddies(['pink', 'lavender', 'gold', 'mint', 'pink'], 2)).toEqual(['lavender', 'gold']);
+    expect(pickBuddies([], 2)).toEqual(['mint', 'lavender']);
+    expect(pickBuddies(['mint', 'gold'], 3)).toEqual(['lavender', 'pink', 'mint']);
+    expect(pickBuddies(['mint', 'lavender', 'gold', 'pink', 'mint'], 2)).toEqual(['lavender', 'gold']);
   });
   it('친구가 없던 옛 기록은 만든 순서대로 붙이고, 있던 친구는 그대로', () => {
     const raw = [habit({ id: 'a' }), habit({ id: 'b', kind: 'game' }), habit({ id: 'c', kind: 'sugar', buddy: 'mint' })].map((h, i) => {
@@ -173,7 +173,21 @@ describe('루파 친구 붙이기', () => {
       const { buddy: _drop, ...rest } = h;
       return rest as never;
     });
-    expect(normalize({ habits: raw }).habits.map((h) => h.buddy)).toEqual(['pink', 'lavender', 'mint']);
-    expect(normalize({ habits: [habit({ buddy: 'nope' as never })] }).habits[0].buddy).toBe('pink');
+    expect(normalize({ habits: raw }).habits.map((h) => h.buddy)).toEqual(['mint', 'lavender', 'mint']);
+    expect(normalize({ habits: [habit({ buddy: 'nope' as never })] }).habits[0].buddy).toBe('mint');
+  });
+  it('메인이 초록으로 바뀐 뒤: 옛 기록은 분홍 ↔ 초록을 한 번만 바꾸고, 고른 뒤엔 다시 안 바꾼다', async () => {
+    await AsyncStorage.clear();
+    const old = { habits: [habit({ id: 'a', buddy: 'pink' }), habit({ id: 'b', kind: 'game' }), habit({ id: 'c', kind: 'sugar', buddy: 'mint' })] };
+    await AsyncStorage.setItem(KEY, JSON.stringify(old));
+    const first = await loadData();
+    expect(first.habits.map((h) => h.buddy)).toEqual(['mint', 'lavender', 'pink']);
+    expect((await loadData()).habits.map((h) => h.buddy)).toEqual(['mint', 'lavender', 'pink']);
+  });
+  it('새로 시작한 사람의 초록은 다음에 열어도 초록', async () => {
+    await AsyncStorage.clear();
+    expect((await loadData()).habits).toEqual([]);
+    await AsyncStorage.setItem(KEY, JSON.stringify({ habits: [habit({ buddy: 'mint' })] }));
+    expect((await loadData()).habits[0].buddy).toBe('mint');
   });
 });

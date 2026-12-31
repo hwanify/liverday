@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { promptInstall, useInstall } from '../lib/pwa';
-import { BUDDY } from '../ui/buddy';
+import { MAIN } from '../ui/buddy';
 import { Btn } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Page } from '../ui/Page';
@@ -93,7 +93,7 @@ function Card({ children }: { children: ReactNode }) {
 
 /** 홈 화면에 놓인 아이콘 그림 */
 function HomeScreen() {
-  const b = BUDDY.pink;
+  const b = MAIN;
   const other = '#FFFFFF';
   return (
     <View style={[s.phone, { backgroundColor: mix(b.tint, b.body, 0.35) }]} accessibilityLabel="홈 화면에 놓인 백일루파 아이콘">

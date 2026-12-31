@@ -32,6 +32,8 @@ function palette(b: Buddy, dark: boolean) {
     clamDeep: t('#B9A6DF', 0.3),
     pearl: '#FFFFFF',
     pearlShade: '#E9E1F7',
+    /** 목걸이 알 테두리: 흰 종이(기록)와 연한 물 위에서도 알이 보이게 */
+    pearlLine: dark ? '#B9AEDD' : '#BFB2E0',
     fishA: t('#FFB283', 0.25),
     fishB: t('#8CC6F2', 0.25),
     star: t('#FFA97E', 0.3),
@@ -57,6 +59,12 @@ function palette(b: Buddy, dark: boolean) {
     eye: dark ? '#1A1C3A' : '#3D3A4F',
     glint: dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.55)',
     bubble: dark ? 'rgba(255,255,255,0.45)' : '#FFFFFF',
+    /** 기포돌 방울 테두리: 흰 테두리는 흰 종이에서 안 보였다 */
+    bubbleLine: dark ? 'rgba(255,255,255,0.45)' : '#9FC8DC',
+    bubbleFill: dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.8)',
+    /** 해적 모자: 밤에는 물빛(남색)보다 밝게, 안 그러면 모자가 물에 녹는다 */
+    hat: dark ? '#6F6B93' : '#4A4660',
+    hatBrim: dark ? '#5C587F' : '#3D3A4F',
   };
 }
 
@@ -119,9 +127,9 @@ function ItemArt({ id, p }: { id: TankId; p: Pal }) {
           <Ellipse cx={0} cy={-6} rx={12.5} ry={6.5} fill={p.rock} />
           <Ellipse cx={-4} cy={-9} rx={5} ry={1.8} fill={p.glint} />
           <Ellipse cx={1} cy={-11.4} rx={2.6} ry={1} fill={p.hole} opacity={0.6} />
-          <Circle cx={1.5} cy={-16.5} r={2.6} fill={p.glint} stroke={p.bubble} strokeWidth={1.2} />
-          <Circle cx={-1} cy={-23} r={3.2} fill={p.glint} stroke={p.bubble} strokeWidth={1.2} />
-          <Circle cx={2.5} cy={-30.5} r={2.4} fill={p.glint} stroke={p.bubble} strokeWidth={1.2} />
+          <Circle cx={1.5} cy={-16.5} r={2.6} fill={p.bubbleFill} stroke={p.bubbleLine} strokeWidth={1.2} />
+          <Circle cx={-1} cy={-23} r={3.2} fill={p.bubbleFill} stroke={p.bubbleLine} strokeWidth={1.2} />
+          <Circle cx={2.5} cy={-30.5} r={2.4} fill={p.bubbleFill} stroke={p.bubbleLine} strokeWidth={1.2} />
         </G>
       );
     case 'shell':
@@ -365,8 +373,8 @@ function ItemArt({ id, p }: { id: TankId; p: Pal }) {
     case 'pirate':
       return (
         <G>
-          <Path d="M-22 -9C-20 -31 20 -31 22 -9Z" fill="#4A4660" />
-          <Path d="M-36 -1C-32 -25 32 -25 36 -1C22 -10 -22 -10 -36 -1Z" fill="#3D3A4F" />
+          <Path d="M-22 -9C-20 -31 20 -31 22 -9Z" fill={p.hat} />
+          <Path d="M-36 -1C-32 -25 32 -25 36 -1C22 -10 -22 -10 -36 -1Z" fill={p.hatBrim} />
           <Path d="M-34 -3C-22 -11 22 -11 34 -3" stroke={p.gold} strokeWidth={2.2} fill="none" strokeLinecap="round" />
           <Circle cx={0} cy={-19} r={5} fill="#FFFFFF" />
           <Circle cx={-1.8} cy={-19.5} r={1.2} fill="#3D3A4F" />
@@ -417,7 +425,7 @@ function ItemArt({ id, p }: { id: TankId; p: Pal }) {
             const x = (i - 4) * 7.2;
             const y = 11 - 10 * Math.pow(x / 30, 2);
             const mid = i === 4;
-            return <Circle key={i} cx={x} cy={mid ? y + 1.5 : y} r={mid ? 4.6 : 3.3} fill={mid ? '#FFE3EC' : p.pearl} stroke={p.pearlShade} strokeWidth={1.2} />;
+            return <Circle key={i} cx={x} cy={mid ? y + 1.5 : y} r={mid ? 4.6 : 3.3} fill={mid ? '#FFD9E6' : p.pearl} stroke={p.pearlLine} strokeWidth={1.3} />;
           })}
           <Circle cx={-1.4} cy={11} r={1.3} fill="#FFFFFF" />
         </G>

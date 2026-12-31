@@ -1,7 +1,6 @@
-import * as Clipboard from 'expo-clipboard';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, StyleSheet, View } from 'react-native';
 import { TIPS } from '../content/tips';
 import { REFUSALS } from '../lib/refusals';
 import { useStore } from '../state/Store';
@@ -16,26 +15,24 @@ import { c } from '../ui/tokens';
 const LINES = [
   { name: '정신건강위기상담', num: '1577-0199', desc: '마음이 많이 힘들 때, 24시간' },
   { name: '자살예방상담', num: '109', desc: '스스로를 해치고 싶을 때, 24시간' },
-  { name: '금연상담전화', num: '1544-9030', desc: '담배를 끊는 데 도움이 필요할 때' },
 ];
+/** 담배를 참는 사람에게만 */
+const QUIT_LINE = { name: '금연상담전화', num: '1544-9030', desc: '담배를 끊는 데 도움이 필요할 때' };
 
-/** 참기 힘들 때: 60초 숨 고르기가 먼저. 아래로 내려가면 팁 · (술) 거절하는 말 · 도움 전화 */
+/**
+ * 참기 힘들 때: 60초 숨 고르기가 먼저. 아래로 내려가면 팁 · (술) 자리에서 하는 말 · 도움 전화.
+ * 자리에서 하는 말은 입으로 하는 말이라 복사하지 않는다. 보내는 말(복사)은 대화 → '술자리가 생겼어'에 있다.
+ */
 export default function Sos() {
   const { loaded, habits, active } = useStore();
   const [pick, setPick] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   if (!active) return <Redirect href="/onboarding" />;
 
   const habit = habits.find((h) => h.id === pick) ?? active;
-  const lines = REFUSALS.filter((x) => x.group === 'seat');
-
-  const copy = async (text: string) => {
-    await Clipboard.setStringAsync(text).catch(() => undefined);
-    setCopied(text);
-    setTimeout(() => setCopied((x) => (x === text ? null : x)), 1500);
-  };
+  const says = REFUSALS.filter((x) => x.group === 'seat');
+  const calls = habits.some((h) => h.kind === 'smoking') ? [...LINES, QUIT_LINE] : LINES;
 
   return (
     <Page onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
@@ -67,21 +64,20 @@ export default function Sos() {
           <T v="title2" style={s.h}>
             술자리에서 거절할 때
           </T>
-          {lines.map((l) => (
-            <Pressable key={l.text} accessibilityRole="button" accessibilityLabel={`${l.when}: ${l.text} 복사`} onPress={() => copy(l.text)} style={({ pressed }) => [s.say, pressed && { backgroundColor: c.fill }]}>
-              <T v="body">“{l.text}”</T>
-              <T v="callout" color={c.ink3}>
-                {copied === l.text ? '복사했어요' : l.when}
+          <View style={s.list}>
+            {says.map((l) => (
+              <T key={l.text} v="body" accessibilityLabel={`${l.when}: ${l.text}`}>
+                “{l.text}”
               </T>
-            </Pressable>
-          ))}
+            ))}
+          </View>
         </>
       ) : null}
 
       <T v="title2" style={s.h}>
         혼자 버티기 힘들면
       </T>
-      {LINES.map((l) => (
+      {calls.map((l) => (
         <Row
           key={l.num}
           title={l.name}
@@ -107,5 +103,4 @@ const s = StyleSheet.create({
   breathe: { alignItems: 'center', paddingHorizontal: 24 },
   h: { paddingHorizontal: 24, marginTop: 44, marginBottom: 6 },
   list: { paddingHorizontal: 24, paddingTop: 4, gap: 12 },
-  say: { paddingHorizontal: 24, paddingVertical: 9 },
 });

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { duration, wonShort } from '../../core/format';
+import { duration, won, wonShort } from '../../core/format';
 import { isGold, pendingGold, WALL } from '../../core/garlic';
 import type { Habit } from '../../core/model';
 import { nextGift, RARITY, tankAt, tankItemOf } from '../../core/tank';
@@ -147,13 +147,12 @@ export default function Home() {
                   <View style={[s.trackFill, { width: `${Math.max(st.filled, 3)}%`, backgroundColor: dark ? b.body : b.deep }]} />
                 </View>
                 <T v="captionStrong" color={fg2} style={{ marginTop: 8 }}>
-                  {st.filled >= WALL ? '100일 졸업!' : `100일까지 ${left}일`}
-                  {st.season > 1 ? ` · ${st.season}번째 100일` : ''}
+                  {st.filled >= WALL ? '100일 졸업!' : st.garlic === 0 ? '오늘부터 100일' : `${st.season > 1 ? `${st.season}번째 ` : ''}100일까지 ${left}일`}
                 </T>
                 <View style={s.nextRow} accessibilityLabel={next ? `${next.day}일째 깜짝 선물` : '수조 완성'}>
                   <TankGlyph id="gift" size={16} color={dark ? N.text : b.ink} cut={dark ? N.bottom : b.tint} />
                   <T v="captionStrong" color={dark ? N.text : b.ink} numberOfLines={1}>
-                    {!next ? '수조 완성' : st.pending && next.left === 1 ? '오늘 참으면 깜짝 선물!' : `${next.left}일 뒤 깜짝 선물`}
+                    {!next ? '수조 완성' : st.pending && next.left === 1 ? '오늘 깜짝 선물!' : `${next.left}일 뒤 깜짝 선물`}
                   </T>
                 </View>
               </View>
@@ -164,7 +163,7 @@ export default function Home() {
             {st.pending ? (
               <View style={s.actions}>
                 <Btn title="했어" kind="secondary" onPress={() => setSlipOpen(true)} style={{ flex: 1 }} label="오늘 했어요" />
-                <Btn title="오늘도 참았어" onPress={keep} style={{ flex: 2.2 }} />
+                <Btn title={st.garlic === 0 ? '오늘 참았어' : '오늘도 참았어'} onPress={keep} style={{ flex: 2.2 }} />
               </View>
             ) : st.todayMark ? (
               <TodayDone buddy={b} habit={habit} slip={st.todayMark === 'slip'} onUndo={() => mark(habit.id, today, null)} />
@@ -193,19 +192,23 @@ export default function Home() {
             </Animated.View>
           </View>
 
-          <View style={s.stats}>
-            <Stat label="연속" value={`${st.streak}일`} />
-            <View style={s.vline} />
-            {habit.perDay > 0 ? (
-              <Stat label="아낀 돈" value={wonShort(st.savedMoney)} />
-            ) : habit.minutes > 0 ? (
-              <Stat label="아낀 시간" value={duration(st.savedMinutes)} />
-            ) : (
-              <Stat label="선물" value={`${tankAt(habit.id, st.garlic).length}/7`} />
-            )}
+          {st.garlic === 0 ? (
+            <FirstDay habit={habit} />
+          ) : (
+            <View style={s.stats}>
+              <Stat label="연속" value={`${st.streak}일`} />
+              <View style={s.vline} />
+              {habit.perDay > 0 ? (
+                <Stat label="아낀 돈" value={wonShort(st.savedMoney)} />
+              ) : habit.minutes > 0 ? (
+                <Stat label="아낀 시간" value={duration(st.savedMinutes)} />
+              ) : (
+                <Stat label="선물" value={`${tankAt(habit.id, st.garlic).length}/7`} />
+          )}
             <View style={s.vline} />
             <Stat label="최고 기록" value={`${st.best}일`} />
           </View>
+          )}
 
           <View style={s.section}>
             <GiftRoad key={`${habit.id}-${st.season}`} buddy={b} seed={habit.id} kept={heroKept} filled={st.filled} pending={st.pending} arriveFrom={seen - (st.season - 1) * WALL} onArrived={onArrived} />
@@ -346,6 +349,23 @@ function TodayDone({ buddy, habit, slip, onUndo }: { buddy: Buddy; habit: Habit;
   );
 }
 
+/** 아직 0일: 0이 세 개 늘어선 숫자판 대신 100일 뒤에 얻는 것 하나 */
+function FirstDay({ habit }: { habit: Habit }) {
+  const gain = habit.perDay > 0 ? won(habit.perDay * WALL) : habit.minutes > 0 ? duration(habit.minutes * WALL) : null;
+  if (!gain) return null;
+  return (
+    <View style={[s.stats, { justifyContent: 'center', gap: 6 }]}>
+      <T v="callout" color={c.ink2}>
+        100일이면
+      </T>
+      <T v="title3">{gain}</T>
+      <T v="callout" color={c.ink2}>
+        아껴요
+      </T>
+    </View>
+  );
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flex: 1, alignItems: 'center' }}>
@@ -378,13 +398,10 @@ const s = StyleSheet.create({
   },
   doneBox: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: r.lg, paddingHorizontal: 16, paddingVertical: 14, minHeight: 56 },
   doneIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  grow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, paddingLeft: 12, paddingRight: 14, paddingVertical: 12, borderRadius: r.lg, borderWidth: 1, borderColor: c.line },
-  growIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  growPill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, paddingHorizontal: 12, paddingVertical: 7, borderRadius: r.pill },
   stats: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginTop: 12, paddingVertical: 16, borderRadius: r.lg, backgroundColor: c.fill },
   vline: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: '#D9D9E0' },
-  section: { paddingHorizontal: 20, paddingTop: 30 },
-  rows: { marginHorizontal: 16, marginTop: 28, borderRadius: r.lg, backgroundColor: c.fill, overflow: 'hidden' },
+  section: { paddingHorizontal: 20, paddingTop: 22 },
+  rows: { marginHorizontal: 16, marginTop: 22, borderRadius: r.lg, backgroundColor: c.fill, overflow: 'hidden' },
   rowLine: { height: StyleSheet.hairlineWidth, backgroundColor: '#DEDEE5', marginLeft: 74 },
   rarity: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: r.pill },
   epicPill: { backgroundColor: '#F2B12E', paddingHorizontal: 10 },

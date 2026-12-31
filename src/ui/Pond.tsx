@@ -175,7 +175,7 @@ export function Pond({
           fill={sand}
           opacity={dark ? 1 : 0.55}
         />
-        <Ellipse cx={W - right - F * 0.5} cy={H - feet + 2} rx={F * 0.26} ry={5} fill="#000000" opacity={dark ? 0.22 : 0.06} />
+        {figure ? null : <Ellipse cx={W - right - F * 0.5} cy={H - feet + 2} rx={F * 0.26} ry={5} fill="#000000" opacity={dark ? 0.22 : 0.06} />}
         <Ellipse cx={W * 0.58} cy={H - H * 0.045} rx={6} ry={3.5} fill={weed} opacity={0.35} />
         <Ellipse cx={W * 0.62} cy={H - H * 0.03} rx={4} ry={2.6} fill={weed} opacity={0.28} />
       </Svg>

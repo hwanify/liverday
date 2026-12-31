@@ -377,8 +377,8 @@ function ItemArt({ id, p }: { id: TankId; p: Pal }) {
       return (
         <G>
           <Path d="M-32 -3L-36 -6M32 -3L36 -6" stroke="#3D3A4F" strokeWidth={2.6} strokeLinecap="round" />
-          <Circle cx={-19} cy={0} r={13} fill="#FFFFFF" opacity={0.22} stroke="#3D3A4F" strokeWidth={3} />
-          <Circle cx={19} cy={0} r={13} fill="#FFFFFF" opacity={0.22} stroke="#3D3A4F" strokeWidth={3} />
+          <Circle cx={-19} cy={0} r={13} fill="#FFFFFF" fillOpacity={0.24} stroke="#3D3A4F" strokeWidth={3} />
+          <Circle cx={19} cy={0} r={13} fill="#FFFFFF" fillOpacity={0.24} stroke="#3D3A4F" strokeWidth={3} />
           <Path d="M-6 -1Q0 -5 6 -1" stroke="#3D3A4F" strokeWidth={2.6} fill="none" strokeLinecap="round" />
           <Path d="M-25 -6L-21 -9M13 -6L17 -9" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" opacity={0.8} />
         </G>
@@ -703,14 +703,14 @@ export function TankLayer({
         );
       })}
       {jelly ? (
-        <Bob x={W * 0.36} y={H * 0.5} amp={8 * k} dur={2200} tilt={4}>
+        <Bob x={W * 0.355} y={H * 0.65} amp={7 * k} dur={2200} tilt={4}>
           <Pop fresh={isFresh(jelly)} delay={delay} w={24 * k * 1.3} h={30 * k * 1.3}>
             <TankItemArt id="jelly" buddy={buddy} k={k * 1.3} dark={dark} />
           </Pop>
         </Bob>
       ) : null}
       {rjelly ? (
-        <Bob x={W * 0.5} y={H * 0.05} amp={9 * k} dur={2600} tilt={5}>
+        <Bob x={W * 0.77} y={H * 0.085} amp={6 * k} dur={2600} tilt={5}>
           <Pop fresh={isFresh(rjelly)} delay={delay} w={30 * k * 1.9} h={37 * k * 1.9}>
             <Sparkles w={30 * k * 1.9} h={37 * k * 1.9} k={k} />
             <TankItemArt id="rjelly" buddy={buddy} k={k * 1.9} dark={dark} />
@@ -718,7 +718,7 @@ export function TankLayer({
         </Bob>
       ) : null}
       {duck ? (
-        <Bob x={W * 0.74} y={H * 0.07} amp={3 * k} dur={1500} tilt={5}>
+        <Bob x={W * (rjelly ? 0.58 : 0.74)} y={H * 0.07} amp={3 * k} dur={1500} tilt={5}>
           <Pop fresh={isFresh(duck)} delay={delay} w={32 * k * 1.25} h={26 * k * 1.25}>
             <TankItemArt id="duck" buddy={buddy} k={k * 1.25} dark={dark} />
           </Pop>

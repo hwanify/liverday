@@ -13,8 +13,6 @@ src/
   features/coach/      우파 대화 (클라이언트·체험 답·위기 단어)
   features/habits/     습관 고르기 흐름(HabitSetup) · 칸 · 금액 입력
   features/notify/     알림 (notify.native.ts = 로컬 예약 알림, 웹은 숨김)
-  features/share/      자랑 카드 (옛 디자인, 아직 v1 데이터)
-  lib/ · components/ · state/AppStore.tsx   옛 v1(간쉬는날) 조각. 자랑 카드·리포트·가이드가 새로 바뀔 때까지만
 server/coach/          코치 서버 (Cloudflare Worker, 앱과 따로 배포)
 assets/axo/            우파 그림 (친구마다 hello · pose 600px, face 256px)
 assets/axo/grow/       자라는 우파 층 그림 (scripts/axo-grow.py 가 hello 에서 자동으로 만듦: 몸·아가미 가닥·진주빛·빛)

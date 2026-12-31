@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { BuddyId } from '../../core/buddy';
 import { NAME_MAX } from '../../core/habits';
+import type { Habit } from '../../core/model';
 import { addDays, DateKey, formatKorean } from '../../lib/date';
 import { AmountField } from '../../features/habits/AmountField';
 import { useStore } from '../../state/Store';
@@ -17,17 +18,22 @@ import { c, f, r } from '../../ui/tokens';
 /** 습관 고치기: 이름 · 같이 하는 루파 · 하루 비용 · 시작한 날 · 보관 */
 export default function EditHabit() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { loaded, data, today, stats, updateHabit, setArchived } = useStore();
+  const { loaded, data } = useStore();
   const habit = data.habits.find((h) => h.id === id);
-  const [name, setName] = useState(habit?.name ?? '');
-  const [perDay, setPerDay] = useState(habit?.perDay ?? 0);
-  const [minutes, setMinutes] = useState(habit?.minutes ?? 0);
-  const [start, setStart] = useState<DateKey>(habit?.startDate ?? today);
-  const [buddy, setBuddy] = useState<BuddyId>(habit?.buddy ?? 'pink');
-  const [ask, setAsk] = useState(false);
-
   if (!loaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   if (!habit) return <Redirect href="/me" />;
+  return <Form key={habit.id} habit={habit} />;
+}
+
+/** 다 불러온 다음에 만들어야 처음 값이 채워진다 */
+function Form({ habit }: { habit: Habit }) {
+  const { today, stats, updateHabit, setArchived } = useStore();
+  const [name, setName] = useState(habit.name);
+  const [perDay, setPerDay] = useState(habit.perDay);
+  const [minutes, setMinutes] = useState(habit.minutes);
+  const [start, setStart] = useState<DateKey>(habit.startDate);
+  const [buddy, setBuddy] = useState<BuddyId>(habit.buddy);
+  const [ask, setAsk] = useState(false);
 
   const unit = habit.minutes > 0 && habit.perDay === 0 ? 'time' : 'money';
   const back = () => (router.canGoBack() ? router.back() : router.replace('/me'));
@@ -40,7 +46,7 @@ export default function EditHabit() {
   ].filter((o, i, all) => all.findIndex((x) => x.key === o.key) === i);
 
   async function save() {
-    await updateHabit(habit!.id, { name, buddy, perDay: unit === 'money' ? perDay : 0, minutes: unit === 'time' ? minutes : 0, startDate: start });
+    await updateHabit(habit.id, { name, buddy, perDay: unit === 'money' ? perDay : 0, minutes: unit === 'time' ? minutes : 0, startDate: start });
     back();
   }
 

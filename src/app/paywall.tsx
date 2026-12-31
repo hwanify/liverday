@@ -154,7 +154,7 @@ export default function Paywall() {
           <T v="caption" color={c.ink3} align="center" style={{ marginTop: 12 }}>
             {adapter.live
               ? '7일 무료 체험이 끝나면 선택한 요금이 자동으로 결제되고, 기간마다 자동 갱신돼요. 갱신 24시간 전까지 스토어 구독 설정에서 언제든 해지할 수 있어요.'
-              : '체험이 끝나기 전에 미리 알려 드리고, 언제든 해지할 수 있어요.\n지금은 결제가 연결되지 않아서 눌러도 돈이 나가지 않아요.'}
+              : '지금은 결제를 열기 전이에요. 눌러도 돈이 나가지 않아요.'}
           </T>
 
           <View style={s.links}>

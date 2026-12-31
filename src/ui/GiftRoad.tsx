@@ -6,7 +6,7 @@ import type { Buddy } from './buddy';
 import { T } from './T';
 import Svg, { Path } from 'react-native-svg';
 import { starPath, TankGlyph } from './Tank';
-import { c, r } from './tokens';
+import { c } from './tokens';
 
 const PAD = 22; // 양 끝 정거장 반지름
 const ST = 44;
@@ -26,6 +26,7 @@ function xOf(day: number, w: number) {
 
 /**
  * 100일 선물 길. 정거장 7개 = 선물 날. 받은 선물만 그림이 보이고, 아직 안 받은 건 선물 상자(무엇인지 비밀).
+ * 다음 정거장 아래엔 날짜 대신 'N일 뒤'.
  * 선은 이번 판에 찬 칸(filled)만큼. arriveFrom 보다 늘어난 만큼 선이 자란 뒤 onArrived.
  */
 export function GiftRoad({
@@ -75,7 +76,7 @@ export function GiftRoad({
 
   return (
     <View>
-      <View onLayout={onLayout} style={{ height: 82 }} accessibilityLabel={`선물 ${got}개 받음, 100일 중 ${filled}일 채움`}>
+      <View onLayout={onLayout} style={{ height: 82 }} accessibilityLabel={`선물 ${got}개 받음, 100일 중 ${filled}일${next ? `, 다음 선물 ${next.left}일 뒤` : ''}`}>
         {w > 0 && (
           <>
             <View style={[s.track, { left: PAD, width: w - PAD * 2 }]} />
@@ -107,21 +108,14 @@ export function GiftRoad({
                       <Path d={starPath(0, 0, 10, 3, 4)} fill="#F2B12E" />
                     </Svg>
                   ) : null}
-                  <T v="captionStrong" color={epic ? '#B57814' : open || isNext ? buddy.ink : c.ink3} style={{ marginTop: 6 }}>
-                    {g.day}
+                  <T v="captionStrong" align="center" numberOfLines={1} color={epic ? '#B57814' : open || isNext ? buddy.ink : c.ink3} style={s.label}>
+                    {isNext ? (pending && next.left === 1 ? '오늘!' : `${next.left}일 뒤`) : `${g.day}일`}
                   </T>
                 </View>
               );
             })}
           </>
         )}
-      </View>
-      <View style={s.note}>
-        <TankGlyph id="gift" size={18} color={buddy.ink} cut={c.fill} />
-        <T v="calloutStrong">{!next ? '선물을 다 받았어요' : pending && next.left === 1 ? '오늘 참으면 깜짝 선물!' : `${next.left}일 뒤 깜짝 선물`}</T>
-        <T v="callout" color={c.ink3} style={{ marginLeft: 'auto', fontVariant: ['tabular-nums'] }}>
-          선물 {got}/{GOLD.length}
-        </T>
       </View>
     </View>
   );
@@ -131,5 +125,5 @@ const s = StyleSheet.create({
   track: { position: 'absolute', top: 28, height: 4, borderRadius: 2, backgroundColor: '#E6E6EC' },
   stop: { position: 'absolute', top: 8, width: ST, alignItems: 'center' },
   station: { width: ST, height: ST, borderRadius: ST / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: r.lg, paddingHorizontal: 14, paddingVertical: 12, marginTop: 4, backgroundColor: c.fill },
+  label: { width: ST + 16, marginTop: 6 },
 });

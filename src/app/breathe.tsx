@@ -76,8 +76,27 @@ export default function Breathe() {
   const ring = v.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] });
   const face = v.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.08] });
 
+  const bottom =
+    phase === 'ready' ? (
+      <Btn title="시작하기" onPress={start} />
+    ) : phase === 'run' ? (
+      <Btn
+        title="그만하기"
+        kind="secondary"
+        onPress={() => {
+          stop();
+          setPhase('ready');
+        }}
+      />
+    ) : (
+      <View style={{ gap: 8 }}>
+        <Btn title="홈으로" onPress={() => router.dismissTo('/')} />
+        <Btn title="한 번 더" kind="secondary" onPress={start} />
+      </View>
+    );
+
   return (
-    <Page onBack={close} bg={c.bg}>
+    <Page onBack={close} bg={c.bg} scroll={false} bottom={bottom}>
       <View style={s.wrap}>
         {phase === 'ready' ? (
           <>
@@ -87,8 +106,10 @@ export default function Breathe() {
             <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
               원이 커지면 코로 들이쉬고,{'\n'}작아지면 입으로 천천히 내쉬어요.
             </T>
-            <Image source={CALM.pose} style={s.art} accessibilityIgnoresInvertColors />
-            <Btn title="시작하기" onPress={start} style={s.btn} />
+            <View style={s.stage}>
+              <View style={s.ring} />
+              <Image source={CALM.pose} style={s.art} accessibilityIgnoresInvertColors />
+            </View>
           </>
         ) : null}
 
@@ -107,15 +128,6 @@ export default function Breathe() {
                 <Image source={CALM.face} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
               </Animated.View>
             </View>
-            <Btn
-              title="그만하기"
-              kind="secondary"
-              onPress={() => {
-                stop();
-                setPhase('ready');
-              }}
-              style={s.btn}
-            />
           </>
         ) : null}
 
@@ -130,9 +142,10 @@ export default function Breathe() {
             <T v="callout" color={c.ink2} align="center" style={{ marginTop: 8 }}>
               당기는 마음도 파도처럼 왔다가 가요.{'\n'}그 한 번을 넘긴 거, 진짜 대단한 거예요.
             </T>
-            <Image source={CALM.hello} style={s.art} accessibilityIgnoresInvertColors />
-            <Btn title="홈으로" onPress={() => router.dismissTo('/')} style={s.btn} />
-            <Btn title="한 번 더" kind="secondary" onPress={start} style={[s.btn, { marginTop: 8 }]} />
+            <View style={s.stage}>
+              <View style={s.ring} />
+              <Image source={CALM.hello} style={s.art} accessibilityIgnoresInvertColors />
+            </View>
           </>
         ) : null}
       </View>
@@ -141,10 +154,9 @@ export default function Breathe() {
 }
 
 const s = StyleSheet.create({
-  wrap: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 12 },
-  art: { width: 220, height: 220, marginVertical: 20 },
-  btn: { alignSelf: 'stretch', marginTop: 4 },
-  stage: { width: 280, height: 280, alignItems: 'center', justifyContent: 'center', marginVertical: 16 },
+  wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  art: { width: 208, height: 208 },
+  stage: { width: 280, height: 280, alignItems: 'center', justifyContent: 'center', marginTop: 28 },
   ring: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: CALM.tint },
   ringInner: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: '#E4DCFB' },
   face: { width: 132, height: 132, borderRadius: 66, overflow: 'hidden', backgroundColor: CALM.tint, borderWidth: 4, borderColor: c.white },

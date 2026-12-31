@@ -1,6 +1,6 @@
-# 간쉬는날 (liverday)
+# 백일루파 (liverday)
 
-'내 간'을 귀여운 캐릭터로 키우는 절주 앱. 술 안 마신 날마다 간이 기운을 차려요.
+술·담배·야식·숏폼처럼 끊고 싶은 습관을 우파루파 친구 '루파'와 100일 동안 같이 참는 앱. 참은 날마다 수조에 깜짝 선물이 와요.
 
 - 웹(폰 브라우저): https://hwanify.github.io/liverday/
 - 스택: Expo (SDK 58) · TypeScript · Expo Router · react-native-svg · AsyncStorage

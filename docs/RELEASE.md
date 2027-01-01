@@ -22,7 +22,7 @@ GitHub 저장소 → Settings → Secrets and variables → Actions → New repo
 - `where: expo` (기본): Expo 서버에서 빌드. 무료 한도를 쓴다.
 - `where: github`: GitHub 러너에서 빌드(`eas build --local`). iOS 는 맥 러너(`macos-26`), 공개 저장소라 무료. 만든 파일은 Actions 의 Artifacts 에 7일 남는다.
 - `submit`: `ASC_APP_ID` 가 있으면 TestFlight 로 올린다.
-- 서명(인증서·프로파일)은 애플 키로 사람 없이 만들고 Expo 에 저장된다. 안드로이드 키는 첫 빌드 때 Expo 가 만든다.
+- 서명(인증서·프로파일)은 'Set up signing' 단계가 애플 키로 만들어 Expo 에 저장한다. eas 의 자동 모드는 인증서를 새로 만들지 못해서, 이 단계만 질문에 기본값으로 답하게 돌린다. 저장소가 공개라 팀 이름이 찍히는 줄은 기록에서 지운다. 안드로이드 키는 첫 빌드 때 Expo 가 만든다.
 - 빌드 번호는 Expo 가 하나씩 올린다(`autoIncrement`).
 
 ## OTA: `.github/workflows/app-ota.yml`

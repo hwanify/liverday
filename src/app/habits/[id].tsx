@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import type { BuddyId } from '../../core/buddy';
 import { NAME_MAX } from '../../core/habits';
 import type { Habit } from '../../core/model';
@@ -28,6 +28,8 @@ export default function EditHabit() {
 /** 다 불러온 다음에 만들어야 처음 값이 채워진다 */
 function Form({ habit }: { habit: Habit }) {
   const { today, stats, updateHabit, setArchived } = useStore();
+  /** 작은 폰(아이폰 SE)에서도 스크롤 없이 한 화면에: 칸 사이를 조금 좁힌다 */
+  const tight = useWindowDimensions().height < 700;
   const [name, setName] = useState(habit.name);
   const [perDay, setPerDay] = useState(habit.perDay);
   const [minutes, setMinutes] = useState(habit.minutes);
@@ -67,11 +69,11 @@ function Form({ habit }: { habit: Habit }) {
           })}
         </View>
 
-        <View style={{ marginTop: 34 }}>
+        <View style={{ marginTop: tight ? 24 : 34 }}>
           <AmountField name={unit === 'time' ? '하루에 쓰던 시간' : '하루에 쓰던 돈'} unit={unit} value={unit === 'time' ? minutes : perDay} onChange={(n) => (unit === 'time' ? setMinutes(n) : setPerDay(n))} />
         </View>
 
-        <T v="calloutStrong" color={c.ink2} style={{ marginTop: 30 }}>
+        <T v="calloutStrong" color={c.ink2} style={{ marginTop: tight ? 22 : 30 }}>
           시작한 날
         </T>
         <T v="title2" style={{ marginTop: 6 }}>
@@ -95,7 +97,7 @@ function Form({ habit }: { habit: Habit }) {
           </T>
         ) : null}
 
-        <Pressable accessibilityRole="button" onPress={() => setAsk(true)} style={s.archive}>
+        <Pressable accessibilityRole="button" onPress={() => setAsk(true)} style={[s.archive, tight && { marginTop: 18 }]}>
           <T v="body" color={c.ink2} style={{ textDecorationLine: 'underline' }}>
             이 습관 쉬기
           </T>

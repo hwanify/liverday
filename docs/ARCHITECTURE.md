@@ -9,7 +9,7 @@ src/
   ui/                  디자인 v13(docs/v13/CLEAN.md): tokens(색·글자·물색) · buddy(루파 4마리 그림·색) · Pond(수조)
                        Tank · HabitTabs · Pick(고르는 줄) · TabBar · Page · Sheet · Row · Button · T · Icon
   content/             우파 한마디(upa.ts) · 습관별 팁 · 약관 글
-  features/pro/        isPro 플래그 + 결제 어댑터 (adapter.native.ts = RevenueCat)
+  features/pro/        isPro 플래그 + 결제 어댑터 (지금은 웹·앱 모두 결제 없음. RevenueCat 연결은 첫 출시에서 뺐다: docs/PAYMENTS.md)
   features/coach/      루파 대화 (guide.ts 고르는 대화 · access.ts 누가 AI 대화를 쓰나 · client.ts 서버와 통신 · ReportSheet 신고 · 위기 단어)
   features/habits/     습관 고르기 흐름(HabitSetup) · 금액 입력
   features/notify/     알림 (notify.native.ts = 로컬 예약 알림, 웹은 숨김)

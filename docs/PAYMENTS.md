@@ -1,5 +1,8 @@
 # 결제 연결 (RevenueCat)
 
+**2027-01-01: 첫 출시에는 결제 라이브러리를 뺐다.** 결제는 사업자등록 뒤에 붙인다(사용자 결정). 설치돼 있던 `react-native-purchases` 12.1.0 이 찾는 iOS 부품(PurchasesHybridCommon 21.3.0)이 저장소에 없어 앱 빌드가 멈추기도 했다.
+다시 붙일 때: ① `npx expo install react-native-purchases` (최신 버전으로) ② `git show ffdd4d0:src/features/pro/adapter.native.ts > src/features/pro/adapter.native.ts` 로 연결 코드를 되살림 ③ 아래 순서대로 ④ 새 빌드 (OTA 로는 안 됨, `app.json` version 도 올림).
+
 웹은 결제 없이 무료로 둬요. 결제는 스토어 앱(EAS로 만든 iOS/Android)에서만 열려요.
 키가 없으면 앱은 지금처럼 '결제 미연결' 모드로 돌아가니, 아래를 다 하기 전까지 아무것도 깨지지 않아요.
 

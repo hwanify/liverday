@@ -22,7 +22,7 @@
     "android": {
       "package": "com.hwanify.liverday",
       "adaptiveIcon": {
-        "backgroundColor": "#2F6496",
+        "backgroundColor": "#18181B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

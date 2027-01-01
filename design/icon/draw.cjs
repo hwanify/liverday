@@ -19,4 +19,25 @@ function lupa({ body = '#A6EBD6', deep = '#3DB8A4', face = '#4A3350', cheek = '#
   <path d="M289 235C304 247 326 246 339 231" fill="none" stroke="${face}" stroke-width="10.5" stroke-linecap="round"/>
   <ellipse cx="207" cy="256" rx="21" ry="14" fill="${cheek}"/><ellipse cx="421" cy="246" rx="21" ry="14" fill="${cheek}"/>`}`;
 }
-module.exports = { lupa };
+
+/**
+ * 아이콘용 얼굴 마크 (1024 좌표, 2027-01-01): 얼굴만, 좌우 대칭. 몸·팔·모래는 뺐다.
+ * 비율은 앱의 루파 그림에서: 머리 폭:높이 1.15, 눈 사이 = 머리 폭의 48%.
+ * cx,cy = 얼굴 가운데, k = 크기(1 이면 아가미 끝까지 폭 876). mono = 한 색 실루엣(눈·입은 뚫는다)
+ */
+function face({ body = '#A6EBD6', deep = '#3DB8A4', ink = '#3B2B45', cheek = '#7FD8C2', cx = 512, cy = 512, k = 1, mono } = {}) {
+  const g = (sx) => [[-38, 118, 35, -96], [-4, 136, 40, -14], [30, 112, 34, 66]].map(([deg, len, w, y0]) => {
+    const a = (deg * Math.PI) / 180; const x1 = sx * (deg === -4 ? 250 : 226); const x2 = x1 + sx * Math.cos(a) * len, y2 = y0 + Math.sin(a) * len;
+    return `<path d="${gill(x1, y0, x2, y2, 22, w)}"/>`;
+  }).join('');
+  const head = 'M0 -246C158 -246 280 -150 280 -2C280 146 164 244 0 244C-164 244 -280 146 -280 -2C-280 -150 -158 -246 0 -246Z';
+  const eyes = (c, r) => `<circle cx="-134" cy="34" r="${r}" fill="${c}"/><circle cx="134" cy="34" r="${r}" fill="${c}"/><path d="M-36 58Q0 90 36 58" fill="none" stroke="${c}" stroke-width="${r * 0.58}" stroke-linecap="round"/>`;
+  const t = `translate(${cx} ${cy}) scale(${k})`;
+  if (mono) {
+    return `<defs><mask id="fm" maskUnits="userSpaceOnUse" x="-600" y="-600" width="1200" height="1200"><rect x="-600" y="-600" width="1200" height="1200" fill="#fff"/>${eyes('#000', 32)}</mask></defs>
+    <g transform="${t}"><g fill="${mono}" mask="url(#fm)">${g(-1)}${g(1)}<path d="${head}"/></g></g>`;
+  }
+  return `<g transform="${t}"><g fill="${deep}">${g(-1)}${g(1)}</g><path d="${head}" fill="${body}"/>${eyes(ink, 28)}
+    <ellipse cx="-192" cy="84" rx="32" ry="20" fill="${cheek}"/><ellipse cx="192" cy="84" rx="32" ry="20" fill="${cheek}"/></g>`;
+}
+module.exports = { lupa, face };

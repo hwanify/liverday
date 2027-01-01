@@ -57,7 +57,7 @@ export default function Hundred() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         <View style={{ width: W, paddingTop: insets.top }}>
           <View
             onLayout={(e) => setHeadH(Math.ceil(e.nativeEvent.layout.height))}

@@ -31,6 +31,11 @@
       body {
         overflow: hidden;
       }
+      /* 내용이 다 보이는 화면은 끌어도 움직이지 않게 (사파리의 고무줄 튕김 끄기) */
+      html,
+      body {
+        overscroll-behavior: none;
+      }
       #root {
         display: flex;
         height: 100%;

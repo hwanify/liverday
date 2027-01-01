@@ -66,7 +66,7 @@ export default function Paywall() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ alignItems: 'center', paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ alignItems: 'center', paddingBottom: 24 }} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         <View style={s.page}>
           <View style={s.topRow}>
             <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={close} style={s.close} hitSlop={10}>

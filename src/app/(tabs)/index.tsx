@@ -111,7 +111,7 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         <View style={{ width: W, paddingTop: insets.top + 8 }}>
           <View style={s.top}>
             <View style={{ flex: 1 }}>

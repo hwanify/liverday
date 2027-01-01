@@ -18,7 +18,7 @@ export function HabitTabs({
   dots?: string[];
 }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={s.row}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} alwaysBounceHorizontal={false} style={{ flexGrow: 0 }} contentContainerStyle={s.row}>
       {habits.map((h) => {
         const on = h.id === activeId;
         const dot = dots.includes(h.id);

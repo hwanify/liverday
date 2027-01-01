@@ -57,7 +57,7 @@ function Body({ met, today, onClose }: { met: Met[]; today: GuestId | null; onCl
       </View>
 
       {met.length > 1 ? (
-        <ScrollView style={{ maxHeight: small ? cell * 1.75 : cell * 3, marginTop: 14 }} contentContainerStyle={s.grid} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ maxHeight: small ? cell * 1.75 : cell * 3, marginTop: 14 }} contentContainerStyle={s.grid} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
           {[...met]
             .sort((x, y) => y.last - x.last)
             .map((x) => {

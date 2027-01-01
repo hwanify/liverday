@@ -54,7 +54,7 @@ export function Page({
           </View>
         ) : null}
         {scroll ? (
-          <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
             {body}
           </ScrollView>
         ) : (

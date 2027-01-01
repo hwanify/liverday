@@ -53,7 +53,8 @@
 - [x] 이름 '백일루파', 번들 ID `com.hwanify.liverday` 로 확정 (2027-01-01)
 - [x] 문의 이메일을 약관에 넣음 (2027-01-01)
 - [ ] 애플 개발자·구글 플레이 계정, 스토어 제출
-- [ ] 앱 빌드: GitHub Secrets 에 `EXPO_TOKEN` + 애플 키 4개를 넣으면 작업(`app-build.yml`)이 Expo 서버에서 만든다(한도가 차면 GitHub 러너). 이후 수정은 OTA(`app-ota.yml`). 순서는 docs/RELEASE.md
+- [x] 앱 빌드: iOS 1.0.0 빌드 3 을 Expo 서버에서 만들어 TestFlight 에 올림 (2027-01-01). 이후 수정은 OTA(`app-ota.yml`). 순서는 docs/RELEASE.md
+- [ ] (사용자) TestFlight 앱으로 진짜 폰에서 써 보기 → App Store Connect 에 설명·스크린샷(docs/STORE.md, docs/store/) 넣고 심사 제출
 - (나중에) 결제와 구독자용 AI 대화: 사업자등록 뒤에 붙인다(사용자 결정 2027-01-01). 첫 출시는 결제 없이 전부 무료. 키를 안 넣으면 유료 화면·Pro 줄·AI 대화는 앱에 안 보인다. 붙일 때는 docs/PAYMENTS.md, server/coach/README.md
 
 ## 매 실행 순서

@@ -34,6 +34,10 @@ GitHub 저장소 → Settings → Secrets and variables → Actions → New repo
 - 두 작업은 개발 브랜치에만 있어서 GitHub 화면에 'Run workflow' 버튼이 없다. Claude 에게 "빌드해 줘" · "OTA 보내 줘"라고 하면 돌린다. (main 에 합치면 버튼이 생긴다)
 - OTA 는 GitHub 없이 개발 세션에서 바로 보낼 수도 있다: `eas update --channel production --environment production --message "..."`.
 
+## 해 본 것 (2027-01-01)
+- Expo 서버 iOS 빌드: 1.0.0 빌드 3 성공(6분). 그 빌드를 `submit_only` 로 TestFlight 에 올림(성공).
+- 걸렸던 것: ① 자동 모드는 서명을 새로 만들지 못함 → 'Set up signing' 단계 ② 결제 라이브러리의 iOS 부품이 없어 설치에서 멈춤 → 첫 출시에서 뺌(docs/PAYMENTS.md).
+
 ## 아직 못 해 본 것
-- 실제 빌드(Expo · GitHub 둘 다)와 TestFlight 올리기: 위 키가 있어야 해서 한 번도 돌려 보지 못했다. 첫 빌드에서 걸리는 것이 나올 수 있다.
-- 확인한 것: Expo 프로젝트 연결, iOS · Android 용 묶음 만들기(`expo export -p ios -p android`), 네이티브 프로젝트 생성에 OTA 주소 · 런타임 버전(1.0.0)이 들어가는 것.
+- GitHub 러너 빌드(`where: github`), 안드로이드 빌드, OTA 보내기. 처음 돌릴 때 걸리는 것이 나올 수 있다.
+- 진짜 폰에서 앱을 열어 보는 것(아이콘·알림·큰 글씨): TestFlight 로 사용자가 확인.

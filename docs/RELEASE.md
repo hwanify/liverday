@@ -16,12 +16,12 @@ GitHub 저장소 → Settings → Secrets and variables → Actions → New repo
    - `ASC_ISSUER_ID`: 같은 화면 위쪽의 Issuer ID
    - `APPLE_TEAM_ID`: developer.apple.com → 멤버십 → 팀 ID (10글자)
    - 회사 계정이면 Variables 에 `APPLE_TEAM_TYPE` = `COMPANY_OR_ORGANIZATION` (개인 계정은 안 넣어도 됨)
-3. 첫 빌드가 끝난 뒤: App Store Connect → 앱 → + → 새로운 앱(번들 ID `com.hwanify.liverday`) → 앱 정보의 'Apple ID'(숫자)를 Variables 에 `ASC_APP_ID` 로. 이게 있어야 빌드가 TestFlight 로 저절로 올라간다.
+3. App Store Connect 의 앱 번호(Apple ID `6854934472`)는 `eas.json` 의 `submit.production.ios.ascAppId` 에 있다 (비밀 아님). 이게 있어서 빌드가 TestFlight 로 저절로 올라간다.
 
 ## 빌드: `.github/workflows/app-build.yml`
 - `where: expo` (기본): Expo 서버에서 빌드. 무료 한도를 쓴다.
 - `where: github`: GitHub 러너에서 빌드(`eas build --local`). iOS 는 맥 러너(`macos-26`), 공개 저장소라 무료. 만든 파일은 Actions 의 Artifacts 에 7일 남는다.
-- `submit`: `ASC_APP_ID` 가 있으면 TestFlight 로 올린다.
+- `submit`: 빌드가 끝나면 TestFlight 로 올린다. `submit_only`: 새로 빌드하지 않고 Expo 의 마지막 iOS 빌드만 올린다.
 - 서명(인증서·프로파일)은 'Set up signing' 단계가 애플 키로 만들어 Expo 에 저장한다. eas 의 자동 모드는 인증서를 새로 만들지 못해서, 이 단계만 질문에 기본값으로 답하게 돌린다. 저장소가 공개라 팀 이름이 찍히는 줄은 기록에서 지운다. 안드로이드 키는 첫 빌드 때 Expo 가 만든다.
 - 빌드 번호는 Expo 가 하나씩 올린다(`autoIncrement`).
 

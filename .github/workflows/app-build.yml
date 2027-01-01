@@ -18,9 +18,13 @@ on:
         options: [expo, github]
         default: expo
       submit:
-        description: 빌드가 끝나면 TestFlight 에 올리기 (iOS, ASC_APP_ID 가 있을 때만)
+        description: 빌드가 끝나면 TestFlight 에 올리기 (iOS)
         type: boolean
         default: true
+      submit_only:
+        description: 새로 빌드하지 않고, Expo 에 있는 마지막 iOS 빌드만 TestFlight 에 올리기
+        type: boolean
+        default: false
   # 이 파일이 바뀌면 GitHub 에 등록만 한다 (빌드는 하지 않음)
   push:
     branches: ["claude/**"]
@@ -50,6 +54,7 @@ jobs:
       PLATFORM: ${{ inputs.platform }}
       WHERE: ${{ inputs.where }}
       WANT_SUBMIT: ${{ inputs.submit }}
+      SUBMIT_ONLY: ${{ inputs.submit_only }}
       ASC_APP_ID: ${{ vars.ASC_APP_ID }}
     steps:
       - uses: actions/checkout@v5
@@ -99,7 +104,7 @@ jobs:
       # 자동 모드(--non-interactive)는 인증서를 새로 만들지 못해서, 질문에 기본값(새로 만들기·그대로 쓰기)으로 답하게 한다.
       # 저장소가 공개라 기록도 공개다: 팀 이름이 찍히는 줄은 지운다
       - name: Set up signing
-        if: inputs.platform == 'ios'
+        if: inputs.platform == 'ios' && !inputs.submit_only
         timeout-minutes: 10
         run: |
           set -o pipefail
@@ -107,30 +112,34 @@ jobs:
           if [ "$(uname)" = "Darwin" ]; then RUN=(script -q /dev/null bash -c "$CMD"); else RUN=(script -qefc "$CMD" /dev/null); fi
           ( trap '' PIPE; while printf '\r' 2>/dev/null; do sleep 3; done; exit 0 ) | "${RUN[@]}" 2>&1 | grep --line-buffered -v -i "team"
 
-      # TestFlight 에 올리려면 앱 번호(ASC_APP_ID)가 있어야 한다. 없으면 빌드만 한다
+      # TestFlight 에 올릴 때 쓸 키를 설정에 잇는다. 앱 번호(ascAppId)는 eas.json 에 있다
       - name: Submit settings
         id: submit
         if: inputs.platform == 'ios'
         run: |
-          if [ "$WANT_SUBMIT" = "true" ] && [ -n "$ASC_APP_ID" ]; then
-            node -e "
-              const fs = require('fs');
-              const j = JSON.parse(fs.readFileSync('eas.json', 'utf8'));
-              j.submit.production.ios = {
-                ascAppId: process.env.ASC_APP_ID,
-                ascApiKeyPath: process.env.EXPO_ASC_API_KEY_PATH,
-                ascApiKeyId: process.env.EXPO_ASC_KEY_ID,
-                ascApiKeyIssuerId: process.env.EXPO_ASC_ISSUER_ID,
-              };
-              fs.writeFileSync('eas.json', JSON.stringify(j, null, 2));
-            "
-            echo "on=1" >> "$GITHUB_OUTPUT"
-          else
-            echo "올리기는 건너뛰어요 (submit 꺼짐 또는 ASC_APP_ID 없음)."
-          fi
+          if [ "$WANT_SUBMIT" != "true" ] && [ "$SUBMIT_ONLY" != "true" ]; then echo "올리기는 건너뛰어요."; exit 0; fi
+          node -e "
+            const fs = require('fs');
+            const j = JSON.parse(fs.readFileSync('eas.json', 'utf8'));
+            const ios = (j.submit.production.ios = j.submit.production.ios || {});
+            if (process.env.ASC_APP_ID) ios.ascAppId = process.env.ASC_APP_ID;
+            if (!ios.ascAppId) { console.log('앱 번호(ascAppId)가 없어 올리기는 건너뛰어요.'); process.exit(0); }
+            ios.ascApiKeyPath = process.env.EXPO_ASC_API_KEY_PATH;
+            ios.ascApiKeyId = process.env.EXPO_ASC_KEY_ID;
+            ios.ascApiKeyIssuerId = process.env.EXPO_ASC_ISSUER_ID;
+            fs.writeFileSync('eas.json', JSON.stringify(j, null, 2));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'on=1\n');
+          "
+
+      - name: Upload the latest Expo build
+        if: inputs.submit_only && inputs.platform == 'ios'
+        run: |
+          if [ "${{ steps.submit.outputs.on }}" != "1" ]; then echo "::error::올릴 설정이 없어요"; exit 1; fi
+          set -o pipefail
+          npx --yes eas-cli@latest submit --platform ios --profile production --latest --non-interactive --no-wait 2>&1 | grep --line-buffered -v -i "apple team"
 
       - name: Build on Expo
-        if: inputs.where == 'expo'
+        if: inputs.where == 'expo' && !inputs.submit_only
         run: |
           set -o pipefail
           npx --yes eas-cli@latest build --platform "$PLATFORM" --profile production --non-interactive --no-wait \
@@ -138,7 +147,7 @@ jobs:
           echo "빌드는 Expo 서버에서 이어져요: https://expo.dev/accounts/hwanifys-team/projects/liverday/builds"
 
       - name: Build on GitHub
-        if: inputs.where == 'github'
+        if: inputs.where == 'github' && !inputs.submit_only
         run: |
           OUT="$RUNNER_TEMP/app.${{ inputs.platform == 'ios' && 'ipa' || 'aab' }}"
           set -o pipefail
@@ -146,7 +155,7 @@ jobs:
           echo "APP_FILE=$OUT" >> "$GITHUB_ENV"
 
       - name: Keep the app file
-        if: inputs.where == 'github'
+        if: inputs.where == 'github' && !inputs.submit_only
         uses: actions/upload-artifact@v4
         with:
           name: app-${{ inputs.platform }}
@@ -154,7 +163,7 @@ jobs:
           retention-days: 7
 
       - name: Upload to TestFlight
-        if: inputs.where == 'github' && steps.submit.outputs.on == '1'
+        if: inputs.where == 'github' && !inputs.submit_only && steps.submit.outputs.on == '1'
         run: npx --yes eas-cli@latest submit --platform ios --profile production --path "$APP_FILE" --non-interactive --no-wait
 
       - name: Remove the key file

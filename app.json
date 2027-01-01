@@ -54,6 +54,18 @@
     ],
     "experiments": {
       "baseUrl": "/liverday"
+    },
+    "owner": "hwanifys-team",
+    "extra": {
+      "eas": {
+        "projectId": "e08e30b4-eb61-43ad-84b0-7173eedb69c4"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e08e30b4-eb61-43ad-84b0-7173eedb69c4"
     }
   }
 }

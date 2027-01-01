@@ -76,8 +76,8 @@
 - [ ] 진짜 앱 빌드에서 아이콘·스플래시·알림·큰 글씨·작은 폰을 한 번 더 보기 (웹에서는 흉내 내어 확인함)
 
 사용자만 할 수 있는 것
-- [ ] 이름 '백일루파' 확정. 번들 ID `com.hwanify.liverday`는 출시하면 못 바꾼다
-- [ ] 문의 이메일을 `src/content/legal.json`의 `contact`에 넣기 (비워 두면 '스토어 개발자 연락처' 안내가 나온다)
+- [x] 이름 '백일루파' 확정. 번들 ID `com.hwanify.liverday`는 출시하면 못 바꾼다
+- [x] 문의 이메일을 `src/content/legal.json`의 `contact`에 넣음 (2027-01-01)
 - [ ] 애플 개발자·구글 플레이 계정, App Store Connect·Play Console 입력과 제출
-- [ ] 앱 빌드: Expo 계정으로 `eas build --profile production` (iOS는 애플 개발자 계정 필요)
+- [ ] 앱 빌드: GitHub Secrets 에 키 5개를 넣으면 작업(`app-build.yml`)이 만든다. 순서는 docs/RELEASE.md
 - [ ] 결제: RevenueCat 키와 상품 등록. AI 대화: GitHub Secrets 4개 (`server/coach/README.md`)

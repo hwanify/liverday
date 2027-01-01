@@ -1,0 +1,148 @@
+name: App build (iOS/Android)
+
+# 앱 빌드. 폰에서 Actions → Run workflow 로 돌린다.
+# where: expo = Expo 서버(무료 한도 안에서), github = GitHub 러너(무료 한도가 찼을 때)
+# 넣어 둘 것은 docs/RELEASE.md. 키는 GitHub Secrets 에만 둔다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 어느 폰용
+        type: choice
+        options: [ios, android]
+        default: ios
+      where:
+        description: 어디서 빌드 (expo = Expo 서버, github = GitHub 러너)
+        type: choice
+        options: [expo, github]
+        default: expo
+      submit:
+        description: 빌드가 끝나면 TestFlight 에 올리기 (iOS, ASC_APP_ID 가 있을 때만)
+        type: boolean
+        default: true
+  # 이 파일이 바뀌면 GitHub 에 등록만 한다 (빌드는 하지 않음)
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/app-build.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-build-${{ inputs.platform }}
+  cancel-in-progress: false
+
+jobs:
+  register:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "등록만 했어요. 빌드는 Run workflow 로 돌려요."
+
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    # iOS 를 GitHub 에서 만들 때만 맥이 필요하다
+    runs-on: ${{ (inputs.where == 'github' && inputs.platform == 'ios') && 'macos-26' || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      PLATFORM: ${{ inputs.platform }}
+      WHERE: ${{ inputs.where }}
+      WANT_SUBMIT: ${{ inputs.submit }}
+      ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check Expo token
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::EXPO_TOKEN 이 없어요. docs/RELEASE.md 1번"; exit 1; fi
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npx jest --ci
+
+      # 애플 키: 서명(인증서·프로파일)을 사람 없이 만들고 고치는 데 쓴다. 파일로만 두고 화면에 찍지 않는다
+      - name: Apple key
+        if: inputs.platform == 'ios'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            echo "::error::애플 키 4개(ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID)가 다 있어야 해요. docs/RELEASE.md 2번"; exit 1
+          fi
+          umask 077
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          {
+            echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc.p8"
+            echo "EXPO_ASC_KEY_ID=$ASC_KEY_ID"
+            echo "EXPO_ASC_ISSUER_ID=$ASC_ISSUER_ID"
+            echo "EXPO_APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            echo "EXPO_APPLE_TEAM_TYPE=${APPLE_TEAM_TYPE:-INDIVIDUAL}"
+          } >> "$GITHUB_ENV"
+
+      # TestFlight 에 올리려면 앱 번호(ASC_APP_ID)가 있어야 한다. 없으면 빌드만 한다
+      - name: Submit settings
+        id: submit
+        if: inputs.platform == 'ios'
+        run: |
+          if [ "$WANT_SUBMIT" = "true" ] && [ -n "$ASC_APP_ID" ]; then
+            node -e "
+              const fs = require('fs');
+              const j = JSON.parse(fs.readFileSync('eas.json', 'utf8'));
+              j.submit.production.ios = {
+                ascAppId: process.env.ASC_APP_ID,
+                ascApiKeyPath: process.env.EXPO_ASC_API_KEY_PATH,
+                ascApiKeyId: process.env.EXPO_ASC_KEY_ID,
+                ascApiKeyIssuerId: process.env.EXPO_ASC_ISSUER_ID,
+              };
+              fs.writeFileSync('eas.json', JSON.stringify(j, null, 2));
+            "
+            echo "on=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "올리기는 건너뛰어요 (submit 꺼짐 또는 ASC_APP_ID 없음)."
+          fi
+
+      - name: Build on Expo
+        if: inputs.where == 'expo'
+        run: |
+          npx --yes eas-cli@latest build --platform "$PLATFORM" --profile production --non-interactive --no-wait \
+            ${{ steps.submit.outputs.on == '1' && '--auto-submit' || '' }}
+          echo "빌드는 Expo 서버에서 이어져요: https://expo.dev/accounts/hwanifys-team/projects/liverday/builds"
+
+      - name: Build on GitHub
+        if: inputs.where == 'github'
+        run: |
+          OUT="$RUNNER_TEMP/app.${{ inputs.platform == 'ios' && 'ipa' || 'aab' }}"
+          npx --yes eas-cli@latest build --local --platform "$PLATFORM" --profile production --non-interactive --output "$OUT"
+          echo "APP_FILE=$OUT" >> "$GITHUB_ENV"
+
+      - name: Keep the app file
+        if: inputs.where == 'github'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ inputs.platform }}
+          path: ${{ env.APP_FILE }}
+          retention-days: 7
+
+      - name: Upload to TestFlight
+        if: inputs.where == 'github' && steps.submit.outputs.on == '1'
+        run: npx --yes eas-cli@latest submit --platform ios --profile production --path "$APP_FILE" --non-interactive --no-wait
+
+      - name: Remove the key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"

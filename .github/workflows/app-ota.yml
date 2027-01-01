@@ -1,0 +1,72 @@
+name: App update (OTA)
+
+# 스토어 심사 없이 앱 안의 화면·글·그림만 바꿔서 보낸다 (EAS Update).
+# 앱 버전(app.json version)이 같은 빌드만 받는다. 라이브러리를 넣고 빼는 변경은 OTA 가 아니라 새 빌드.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 누구에게 (production = 스토어 앱, preview = 시험용 앱)
+        type: choice
+        options: [production, preview]
+        default: production
+      message:
+        description: 무엇을 바꿨는지 한 줄
+        type: string
+        required: true
+  # 이 파일이 바뀌면 GitHub 에 등록만 한다 (보내지 않음)
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/app-ota.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-ota-${{ inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  register:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "등록만 했어요. 보내기는 Run workflow 로 해요."
+
+  update:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      CHANNEL: ${{ inputs.channel }}
+      MESSAGE: ${{ inputs.message }}
+      # AI 대화 서버 공개 주소 (키 아님)
+      EXPO_PUBLIC_COACH_URL: ${{ vars.COACH_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check Expo token
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::EXPO_TOKEN 이 없어요. docs/RELEASE.md 1번"; exit 1; fi
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npx jest --ci
+
+      - name: Publish update
+        run: |
+          # 시험용 앱에서만 Pro 미리보기를 켠다. 스토어 앱에는 없다
+          if [ "$CHANNEL" = "preview" ]; then export EXPO_PUBLIC_PREVIEW=1; fi
+          npx --yes eas-cli@latest update --channel "$CHANNEL" --environment "$CHANNEL" --message "$MESSAGE" --non-interactive

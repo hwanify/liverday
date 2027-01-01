@@ -47,12 +47,13 @@
 - [x] 큰 글씨(폰 설정에서 글자를 키웠을 때)에서 모든 화면 보기: 1.35배까지 따라 키우고 그 위로는 멈춤(`FONT_CAP`). 홈·처음 화면은 글자 높이를 재서 수조를 줄이고, 기록 날짜 칸은 글자만큼 넓히고, 대화 첫 화면은 루파 그림을 빼고 고르기를 먼저. 자랑 카드 그림은 설정을 따르지 않음. (웹에서 흉내 내어 확인, 진짜 앱 빌드에서 다시 볼 것)
 - [x] 앱 빌드 준비: 버전 1.0.0, 패키지를 이 Expo 버전이 바라는 버전으로 맞춤, 안드로이드 알림 아이콘(흰 루파, `assets/notification-icon.png`), 안드로이드도 늘 밝은 화면(`expo-system-ui`), iOS 수출 규정 질문 건너뛰기. `expo prebuild`로 iOS·Android 프로젝트가 경고 없이 만들어지는 것까지 확인 (진짜 빌드는 4번)
 - [x] 출시 직전에 손으로 바꿀 것 없애기: Pro 미리보기는 시험용 웹과 EAS development·preview에서만 켜지고(`EXPO_PUBLIC_PREVIEW=1`) 스토어 빌드(production)에서는 저절로 꺼짐. `/tank-lab`은 내보낸 앱에서 홈으로 감
+- [x] 내보내기 길 만들기: Expo 프로젝트 연결(`@hwanifys-team/liverday`), OTA(`expo-updates`, 채널 production·preview), 빌드 작업·OTA 작업 (docs/RELEASE.md). 실제 빌드는 키가 들어온 뒤에
 
 ### 4. 사용자만 할 수 있는 것
-- [ ] 이름 '백일루파' 확인 (번들 ID `com.hwanify.liverday`는 출시하면 못 바꿈 → 이름 정해지면 같이 바꾸기)
-- [ ] 문의 이메일 (src/content/legal.json `contact`)
+- [x] 이름 '백일루파', 번들 ID `com.hwanify.liverday` 로 확정 (2027-01-01)
+- [x] 문의 이메일을 약관에 넣음 (2027-01-01)
 - [ ] 애플 개발자·구글 플레이 계정, 스토어 제출
-- [ ] 진짜 앱 빌드: Expo 계정으로 `eas build --profile production` (iOS는 애플 개발자 계정 필요). 빌드가 나오면 폰에서 아이콘·스플래시·알림·큰 글씨를 본다
+- [ ] 앱 빌드: GitHub Secrets 에 `EXPO_TOKEN` + 애플 키 4개를 넣으면 작업(`app-build.yml`)이 Expo 서버에서 만든다(한도가 차면 GitHub 러너). 이후 수정은 OTA(`app-ota.yml`). 순서는 docs/RELEASE.md
 - [ ] 결제를 붙이려면 RevenueCat 키, AI 대화를 켜려면 GitHub Secrets 4개(server/coach/README.md 'AI 대화 켜는 법')
 
 ## 매 실행 순서

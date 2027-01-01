@@ -1,0 +1,39 @@
+# 앱 내보내기 (빌드 · 스토어 · OTA)
+
+정한 것 (2027-01-01 사용자): 빌드는 Expo 서버에서, 무료 한도가 차면 GitHub 러너에서, 그 밖의 수정은 OTA 로.
+
+- Expo 프로젝트: `@hwanifys-team/liverday` (https://expo.dev/accounts/hwanifys-team/projects/liverday)
+- 번들 ID · 패키지: `com.hwanify.liverday`
+- OTA: `expo-updates`, 채널 `production`(스토어 앱) · `preview`(시험용 앱). 앱 버전(`app.json` version)이 같은 빌드만 받는다.
+
+## 넣어 둘 것 (한 번만, 폰 브라우저로)
+GitHub 저장소 → Settings → Secrets and variables → Actions → New repository secret. 키는 여기에만 넣고 채팅·코드에는 넣지 않는다.
+
+1. `EXPO_TOKEN`: expo.dev → 오른쪽 위 계정 → Account settings → Access tokens → Create token.
+2. 애플 키 (App Store Connect → 사용자 및 액세스 → 통합 → App Store Connect API → 키 생성, 권한 '관리자'):
+   - `ASC_KEY_P8`: 내려받은 `.p8` 파일 내용 전체 (`-----BEGIN PRIVATE KEY-----` 부터 끝까지). 한 번만 내려받을 수 있다.
+   - `ASC_KEY_ID`: 키 ID (10글자)
+   - `ASC_ISSUER_ID`: 같은 화면 위쪽의 Issuer ID
+   - `APPLE_TEAM_ID`: developer.apple.com → 멤버십 → 팀 ID (10글자)
+   - 회사 계정이면 Variables 에 `APPLE_TEAM_TYPE` = `COMPANY_OR_ORGANIZATION` (개인 계정은 안 넣어도 됨)
+3. 첫 빌드가 끝난 뒤: App Store Connect → 앱 → + → 새로운 앱(번들 ID `com.hwanify.liverday`) → 앱 정보의 'Apple ID'(숫자)를 Variables 에 `ASC_APP_ID` 로. 이게 있어야 빌드가 TestFlight 로 저절로 올라간다.
+
+## 빌드: `.github/workflows/app-build.yml`
+- `where: expo` (기본): Expo 서버에서 빌드. 무료 한도를 쓴다.
+- `where: github`: GitHub 러너에서 빌드(`eas build --local`). iOS 는 맥 러너(`macos-26`), 공개 저장소라 무료. 만든 파일은 Actions 의 Artifacts 에 7일 남는다.
+- `submit`: `ASC_APP_ID` 가 있으면 TestFlight 로 올린다.
+- 서명(인증서·프로파일)은 애플 키로 사람 없이 만들고 Expo 에 저장된다. 안드로이드 키는 첫 빌드 때 Expo 가 만든다.
+- 빌드 번호는 Expo 가 하나씩 올린다(`autoIncrement`).
+
+## OTA: `.github/workflows/app-ota.yml`
+- 화면·글·그림·로직만 바뀐 것은 심사 없이 보낸다. 앱을 두 번째 열 때 바뀐다.
+- 새 빌드가 필요한 것: 라이브러리(네이티브)를 넣고 뺄 때, `app.json` 의 아이콘·이름·권한·플러그인을 바꿀 때, Expo SDK 를 올릴 때. 이때는 `app.json` version 도 올린다(옛 앱이 새 OTA 를 받지 않게).
+- 심사 지침: OTA 로 앱의 성격을 바꾸거나 심사받지 않은 기능을 여는 건 안 된다. 고침·다듬기까지만.
+
+## 돌리는 법
+- 두 작업은 개발 브랜치에만 있어서 GitHub 화면에 'Run workflow' 버튼이 없다. Claude 에게 "빌드해 줘" · "OTA 보내 줘"라고 하면 돌린다. (main 에 합치면 버튼이 생긴다)
+- OTA 는 GitHub 없이 개발 세션에서 바로 보낼 수도 있다: `eas update --channel production --environment production --message "..."`.
+
+## 아직 못 해 본 것
+- 실제 빌드(Expo · GitHub 둘 다)와 TestFlight 올리기: 위 키가 있어야 해서 한 번도 돌려 보지 못했다. 첫 빌드에서 걸리는 것이 나올 수 있다.
+- 확인한 것: Expo 프로젝트 연결, iOS · Android 용 묶음 만들기(`expo export -p ios -p android`), 네이티브 프로젝트 생성에 OTA 주소 · 런타임 버전(1.0.0)이 들어가는 것.

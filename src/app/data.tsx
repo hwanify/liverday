@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Data } from '../core/model';
 import { fromBackup, toBackup } from '../core/storage';
-import { canPickBackup, pickBackupText, saveBackupFile } from '../lib/backupFile';
+import { backupBy, canPickBackup, pickBackupText, saveBackupFile } from '../lib/backupFile';
 import { todayKey } from '../lib/date';
 import { useStore } from '../state/Store';
 import { Btn } from '../ui/Button';
@@ -19,6 +19,8 @@ export default function DataScreen() {
   const [incoming, setIncoming] = useState<Data | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/me'));
+  /** 폰 앱은 파일 대신 복사·붙여넣기 */
+  const copy = backupBy === 'copy';
 
   async function save() {
     const res = await saveBackupFile(`baegil-lupa-backup-${todayKey()}.json`, toBackup(data));
@@ -26,7 +28,7 @@ export default function DataScreen() {
       res === 'downloaded'
         ? '백업 파일을 저장했어요. 다운로드 폴더(파일 앱)에서 찾을 수 있어요.'
         : res === 'copied'
-          ? '백업 내용을 복사했어요. 메모 앱 등에 붙여 넣어 보관하세요.'
+          ? '백업을 복사했어요. 메모 앱에 붙여 넣어 두세요.'
           : '저장하지 못했어요. 잠시 뒤 다시 해 주세요.',
     );
   }
@@ -37,7 +39,7 @@ export default function DataScreen() {
     if (text == null) return;
     const d = fromBackup(text);
     if (!d) {
-      setMsg('백일루파(또는 간쉬는날) 백업 파일이 아니에요. 다른 파일을 골라 주세요.');
+      setMsg(copy ? '복사된 내용이 백일루파 백업이 아니에요. 보관해 둔 백업을 처음부터 끝까지 복사한 다음 다시 눌러 주세요.' : '백일루파(또는 간쉬는날) 백업 파일이 아니에요. 다른 파일을 골라 주세요.');
       return;
     }
     setIncoming(d);
@@ -48,10 +50,12 @@ export default function DataScreen() {
       <View style={s.pad}>
         <T v="title1">백업</T>
         <T v="body" color={c.ink2} style={{ marginTop: 6 }}>
-          기록은 이 폰에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 파일로 저장해 두세요.
+          {copy
+            ? '기록은 이 폰에만 있어요. 폰을 바꾸기 전에 백업을 복사해서 메모 앱에 붙여 넣어 두세요.'
+            : '기록은 이 폰에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 파일로 저장해 두세요.'}
         </T>
-        <Btn title="파일로 저장" onPress={save} style={{ marginTop: 26 }} />
-        {canPickBackup ? <Btn title="파일에서 불러오기" kind="secondary" onPress={pick} style={{ marginTop: 8 }} /> : null}
+        <Btn title={copy ? '백업 복사하기' : '파일로 저장'} onPress={save} style={{ marginTop: 26 }} />
+        {canPickBackup ? <Btn title={copy ? '복사한 백업 불러오기' : '파일에서 불러오기'} kind="secondary" onPress={pick} style={{ marginTop: 8 }} /> : null}
         {msg ? (
           <T v="body" style={{ marginTop: 16 }}>
             {msg}

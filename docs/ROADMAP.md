@@ -54,7 +54,7 @@
 - [x] 문의 이메일을 약관에 넣음 (2027-01-01)
 - [ ] 애플 개발자·구글 플레이 계정, 스토어 제출
 - [ ] 앱 빌드: GitHub Secrets 에 `EXPO_TOKEN` + 애플 키 4개를 넣으면 작업(`app-build.yml`)이 Expo 서버에서 만든다(한도가 차면 GitHub 러너). 이후 수정은 OTA(`app-ota.yml`). 순서는 docs/RELEASE.md
-- [ ] 결제를 붙이려면 RevenueCat 키, AI 대화를 켜려면 GitHub Secrets 4개(server/coach/README.md 'AI 대화 켜는 법')
+- (나중에) 결제와 구독자용 AI 대화: 사업자등록 뒤에 붙인다(사용자 결정 2027-01-01). 첫 출시는 결제 없이 전부 무료. 키를 안 넣으면 유료 화면·Pro 줄·AI 대화는 앱에 안 보인다. 붙일 때는 docs/PAYMENTS.md, server/coach/README.md
 
 ## 매 실행 순서
 1. 동기화: `/home/user/liverday`, 브랜치 `claude/keen-galileo-4m34q6` (없으면 clone 후 checkout, `npm ci`).

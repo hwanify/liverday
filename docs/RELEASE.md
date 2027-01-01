@@ -38,6 +38,8 @@ GitHub 저장소 → Settings → Secrets and variables → Actions → New repo
 - Expo 서버 iOS 빌드: 1.0.0 빌드 3 성공(6분). 그 빌드를 `submit_only` 로 TestFlight 에 올림(성공).
 - 걸렸던 것: ① 자동 모드는 서명을 새로 만들지 못함 → 'Set up signing' 단계 ② 결제 라이브러리의 iOS 부품이 없어 설치에서 멈춤 → 첫 출시에서 뺌(docs/PAYMENTS.md).
 
+- OTA: production 채널로 첫 수정을 보냄(금액 입력칸). 보내기는 성공, 폰에서 받아지는지는 사용자가 확인.
+
 ## 아직 못 해 본 것
-- GitHub 러너 빌드(`where: github`), 안드로이드 빌드, OTA 보내기. 처음 돌릴 때 걸리는 것이 나올 수 있다.
+- GitHub 러너 빌드(`where: github`), 안드로이드 빌드. 처음 돌릴 때 걸리는 것이 나올 수 있다.
 - 진짜 폰에서 앱을 열어 보는 것(아이콘·알림·큰 글씨): TestFlight 로 사용자가 확인.

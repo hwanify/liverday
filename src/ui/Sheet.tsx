@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef } from 'react';
-import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { c, MAX_W } from './tokens';
 
@@ -20,7 +20,8 @@ export function Sheet({ open, onClose, children }: { open: boolean; onClose: () 
       <Animated.View style={[StyleSheet.absoluteFill, s.dim, { opacity: v }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
       </Animated.View>
-      <View style={s.bottom} pointerEvents="box-none">
+      {/* 폰 앱에서는 키보드가 시트를 덮는다(기록의 한 줄 메모): 키보드 높이만큼 시트를 올린다. 웹은 브라우저가 알아서 */}
+      <KeyboardAvoidingView style={s.bottom} behavior={native ? 'padding' : undefined} pointerEvents="box-none">
         <Animated.View
           accessibilityViewIsModal
           style={[
@@ -32,7 +33,7 @@ export function Sheet({ open, onClose, children }: { open: boolean; onClose: () 
           <View style={s.grip} />
           {children}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

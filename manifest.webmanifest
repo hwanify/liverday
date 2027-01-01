@@ -1,0 +1,17 @@
+{
+  "name": "백일루파",
+  "short_name": "백일루파",
+  "description": "술, 담배, 야식, 숏폼. 끊고 싶은 걸 고르면 루파가 100일 동안 같이 참아요",
+  "lang": "ko",
+  "start_url": "/liverday/",
+  "scope": "/liverday/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "/liverday/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/liverday/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/liverday/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
